@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { CommandNav } from './CommandNav'
-import type { Catalogue } from './CommandRenderer'
+import type { CommandIndex } from '../data/loadGenerated'
 
 /**
  * What the sheet holds: the chosen command, or, before one is chosen, the list to
@@ -12,18 +12,18 @@ import type { Catalogue } from './CommandRenderer'
  * is the one thing to do.
  */
 export function EditorLayout({
-  catalogue,
+  commands,
   activeId,
   children,
 }: {
-  catalogue: Catalogue
+  commands: CommandIndex
   activeId?: string
   children: ReactNode
 }) {
   if (activeId === undefined) {
     return (
       <div className="editor-list p-2">
-        <CommandNav catalogue={catalogue} focusFilter fill />
+        <CommandNav commands={commands} focusFilter fill />
       </div>
     )
   }

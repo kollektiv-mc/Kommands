@@ -133,10 +133,14 @@ export function SavedCommandTile({
         </span>
       </code>
 
-      <span
-        className={`text-1xs pointer-events-none relative truncate font-mono ${said ? 'text-accent' : 'text-text-secondary'}`}
-      >
-        {said ?? savedOn(saved.updatedAt)}
+      <span className="text-1xs pointer-events-none relative flex gap-2 font-mono">
+        <span className={`min-w-0 flex-1 truncate ${said ? 'text-accent' : 'text-text-secondary'}`}>
+          {said ?? savedOn(saved.updatedAt)}
+        </span>
+        <span className="text-text-muted shrink-0">
+          <span className="sr-only">Minecraft </span>
+          {saved.version}
+        </span>
       </span>
 
       <div className="relative -mx-1 mt-auto flex items-center">

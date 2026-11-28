@@ -132,6 +132,10 @@ current version, one authored against a version whose traits differ, and one
 authored against a version this build does not know at all are three different
 situations and want three different treatments in the UI.
 
+A saved command opens in the version it was saved for: opening it from the dashboard
+switches the editor to that version. Saving it again while another version is chosen
+moves the record to that version, without a revision bump when the text is unchanged.
+
 ---
 
 ## How values are keyed

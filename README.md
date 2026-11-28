@@ -4,7 +4,7 @@ A command generator for Minecraft: Java Edition. Build `/give`, `/tellraw`,
 `/execute`, and WorldEdit commands through a UI instead of memorising syntax —
 with 3D previews for the commands that describe shapes.
 
-Targets **Java Edition 1.21.1**.
+Targets **Java Edition 1.21.1** and **1.21.4**, picked in the editor.
 
 It ships two ways from one codebase: a **hosted web app**, and a **standalone desktop
 app** that works with no internet and can hand commands to

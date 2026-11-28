@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { VersionDefinition, VersionTraits } from './types'
 import { v1_21_1 } from './1.21.1'
-import { DEFAULT_VERSION_ID, findVersion, VERSIONS } from './index'
+import { DEFAULT_VERSION_ID, findVersion, requiredRange, VERSIONS } from './index'
 
 // ── Compile-time assertions ─────────────────────────────────────────────────
 // These are checked by `pnpm typecheck`, not at runtime. @ts-expect-error inverts
@@ -61,4 +61,12 @@ test('findVersion resolves the default and misses cleanly', () => {
   const found: VersionDefinition | undefined = findVersion(DEFAULT_VERSION_ID)
   expect(found).toBe(v1_21_1)
   expect(findVersion('0.0.0')).toBeUndefined()
+})
+
+test('requiredRange names the open end of the supported versions', () => {
+  const [oldest, newest] = [VERSIONS[0]!.id, VERSIONS[VERSIONS.length - 1]!.id]
+  expect(requiredRange([newest])).toBe(`≥ ${newest}`)
+  expect(requiredRange([oldest])).toBe(`≤ ${oldest}`)
+  expect(requiredRange(VERSIONS.map((v) => v.id))).toBe('every version')
+  expect(requiredRange([])).toBe('no supported version')
 })

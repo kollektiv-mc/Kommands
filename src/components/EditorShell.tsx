@@ -2,6 +2,7 @@ import { Outlet, getRouteApi, useParams, useSearch } from '@tanstack/react-route
 import { CommandOverlay } from './CommandOverlay'
 import { CommandSwitcher } from './CommandSwitcher'
 import { EditorLayout } from './EditorLayout'
+import { VersionPicker } from './VersionPicker'
 
 // `/dashboard/c`, not `/c`. The URL is still `/c` — what changed is the route *id*,
 // because the pathless `dashboard` layout route sits between this and the root, and an
@@ -27,16 +28,16 @@ const route = getRouteApi('/app/dashboard/c')
  * for the half of the subtree where there is none.
  */
 export function EditorShell() {
-  const catalogue = route.useLoaderData()
+  const commands = route.useLoaderData()
   const { commandId } = useParams({ strict: false })
   // `strict: false` for the same reason as the params: `saved` belongs to the child
   // route, which is not mounted on the editor's own index.
   const { saved } = useSearch({ strict: false })
 
-  // Read from the catalogue already in hand rather than threaded up from the child,
+  // Read from the command index already in hand rather than threaded up from the child,
   // which may not be mounted. Naming the dialog after the command is the difference
   // between a screen reader announcing "Command editor" and "/give".
-  const label = commandId === undefined ? undefined : catalogue[commandId]?.label
+  const label = commandId === undefined ? undefined : commands[commandId]?.label
 
   return (
     <CommandOverlay
@@ -44,9 +45,14 @@ export function EditorShell() {
       saved={saved !== undefined}
       label={label}
       contentKey={commandId}
-      header={<CommandSwitcher catalogue={catalogue} activeId={commandId} />}
+      header={
+        <>
+          <CommandSwitcher commands={commands} activeId={commandId} />
+          <VersionPicker />
+        </>
+      }
     >
-      <EditorLayout catalogue={catalogue} activeId={commandId}>
+      <EditorLayout commands={commands} activeId={commandId}>
         <Outlet />
       </EditorLayout>
     </CommandOverlay>

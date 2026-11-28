@@ -23,7 +23,8 @@ import type { RegistryLookup, VersionDefinition } from './versions/types'
  * undefined three layers up.
  */
 
-function readPayload<T>(raw: unknown, key: string, version: string, file: string): T {
+/** Unwrap a generated file. `version` is undefined for the one file that spans versions. */
+function readPayload<T>(raw: unknown, key: string, version: string | undefined, file: string): T {
   if (typeof raw !== 'object' || raw === null) {
     throw new Error(`${file}: not an object. Run \`pnpm gen:commands\`.`)
   }
@@ -34,7 +35,7 @@ function readPayload<T>(raw: unknown, key: string, version: string, file: string
         `\`pnpm gen:commands\` reverts anyway, or it predates the header.`,
     )
   }
-  if (payload.version !== version) {
+  if (version !== undefined && payload.version !== version) {
     throw new Error(
       `${file}: holds data for ${String(payload.version)}, loaded as ${version}. ` +
         `A definition and its generated data have drifted apart.`,
@@ -54,6 +55,12 @@ const LOADERS = {
     fingerprints: () => import('./generated/1.21.1/fingerprints.json'),
     registries: () => import('./generated/1.21.1/registries.json'),
     blocks: () => import('./generated/1.21.1/blocks.json'),
+  },
+  '1.21.4': {
+    commands: () => import('./generated/1.21.4/commands.json'),
+    fingerprints: () => import('./generated/1.21.4/fingerprints.json'),
+    registries: () => import('./generated/1.21.4/registries.json'),
+    blocks: () => import('./generated/1.21.4/blocks.json'),
   },
 } as const satisfies Record<string, Record<string, () => Promise<unknown>>>
 
@@ -158,4 +165,24 @@ export function loadBlocks(version: VersionDefinition): Promise<BlockTable> {
     .then((m) =>
       readPayload<BlockTable>(m.default, 'blocks', version.id, `${version.id}/blocks.json`),
     )
+}
+
+/** One command in the cross-version index: enough to list it, and the versions that have it. */
+export interface CommandIndexEntry {
+  readonly label: string
+  readonly dialect: CommandDefinition['dialect']
+  readonly aliases?: readonly string[]
+  readonly versions: readonly string[]
+}
+
+/** Every command any supported version has, by id. Written by `pnpm gen:fingerprints`. */
+export type CommandIndex = Readonly<Record<string, CommandIndexEntry>>
+
+let indexPromise: Promise<CommandIndex> | undefined
+
+export function loadCommandIndex(): Promise<CommandIndex> {
+  indexPromise ??= import('./generated/index.json').then((m) =>
+    readPayload<CommandIndex>(m.default, 'commands', undefined, 'index.json'),
+  )
+  return indexPromise
 }

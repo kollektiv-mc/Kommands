@@ -98,9 +98,9 @@ Breadth, once the foundations are proven. Ordering here is not fixed.
 - More vanilla commands — skeletons already exist; each needs editors,
   presentation metadata, and a route
 - Additional deep argument types: `nbt_compound`, `block_state`, `loot_table`
-- **Version 2 support** — likely 1.21.5, which flips two trait flags. This is
-  the real test of the version model: if it turns into a refactor, the trait
-  design was wrong
+- **1.21.5 and later** — flips two trait flags, and needs the `attribute_modifiers`
+  decision in [#26](https://github.com/kollektiv-mc/Kommands/issues/26) first. 1.21.4
+  landed as the second version with the editor's version picker, as pure data
 - More previews: entity placement, particle emitters, structure bounds
 - Command import — parse an existing command back into a value tree. Note this
   inverts the preview contract's direction and needs its own design, and that § Next

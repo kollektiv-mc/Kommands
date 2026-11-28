@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { loadCatalogue } from './catalogue'
-import { loadFingerprints } from './loadGenerated'
+import { loadCommandIndex, loadFingerprints } from './loadGenerated'
+import { VERSIONS } from './versions'
 import { fingerprintOf } from '../schema/fingerprint'
 import { v1_21_1 } from './versions/1.21.1'
 import type { CommandDefinition } from '../schema/types'
@@ -14,20 +15,40 @@ import type { CommandDefinition } from '../schema/types'
  * request. An index that had drifted from the function would break both quietly — a
  * tile calling a live tree stale, and a real structural change merging unnoticed.
  */
-test('the index matches fingerprintOf for every definition in the catalogue', async () => {
-  const [catalogue, index] = await Promise.all([loadCatalogue(v1_21_1), loadFingerprints(v1_21_1)])
+test.each(VERSIONS.map((v) => [v.id, v] as const))(
+  'the %s index matches fingerprintOf for every definition in the catalogue',
+  async (_id, version) => {
+    const [catalogue, index] = await Promise.all([
+      loadCatalogue(version),
+      loadFingerprints(version),
+    ])
 
-  const ids = Object.keys(catalogue).sort()
-  expect(ids.length).toBeGreaterThan(0)
-  // Both directions: a definition missing from the index would leave the dashboard
-  // unable to judge it, and an index entry with no definition is a stale key that
-  // survived a command being removed.
-  expect(Object.keys(index).sort()).toEqual(ids)
+    const ids = Object.keys(catalogue).sort()
+    expect(ids.length).toBeGreaterThan(0)
+    // Both directions: a definition missing from the index would leave the dashboard
+    // unable to judge it, and an index entry with no definition is a stale key that
+    // survived a command being removed.
+    expect(Object.keys(index).sort()).toEqual(ids)
 
-  const recomputed = Object.fromEntries(
-    ids.map((id) => [id, fingerprintOf(catalogue[id] as CommandDefinition)]),
+    const recomputed = Object.fromEntries(
+      ids.map((id) => [id, fingerprintOf(catalogue[id] as CommandDefinition)]),
+    )
+    expect(index).toEqual(recomputed)
+  },
+)
+
+test('the command index lists every catalogue command, with the versions that have it', async () => {
+  const [index, ...catalogues] = await Promise.all([
+    loadCommandIndex(),
+    ...VERSIONS.map((v) => loadCatalogue(v)),
+  ])
+  const expected: Record<string, string[]> = {}
+  VERSIONS.forEach((version, i) => {
+    for (const id of Object.keys(catalogues[i]!)) (expected[id] ??= []).push(version.id)
+  })
+  expect(Object.fromEntries(Object.entries(index).map(([id, e]) => [id, e.versions]))).toEqual(
+    expected,
   )
-  expect(index).toEqual(recomputed)
 })
 
 /**

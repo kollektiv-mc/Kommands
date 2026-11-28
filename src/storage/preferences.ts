@@ -84,6 +84,7 @@ export function writeLayout(layout: StoredLayout): void {
 const THEME_KEY = 'kommands.theme'
 const PINNED_KEY = 'kommands.pinned-generators'
 const FONTS_KEY = 'kommands.fonts'
+const VERSION_KEY = 'kommands.version'
 
 /** The stored theme, or null when none was chosen or storage is refused. */
 export function readTheme(): 'dark' | 'light' | null {
@@ -175,6 +176,23 @@ export function readFonts(): FontChoice {
 export function writeFonts(choice: FontChoice): void {
   try {
     window.localStorage.setItem(FONTS_KEY, JSON.stringify(choice))
+  } catch {
+    // See the module comment.
+  }
+}
+
+/** The Minecraft version id last chosen in the editor, or null when none was. */
+export function readVersion(): string | null {
+  try {
+    return window.localStorage.getItem(VERSION_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function writeVersion(id: string): void {
+  try {
+    window.localStorage.setItem(VERSION_KEY, id)
   } catch {
     // See the module comment.
   }

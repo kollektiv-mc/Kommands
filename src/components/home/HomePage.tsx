@@ -21,13 +21,15 @@ export function HomePage() {
             <Link className="site-btn site-btn-secondary" to="/dashboard">
               Open Dashboard
             </Link>
-            <span className="site-meta">Java Edition 1.21.1 · WorldEdit · free, MIT</span>
+            <span className="site-meta">
+              Java Edition 1.21.1 and 1.21.4 · WorldEdit · free, MIT
+            </span>
           </div>
         </div>
         <div className="site-blocks pb-12">
           <div className="site-block site-strip">
             <span className="site-strip-label">Works with</span>
-            <span className="site-strip-item">Vanilla 1.21.1</span>
+            <span className="site-strip-item">Vanilla 1.21.1, 1.21.4</span>
             <span className="site-strip-item">WorldEdit</span>
             <span className="site-strip-item">Konnekt</span>
           </div>
@@ -48,7 +50,7 @@ export function HomePage() {
                   </div>
                 </div>
                 <h3>{COMMAND_COUNT} Commands</h3>
-                <p>Every vanilla command tree from Java Edition 1.21.1.</p>
+                <p>Every vanilla command tree from Java Edition 1.21.1 and 1.21.4.</p>
               </div>
               <div className="site-feat">
                 <div className="site-vis">

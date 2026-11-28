@@ -10,6 +10,7 @@ import {
   touchOpened,
   type SavedCommand,
   type SavedCommandDraft,
+  type SavedContent,
 } from '../schema/saved'
 import { resolveStorage, type SavedCommandStorage } from '../storage'
 
@@ -44,10 +45,7 @@ interface SavedCommandsState {
    * revision. See `reviseSaved`, which decides that and says so by returning the
    * record it was given.
    */
-  revise: (
-    id: string,
-    content: Pick<SavedCommandDraft, 'value' | 'preview' | 'fingerprint'>,
-  ) => Promise<void>
+  revise: (id: string, content: SavedContent) => Promise<void>
   /** Rename without bumping the revision — see `SavedCommand.revision`. */
   rename: (id: string, name: string) => Promise<void>
   /**

@@ -56,7 +56,12 @@ test('revising keeps the id and bumps the revision', () => {
   const saved = createSaved(DRAFT, clock)
   const next = reviseSaved(
     saved,
-    { value: EMPTY_VALUE, preview: '/give @p diamond', fingerprint: 'fp-give' },
+    {
+      value: EMPTY_VALUE,
+      preview: '/give @p diamond',
+      fingerprint: 'fp-give',
+      version: DRAFT.version,
+    },
     clock,
   )
 
@@ -74,7 +79,12 @@ test('re-saving an untouched command changes nothing at all', () => {
   const saved = createSaved(DRAFT, clock)
   const next = reviseSaved(
     saved,
-    { value: EMPTY_VALUE, preview: DRAFT.preview, fingerprint: DRAFT.fingerprint },
+    {
+      value: EMPTY_VALUE,
+      preview: DRAFT.preview,
+      fingerprint: DRAFT.fingerprint,
+      version: DRAFT.version,
+    },
     clock,
   )
 
@@ -117,7 +127,7 @@ test('a tree edit that emits the same text is stored without a revision', () => 
   const value: CommandValue = { ...EMPTY_VALUE, flags: { 'root.2': false } }
   const next = reviseSaved(
     saved,
-    { value, preview: DRAFT.preview, fingerprint: DRAFT.fingerprint },
+    { value, preview: DRAFT.preview, fingerprint: DRAFT.fingerprint, version: DRAFT.version },
     clock,
   )
 
@@ -132,13 +142,28 @@ test('a tree edit that emits the same text is stored without a revision', () => 
 
 test('contentChange names which of the three cases a save is', () => {
   const saved = createSaved(DRAFT, fixedClock())
-  const same = { value: EMPTY_VALUE, preview: DRAFT.preview, fingerprint: DRAFT.fingerprint }
+  const same = {
+    value: EMPTY_VALUE,
+    preview: DRAFT.preview,
+    fingerprint: DRAFT.fingerprint,
+    version: DRAFT.version,
+  }
 
   expect(contentChange(saved, same)).toBe('none')
   expect(contentChange(saved, { ...same, preview: '/give @p diamond' })).toBe('emitted')
   // A definition reshaped without changing what it emits: the record has to record the
   // new shape, and a consumer running the text has nothing to re-read.
   expect(contentChange(saved, { ...same, fingerprint: 'fp-give-v2' })).toBe('stored')
+  // Saved again from another version: the record moves to it, the text does not.
+  expect(contentChange(saved, { ...same, version: '1.21.4' })).toBe('stored')
+})
+
+test('a save from another version moves the record to that version', () => {
+  const clock = fixedClock()
+  const saved = createSaved(DRAFT, clock)
+  const next = reviseSaved(saved, { ...DRAFT, version: '1.21.4' }, clock)
+  expect(next.version).toBe('1.21.4')
+  expect(next.revision).toBe(saved.revision)
 })
 
 test('renaming moves updatedAt but not the revision', () => {
@@ -160,7 +185,12 @@ test('the preview is a cache of the tree, not a second source of truth', () => {
   const saved = createSaved(DRAFT, clock)
   const next = reviseSaved(
     saved,
-    { value: EMPTY_VALUE, preview: '/give @p diamond', fingerprint: 'fp-give' },
+    {
+      value: EMPTY_VALUE,
+      preview: '/give @p diamond',
+      fingerprint: 'fp-give',
+      version: DRAFT.version,
+    },
     clock,
   )
 

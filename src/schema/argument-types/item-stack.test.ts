@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import commandsPayload from '../../data/generated/1.21.1/commands.json'
 import { v1_21_1 } from '../../data/versions/1.21.1'
+import { v1_21_4 } from '../../data/versions/1.21.4'
+import registries1214Payload from '../../data/generated/1.21.4/registries.json'
 import { makeRegistryLookup } from '../../data/versions/registry'
 import type { SerializeContext, VersionTraits } from '../../data/versions/types'
 import type { AttributeModifier, EnchantmentsValue } from '../../data/authored/item-components'
@@ -116,6 +118,36 @@ describe('the three canonical /give fixtures', () => {
         '{type:"minecraft:generic.armor",amount:4,operation:"add_value",slot:"chest",' +
         'id:"kommands:bonus"}]}]',
     )
+  })
+})
+
+describe('1.21.4, which writes the same way with other ids', () => {
+  // docs/minecraft-versions.md § Canonical 1.21.4 output. No trait differs from 1.21.1;
+  // the attribute rename at 1.21.2 reaches the output only through the registry.
+  const registries1214 = makeRegistryLookup(
+    (registries1214Payload as unknown as { registries: Record<string, string[]> }).registries,
+  )
+  const ctx1214: SerializeContext = { traits: v1_21_4.traits, registries: registries1214 }
+  const chestplate = (type: string) =>
+    stack('diamond_chestplate', {
+      attribute_modifiers: [
+        { type, amount: 4, operation: 'add_value', slot: 'chest', id: 'kommands:bonus' },
+      ],
+    })
+
+  test('an attribute modifier carries the bare id', () => {
+    expect(serializeCommand(GIVE, value({ [ITEM]: chestplate('armor') }), ctx1214)).toBe(
+      '/give @p minecraft:diamond_chestplate[attribute_modifiers={modifiers:[' +
+        '{type:"minecraft:armor",amount:4,operation:"add_value",slot:"chest",' +
+        'id:"kommands:bonus"}]}]',
+    )
+  })
+
+  test("1.21.1's prefixed id is flagged as missing", () => {
+    expect(validateItemStack(chestplate('generic.armor'), ctx1214).map((d) => d.message)).toEqual([
+      'generic.armor is not an attribute in this version.',
+    ])
+    expect(validateItemStack(chestplate('armor'), ctx1214)).toEqual([])
   })
 })
 

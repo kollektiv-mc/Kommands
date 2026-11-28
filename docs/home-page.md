@@ -80,11 +80,11 @@ hero uses no flags. Each expression is compiled by the editor's own WorldEdit ex
 port in the tests and must build exactly the voxels the preview draws.
 
 Below the hero: **Open Dashboard** (grey, secondary) and one line,
-`Java Edition 1.21.1 · WorldEdit · free, MIT`.
+`Java Edition 1.21.1 and 1.21.4 · WorldEdit · free, MIT`.
 
 ### Below the hero
 
-- **Works with**: Vanilla 1.21.1, WorldEdit, Konnekt.
+- **Works with**: Vanilla 1.21.1, 1.21.4, WorldEdit, Konnekt.
 - **01 Generators**, four tiles: _78 Commands_, _3D Editor_, _Execute Builder_ and
   _Command Dashboard_, each with a small live visual.
 - **Get Kommands.**: **Download** (orange, primary) and **Open Dashboard** (grey).

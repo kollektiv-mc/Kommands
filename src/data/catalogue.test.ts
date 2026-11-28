@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { catalogueList, embeddableIn, loadCatalogue } from './catalogue'
+import { embeddableIn, loadCatalogue } from './catalogue'
 import { authoredCommands } from './authored/commands'
 import { loadCommands } from './loadGenerated'
 import { v1_21_1 } from './versions/1.21.1'
@@ -34,13 +34,6 @@ describe('the catalogue merges two sources into one kind of thing', () => {
     // withUi attaches metadata to *derived* definitions, which cannot hold their own.
     // An authored one already has it, and must not have it replaced.
     expect(catalogue['worldedit:generate']!.ui?.arguments?.pattern?.label).toBe('Blocks')
-  })
-
-  test('the list holds everything, in label order', () => {
-    const list = catalogueList(catalogue)
-    expect(list).toHaveLength(Object.keys(catalogue).length)
-    const labels = list.map((d) => d.label)
-    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)))
   })
 })
 
