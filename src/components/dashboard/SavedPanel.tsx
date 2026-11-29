@@ -50,7 +50,8 @@ export function SavedPanel({
   commands: readonly SavedCommand[]
   groups: readonly string[]
   /** The fingerprint index, or null while it loads. */
-  fingerprints: Readonly<Record<string, string>> | null
+  /** Each version's fingerprint index, by version id. */
+  fingerprints: Readonly<Record<string, Readonly<Record<string, string>>>> | null
   linkable: boolean
   collapsed: boolean
   onToggle: () => void
@@ -67,8 +68,10 @@ export function SavedPanel({
   const shown = paginate(commands, cols * rows, page)
   const ids = commands.map((c) => c.id)
 
-  const structure = (saved: SavedCommand): StructureState | undefined =>
-    fingerprints ? structureStateFromIndex(saved, fingerprints) : undefined
+  const structure = (saved: SavedCommand): StructureState | undefined => {
+    const index = fingerprints?.[saved.version]
+    return index ? structureStateFromIndex(saved, index) : undefined
+  }
   const warningFor = (saved: SavedCommand) => tileNote(saved, structure(saved))
 
   return (

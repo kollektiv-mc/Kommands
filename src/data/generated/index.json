@@ -1,0 +1,681 @@
+{
+  "$generated": {
+    "doNotEdit": "GENERATED FILE — DO NOT EDIT. Hand edits are reverted by the next run, and the underlying issue survives. If a value here is wrong, the generator is wrong.",
+    "generator": "scripts/gen-fingerprints.ts",
+    "regenerate": "pnpm gen:fingerprints",
+    "source": "src/data/generated/<version>/commands.json + src/data/authored/commands"
+  },
+  "commands": {
+    "vanilla:advancement": {
+      "dialect": "vanilla",
+      "label": "/advancement",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:attribute": {
+      "dialect": "vanilla",
+      "label": "/attribute",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:ban": {
+      "dialect": "vanilla",
+      "label": "/ban",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:ban-ip": {
+      "dialect": "vanilla",
+      "label": "/ban-ip",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:banlist": {
+      "dialect": "vanilla",
+      "label": "/banlist",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:bossbar": {
+      "dialect": "vanilla",
+      "label": "/bossbar",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:clear": {
+      "dialect": "vanilla",
+      "label": "/clear",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:clone": {
+      "dialect": "vanilla",
+      "label": "/clone",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:damage": {
+      "dialect": "vanilla",
+      "label": "/damage",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:data": {
+      "dialect": "vanilla",
+      "label": "/data",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:datapack": {
+      "dialect": "vanilla",
+      "label": "/datapack",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:debug": {
+      "dialect": "vanilla",
+      "label": "/debug",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:defaultgamemode": {
+      "dialect": "vanilla",
+      "label": "/defaultgamemode",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:deop": {
+      "dialect": "vanilla",
+      "label": "/deop",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:difficulty": {
+      "dialect": "vanilla",
+      "label": "/difficulty",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:effect": {
+      "dialect": "vanilla",
+      "label": "/effect",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:enchant": {
+      "dialect": "vanilla",
+      "label": "/enchant",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:execute": {
+      "dialect": "vanilla",
+      "label": "/execute",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:experience": {
+      "aliases": [
+        "xp"
+      ],
+      "dialect": "vanilla",
+      "label": "/experience",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:fill": {
+      "dialect": "vanilla",
+      "label": "/fill",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:fillbiome": {
+      "dialect": "vanilla",
+      "label": "/fillbiome",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:forceload": {
+      "dialect": "vanilla",
+      "label": "/forceload",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:function": {
+      "dialect": "vanilla",
+      "label": "/function",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:gamemode": {
+      "dialect": "vanilla",
+      "label": "/gamemode",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:gamerule": {
+      "dialect": "vanilla",
+      "label": "/gamerule",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:give": {
+      "dialect": "vanilla",
+      "label": "/give",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:help": {
+      "dialect": "vanilla",
+      "label": "/help",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:item": {
+      "dialect": "vanilla",
+      "label": "/item",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:jfr": {
+      "dialect": "vanilla",
+      "label": "/jfr",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:kick": {
+      "dialect": "vanilla",
+      "label": "/kick",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:kill": {
+      "dialect": "vanilla",
+      "label": "/kill",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:list": {
+      "dialect": "vanilla",
+      "label": "/list",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:locate": {
+      "dialect": "vanilla",
+      "label": "/locate",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:loot": {
+      "dialect": "vanilla",
+      "label": "/loot",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:me": {
+      "dialect": "vanilla",
+      "label": "/me",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:msg": {
+      "aliases": [
+        "tell",
+        "w"
+      ],
+      "dialect": "vanilla",
+      "label": "/msg",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:op": {
+      "dialect": "vanilla",
+      "label": "/op",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:pardon": {
+      "dialect": "vanilla",
+      "label": "/pardon",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:pardon-ip": {
+      "dialect": "vanilla",
+      "label": "/pardon-ip",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:particle": {
+      "dialect": "vanilla",
+      "label": "/particle",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:perf": {
+      "dialect": "vanilla",
+      "label": "/perf",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:place": {
+      "dialect": "vanilla",
+      "label": "/place",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:playsound": {
+      "dialect": "vanilla",
+      "label": "/playsound",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:publish": {
+      "dialect": "vanilla",
+      "label": "/publish",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:random": {
+      "dialect": "vanilla",
+      "label": "/random",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:recipe": {
+      "dialect": "vanilla",
+      "label": "/recipe",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:reload": {
+      "dialect": "vanilla",
+      "label": "/reload",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:return": {
+      "dialect": "vanilla",
+      "label": "/return",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:ride": {
+      "dialect": "vanilla",
+      "label": "/ride",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:rotate": {
+      "dialect": "vanilla",
+      "label": "/rotate",
+      "versions": [
+        "1.21.4"
+      ]
+    },
+    "vanilla:save-all": {
+      "dialect": "vanilla",
+      "label": "/save-all",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:save-off": {
+      "dialect": "vanilla",
+      "label": "/save-off",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:save-on": {
+      "dialect": "vanilla",
+      "label": "/save-on",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:say": {
+      "dialect": "vanilla",
+      "label": "/say",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:schedule": {
+      "dialect": "vanilla",
+      "label": "/schedule",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:scoreboard": {
+      "dialect": "vanilla",
+      "label": "/scoreboard",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:seed": {
+      "dialect": "vanilla",
+      "label": "/seed",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:setblock": {
+      "dialect": "vanilla",
+      "label": "/setblock",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:setidletimeout": {
+      "dialect": "vanilla",
+      "label": "/setidletimeout",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:setworldspawn": {
+      "dialect": "vanilla",
+      "label": "/setworldspawn",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:spawnpoint": {
+      "dialect": "vanilla",
+      "label": "/spawnpoint",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:spectate": {
+      "dialect": "vanilla",
+      "label": "/spectate",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:spreadplayers": {
+      "dialect": "vanilla",
+      "label": "/spreadplayers",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:stop": {
+      "dialect": "vanilla",
+      "label": "/stop",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:stopsound": {
+      "dialect": "vanilla",
+      "label": "/stopsound",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:summon": {
+      "dialect": "vanilla",
+      "label": "/summon",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:tag": {
+      "dialect": "vanilla",
+      "label": "/tag",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:team": {
+      "dialect": "vanilla",
+      "label": "/team",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:teammsg": {
+      "aliases": [
+        "tm"
+      ],
+      "dialect": "vanilla",
+      "label": "/teammsg",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:teleport": {
+      "aliases": [
+        "tp"
+      ],
+      "dialect": "vanilla",
+      "label": "/teleport",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:tellraw": {
+      "dialect": "vanilla",
+      "label": "/tellraw",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:tick": {
+      "dialect": "vanilla",
+      "label": "/tick",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:time": {
+      "dialect": "vanilla",
+      "label": "/time",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:title": {
+      "dialect": "vanilla",
+      "label": "/title",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:transfer": {
+      "dialect": "vanilla",
+      "label": "/transfer",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:trigger": {
+      "dialect": "vanilla",
+      "label": "/trigger",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:weather": {
+      "dialect": "vanilla",
+      "label": "/weather",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:whitelist": {
+      "dialect": "vanilla",
+      "label": "/whitelist",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "vanilla:worldborder": {
+      "dialect": "vanilla",
+      "label": "/worldborder",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "worldedit:generate": {
+      "aliases": [
+        "//gen",
+        "//g"
+      ],
+      "dialect": "worldedit",
+      "label": "//generate",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    },
+    "worldedit:palette": {
+      "aliases": [
+        "//replace",
+        "//set",
+        "//gmask",
+        "//smooth",
+        "/brush"
+      ],
+      "dialect": "worldedit",
+      "label": "Palette Editor",
+      "versions": [
+        "1.21.1",
+        "1.21.4"
+      ]
+    }
+  }
+}

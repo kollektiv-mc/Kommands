@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CommandNav } from './CommandNav'
-import type { Catalogue } from './CommandRenderer'
+import type { CommandIndex } from '../data/loadGenerated'
 import { Popover } from './ui/Popover'
 import { Swap } from './ui/Swap'
 import { FOCUS } from './editors/fieldStyles'
@@ -13,15 +13,15 @@ import { FOCUS } from './editors/fieldStyles'
  * list is `CommandNav`, filter and pins and all, so nothing it did is lost.
  */
 export function CommandSwitcher({
-  catalogue,
+  commands,
   activeId,
 }: {
-  catalogue: Catalogue
+  commands: CommandIndex
   activeId?: string
 }) {
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLDivElement>(null)
-  const label = activeId === undefined ? 'Choose a command' : catalogue[activeId]?.label
+  const label = activeId === undefined ? 'Choose a command' : commands[activeId]?.label
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -70,7 +70,7 @@ export function CommandSwitcher({
       {open && (
         <Popover container={anchor} onDismiss={() => setOpen(false)} className="p-0">
           <CommandNav
-            catalogue={catalogue}
+            commands={commands}
             activeId={activeId}
             focusFilter
             onPick={() => setOpen(false)}

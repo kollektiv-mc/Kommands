@@ -3,8 +3,8 @@
 **Read this before writing or changing any serializer.** It is the file that
 prevents syntax bugs.
 
-Kommands currently targets **Java Edition 1.21.1** only. Everything below is
-modelled so that adding a version is a data change.
+Kommands targets **Java Edition 1.21.1** and **1.21.4**, chosen in the editor's
+header. Everything below is modelled so that adding a version is a data change.
 
 ---
 
@@ -143,6 +143,28 @@ The `attribute_modifiers` row is the one worth keeping in mind: third-party exam
 of the bare-array form are easy to find and are not wrong so much as _later_, and they
 often mix eras in the same snippet — the same sources show unprefixed `attack_damage`,
 which is the 1.21.2+ spelling.
+
+---
+
+## Canonical 1.21.4 output
+
+1.21.4 flips no trait: everything in the 1.21.1 fixtures above is written the same way.
+What differs is the registries, and the one fixture that shows it is the attribute id:
+
+```
+/give @p minecraft:diamond_chestplate[attribute_modifiers={modifiers:[{type:"minecraft:armor",amount:4,operation:"add_value",slot:"chest",id:"kommands:bonus"}]}]
+```
+
+`minecraft:generic.armor` here is an id that does not exist, and the validator says so.
+
+### Provenance
+
+Verified 2026-11-28 against the pinned `1.21.4-summary` registries (`attribute` holds
+`armor` and no `generic.armor`) and against
+[SpyglassMC/vanilla-mcdoc](https://github.com/SpyglassMC/vanilla-mcdoc), whose
+`enchantments`, `attribute_modifiers`, `custom_name` and `lore` dispatches all keep their
+pre-1.21.5 form `#[until="1.21.5"]`. `pnpm gen:diff 1.21.1 1.21.4` adds `/rotate` and
+changes the shape of `/attribute`, `/experience` and `/gamerule`.
 
 ---
 

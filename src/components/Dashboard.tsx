@@ -9,7 +9,8 @@ import { SavedPanel } from './dashboard/SavedPanel'
 import { ListPanel } from './dashboard/ListPanel'
 import { PANELS, arrange, panelById, type CommandPanel, type PanelId } from './dashboard/panels'
 import { loadFingerprints } from '../data/loadGenerated'
-import { v1_21_1 } from '../data/versions/1.21.1'
+import { VERSIONS } from '../data/versions'
+import { useVersionStore } from '../stores/useVersionStore'
 import { LABEL, WARNING } from './editors/fieldStyles'
 
 const CTA =
@@ -59,10 +60,13 @@ export function Dashboard() {
   const openFrom = useUiStore((s) => s.openFrom)
   const navigate = useNavigate()
 
-  // The fingerprint index (~1.6 KB gzipped), so a tile can warn that a command will
-  // not reopen as saved before it is opened. Null until it arrives; a failure leaves it
-  // null, and the editor still refuses on open.
-  const [fingerprints, setFingerprints] = useState<Readonly<Record<string, string>> | null>(null)
+  // Every version's fingerprint index (~1.6 KB gzipped each), so a tile can warn that a
+  // command will not reopen as saved before it is opened. Each saved command is judged
+  // against its own version's index, since it opens in that version. Null until all
+  // arrive; a failure leaves it null, and the editor still refuses on open.
+  const [fingerprints, setFingerprints] = useState<Readonly<
+    Record<string, Readonly<Record<string, string>>>
+  > | null>(null)
 
   useEffect(() => {
     void load()
@@ -72,9 +76,9 @@ export function Dashboard() {
 
   useEffect(() => {
     let live = true
-    loadFingerprints(v1_21_1)
-      .then((index) => {
-        if (live) setFingerprints(index)
+    Promise.all(VERSIONS.map((v) => loadFingerprints(v).then((index) => [v.id, index] as const)))
+      .then((entries) => {
+        if (live) setFingerprints(Object.fromEntries(entries))
       })
       .catch(() => {})
     return () => {
@@ -152,6 +156,8 @@ export function Dashboard() {
             onEdit: (command, element) => {
               // Captured at the click, because a rect is a fact about this paint.
               openFrom(command.id, originOf(element))
+              // A saved command opens in the version it was saved for.
+              useVersionStore.getState().choose(command.version)
               void navigate({
                 to: '/c/$commandId',
                 params: { commandId: command.definitionId },

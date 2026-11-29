@@ -202,11 +202,14 @@ export function createSaved(
  */
 export type ContentChange = 'none' | 'stored' | 'emitted'
 
-export function contentChange(
-  saved: SavedCommand,
-  content: Pick<SavedCommandDraft, 'value' | 'preview' | 'fingerprint'>,
-): ContentChange {
+/** What a save writes into an existing record. */
+export type SavedContent = Pick<SavedCommandDraft, 'value' | 'preview' | 'fingerprint' | 'version'>
+
+export function contentChange(saved: SavedCommand, content: SavedContent): ContentChange {
   if (content.preview !== saved.preview) return 'emitted'
+  // Saved from another version: the record says which version it is for, and the text a
+  // consumer runs is unchanged.
+  if (content.version !== saved.version) return 'stored'
   if (content.fingerprint !== saved.fingerprint) return 'stored'
   return sameValue(saved.value, content.value) ? 'none' : 'stored'
 }
@@ -229,7 +232,7 @@ export function contentChange(
  */
 export function reviseSaved(
   saved: SavedCommand,
-  content: Pick<SavedCommandDraft, 'value' | 'preview' | 'fingerprint'>,
+  content: SavedContent,
   clock: SaveClock = SYSTEM_CLOCK,
 ): SavedCommand {
   const change = contentChange(saved, content)
@@ -242,6 +245,7 @@ export function reviseSaved(
     // just held, so it was built against whatever shape is loaded now — stamping the
     // old fingerprint onto it would describe a definition this tree never saw.
     fingerprint: content.fingerprint,
+    version: content.version,
     revision: change === 'emitted' ? saved.revision + 1 : saved.revision,
     updatedAt: clock.now(),
   }

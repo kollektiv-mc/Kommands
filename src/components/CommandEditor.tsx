@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { CommandWorkbench } from './CommandWorkbench'
 import { SaveCommandBar } from './SaveCommandBar'
-import { v1_21_1 } from '../data/versions/1.21.1'
-import { canResume, structureState } from '../schema/saved'
+import { findVersion, requiredRange } from '../data/versions'
+import { canResume, resumability, structureState } from '../schema/saved'
 import { useCommandStore } from '../stores/useCommandStore'
 import { useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 import { WARNING } from './editors/fieldStyles'
 
 const route = getRouteApi('/app/dashboard/c/$commandId')
+const editorRoute = getRouteApi('/app/dashboard/c')
 
 /**
  * Why a saved tree was not restored. Three refusals, three different explanations —
@@ -42,7 +43,8 @@ const REFUSAL = {
  * resolve to this route's loader data rather than to `unknown`.
  */
 export function CommandEditor() {
-  const { definition, catalogue, registries } = route.useLoaderData()
+  const { definition, catalogue, registries, version } = route.useLoaderData()
+  const commands = editorRoute.useLoaderData()
   const { commandId } = route.useParams()
   const { saved: savedId } = route.useSearch()
 
@@ -61,6 +63,9 @@ export function CommandEditor() {
   // computed from the definition itself rather than from an index of it.
   const structure = saved ? structureState(saved, definition) : 'verified'
   const resumes = canResume(structure)
+  // Opened, or switched, into a version that writes this command differently from the
+  // one it was saved for: the tree loads, and what it emits here is this version's.
+  const retraited = saved !== undefined && resumability(saved, version, findVersion) === 'retraited'
 
   // Before paint, so the workbench's first render is the saved command rather than an
   // empty one. `load` also restores the Repeat instance counter, which is why it is
@@ -87,7 +92,18 @@ export function CommandEditor() {
   }, [saved?.id, markOpened]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!definition) {
-    return <p className="text-warning text-xs">{`${commandId} is not a command in 1.21.1.`}</p>
+    const entry = commands[commandId]
+    // A command another version has: the sheet stays, greyed, and says which versions.
+    if (entry) {
+      return (
+        <p className="text-text-muted py-6 text-center text-sm">
+          {`${entry.label} needs Minecraft ${requiredRange(entry.versions)}.`}
+        </p>
+      )
+    }
+    return (
+      <p className="text-warning text-xs">{`${commandId} is not a command in ${version.id}.`}</p>
+    )
   }
 
   // The command is named once, in the sheet's header (`CommandSwitcher`); no heading
@@ -105,15 +121,20 @@ export function CommandEditor() {
           <code className="text-text-secondary text-1xs font-mono break-all">{saved.preview}</code>
         </section>
       )}
+      {retraited && (
+        <p
+          className={WARNING}
+        >{`Saved for ${saved.version}, which writes this command differently.`}</p>
+      )}
       <CommandWorkbench
         definition={definition}
-        version={v1_21_1}
+        version={version}
         registries={registries}
         catalogue={catalogue}
         actions={(output) => (
           <SaveCommandBar
             definition={definition}
-            version={v1_21_1}
+            version={version}
             value={value}
             output={output}
             savedId={saved?.id}

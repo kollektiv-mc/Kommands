@@ -78,7 +78,12 @@ test('a save that changes nothing never reaches the backend', async () => {
   const id = (await store.create(DRAFT))!
   expect(writes).toBe(1)
 
-  const content = { value: DRAFT.value, preview: DRAFT.preview, fingerprint: DRAFT.fingerprint }
+  const content = {
+    value: DRAFT.value,
+    preview: DRAFT.preview,
+    fingerprint: DRAFT.fingerprint,
+    version: DRAFT.version,
+  }
   await useSavedCommandsStore.getState().revise(id, content)
   await useSavedCommandsStore.getState().revise(id, content)
 

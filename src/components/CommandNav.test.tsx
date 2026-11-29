@@ -4,39 +4,34 @@ import { beforeEach, expect, test } from 'vitest'
 import { CommandNav } from './CommandNav'
 import { usePinnedGeneratorsStore } from '../stores/usePinnedGeneratorsStore'
 import { renderWithRouter } from '../test-router'
-import type { Catalogue } from './CommandRenderer'
-import type { CommandDefinition } from '../schema/types'
+import type { CommandIndex, CommandIndexEntry } from '../data/loadGenerated'
+import { useVersionStore } from '../stores/useVersionStore'
 
-function definition(
-  id: string,
+const EVERY = ['1.21.1', '1.21.4']
+
+function entry(
   label: string,
-  dialect: CommandDefinition['dialect'],
+  dialect: CommandIndexEntry['dialect'],
   aliases?: string[],
-): CommandDefinition {
-  return {
-    id,
-    label,
-    dialect,
-    provenance: 'authored',
-    versions: { min: '1.21.1' },
-    ...(aliases ? { aliases } : {}),
-    root: { kind: 'sequence', nodes: [{ kind: 'literal', token: label.replace(/^\/+/, '') }] },
-  }
+  versions = EVERY,
+): CommandIndexEntry {
+  return { label, dialect, versions, ...(aliases ? { aliases } : {}) }
 }
 
-const CATALOGUE: Catalogue = {
-  'vanilla:give': definition('vanilla:give', '/give', 'vanilla'),
-  'vanilla:teleport': definition('vanilla:teleport', '/teleport', 'vanilla', ['tp']),
-  'worldedit:generate': definition('worldedit:generate', '//generate', 'worldedit', ['//gen']),
+const CATALOGUE: CommandIndex = {
+  'vanilla:give': entry('/give', 'vanilla'),
+  'vanilla:teleport': entry('/teleport', 'vanilla', ['tp']),
+  'worldedit:generate': entry('//generate', 'worldedit', ['//gen']),
 }
 
 beforeEach(() => {
   window.localStorage.clear()
+  useVersionStore.setState({ active: useVersionStore.getInitialState().active })
   usePinnedGeneratorsStore.setState({ pinned: [], hydrated: false })
 })
 
 test('every command in the catalogue is a link, grouped by dialect', async () => {
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   // Percent-encoded, because a command id carries a colon and that is what a URL does
   // with one. The router decodes it back into the `commandId` param, so the route sees
@@ -51,14 +46,14 @@ test('every command in the catalogue is a link, grouped by dialect', async () =>
 })
 
 test('WorldEdit is drawn above vanilla', async () => {
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   const headings = screen.getAllByRole('heading').map((h) => h.textContent)
   expect(headings.map((text) => text?.replace(/\d+$/, ''))).toEqual(['WorldEdit', 'Vanilla'])
 })
 
 test('the count comes from the catalogue, not from a hand-authored list', async () => {
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   // The page this replaced advertised eight tiles while eighty definitions were
   // already routable. Reading the catalogue is what stops that drifting again.
@@ -67,7 +62,7 @@ test('the count comes from the catalogue, not from a hand-authored list', async 
 
 test('filtering matches aliases, not only labels', async () => {
   const user = userEvent.setup()
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   await user.type(screen.getByRole('searchbox'), 'tp')
 
@@ -79,14 +74,14 @@ test('filtering matches aliases, not only labels', async () => {
 
 test('a filter matching nothing says so rather than showing an empty list', async () => {
   const user = userEvent.setup()
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   await user.type(screen.getByRole('searchbox'), 'zzz')
   expect(screen.getByText('nothing matches zzz')).toBeDefined()
 })
 
 test('the command on screen is marked as the current page', async () => {
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} activeId="vanilla:give" />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} activeId="vanilla:give" />)
 
   // aria-current rather than colour alone: the accent says which row is active to
   // anyone who can see it, and this says the same thing to anyone who cannot.
@@ -96,7 +91,7 @@ test('the command on screen is marked as the current page', async () => {
 
 test('a generator is pinned from here, with its label taken along', async () => {
   const user = userEvent.setup()
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   await user.click(screen.getByRole('button', { name: 'Pin /give' }))
 
@@ -118,7 +113,7 @@ test('a generator is pinned from here, with its label taken along', async () => 
 
 test('pinning a generator does not disturb which command is open', async () => {
   const user = userEvent.setup()
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} activeId="vanilla:teleport" />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} activeId="vanilla:teleport" />)
 
   await user.click(screen.getByRole('button', { name: 'Pin /give' }))
 
@@ -131,7 +126,7 @@ test('pinning a generator does not disturb which command is open', async () => {
 
 test('/ jumps to the filter, except while something that takes text has focus', async () => {
   const user = userEvent.setup()
-  await renderWithRouter(<CommandNav catalogue={CATALOGUE} />)
+  await renderWithRouter(<CommandNav commands={CATALOGUE} />)
   const search = screen.getByRole('searchbox')
 
   await user.keyboard('/')
@@ -144,4 +139,22 @@ test('/ jumps to the filter, except while something that takes text has focus', 
   expect(document.activeElement).toBe(other)
   expect(other.value).toBe('/')
   other.remove()
+})
+
+test('a command the active version lacks is listed greyed, with the versions that have it', async () => {
+  useVersionStore.getState().choose('1.21.1')
+  await renderWithRouter(
+    <CommandNav
+      commands={{
+        ...CATALOGUE,
+        'vanilla:rotate': entry('/rotate', 'vanilla', undefined, ['1.21.4']),
+      }}
+    />,
+  )
+
+  const row = screen.getByRole('link', { name: '/rotate' }).closest('li')!
+  expect(within(row).getByText('≥ 1.21.4')).toBeDefined()
+  expect(
+    within(screen.getByRole('link', { name: '/give' }).closest('li')!).queryByText(/≥/),
+  ).toBeNull()
 })

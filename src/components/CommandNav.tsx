@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import type { CommandDefinition } from '../schema/types'
-import { catalogueList } from '../data/catalogue'
+import type { CommandIndex, CommandIndexEntry } from '../data/loadGenerated'
+import { requiredRange } from '../data/versions'
 import { usePinnedGeneratorsStore } from '../stores/usePinnedGeneratorsStore'
-import type { Catalogue } from './CommandRenderer'
+import { useVersionStore } from '../stores/useVersionStore'
 import { FIELD, FOCUS, LABEL } from './editors/fieldStyles'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
@@ -22,13 +22,16 @@ import { Icon } from './ui/Icon'
  * Labels rather than the raw dialect keys, and held here rather than in the schema:
  * "WorldEdit" is presentation, and `dialect` is data.
  */
-const GROUPS: readonly { dialect: CommandDefinition['dialect']; label: string }[] = [
+const GROUPS: readonly { dialect: CommandIndexEntry['dialect']; label: string }[] = [
   { dialect: 'worldedit', label: 'WorldEdit' },
   { dialect: 'vanilla', label: 'Vanilla' },
 ]
 
+/** A command as the list draws it. */
+type Row = CommandIndexEntry & { id: string }
+
 /** Whether a definition matches a typed filter, by label or by any alias. */
-function matches(definition: CommandDefinition, needle: string): boolean {
+function matches(definition: Row, needle: string): boolean {
   if (needle === '') return true
   const lowered = needle.toLowerCase()
   if (definition.label.toLowerCase().includes(lowered)) return true
@@ -41,7 +44,11 @@ function matches(definition: CommandDefinition, needle: string): boolean {
 /**
  * Every command generator the build offers, as a filterable list.
  *
- * Read from `catalogueList()`, never from a hand-authored array. The page this
+ * Every version's commands, whichever version is active. A command the active version
+ * lacks stays in the list, greyed, with the versions that have it beside it: switching
+ * version never makes a command vanish from under someone looking for it.
+ *
+ * Read from the generated command index, never from a hand-authored array. The page this
  * replaced held exactly such an array — eight entries, all of them tagged "Coming
  * soon" while eighty real definitions were already routable — which is the failure
  * mode a list of claims about the catalogue has and a list *of* the catalogue does not.
@@ -53,18 +60,18 @@ function matches(definition: CommandDefinition, needle: string): boolean {
  * It is also **where a generator gets pinned**, and that is not an arbitrary place to
  * put the control. Pinning stores the command's label beside its id, because the
  * dashboard must never load the catalogue to resolve one (`routes/index.tsx` and
- * `storage/preferences.ts` § PinnedGenerator both say why). Here the catalogue is
+ * `storage/preferences.ts` § PinnedGenerator both say why). Here the command index is
  * already in hand — this component is rendering from it — so the snapshot costs
  * nothing and is taken from the authoritative copy rather than from a guess.
  */
 export function CommandNav({
-  catalogue,
+  commands,
   activeId,
   focusFilter = false,
   fill = false,
   onPick,
 }: {
-  catalogue: Catalogue
+  commands: CommandIndex
   /** The command on screen, if any. Absent on the picker's own index route. */
   activeId?: string
   /** Focus the filter on mount, for the switcher that opens to type into. */
@@ -95,7 +102,14 @@ export function CommandNav({
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
-  const all = useMemo(() => catalogueList(catalogue), [catalogue])
+  const all = useMemo(
+    () =>
+      Object.entries(commands)
+        .map(([id, entry]): Row => ({ ...entry, id }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [commands],
+  )
+  const version = useVersionStore((s) => s.active.id)
 
   const pinned = usePinnedGeneratorsStore((s) => s.pinned)
   const hydratePins = usePinnedGeneratorsStore((s) => s.hydrate)
@@ -169,6 +183,7 @@ export function CommandNav({
             <ul className="flex flex-col gap-px">
               {group.commands.map((command) => {
                 const isPinned = pinnedIds.has(command.id)
+                const available = command.versions.includes(version)
                 return (
                   <li
                     key={command.id}
@@ -186,11 +201,21 @@ export function CommandNav({
                         `${FOCUS} min-w-0 flex-1 truncate rounded-md px-2 py-1.5 font-mono text-xs ` +
                         (command.id === activeId
                           ? 'text-accent'
-                          : 'text-text-secondary group-hover:text-text-primary')
+                          : available
+                            ? 'text-text-secondary group-hover:text-text-primary'
+                            : 'text-text-faint')
                       }
                     >
                       {command.label}
                     </Link>
+                    {!available && (
+                      <span
+                        title={`Needs Minecraft ${requiredRange(command.versions)}`}
+                        className="text-text-faint text-1xs shrink-0 px-1.5 font-mono whitespace-nowrap"
+                      >
+                        {requiredRange(command.versions)}
+                      </span>
+                    )}
                     {/*
                       Revealed on hover, and kept visible once it is on. Eighty rows
                       each showing a pin would make the list read as a settings screen;

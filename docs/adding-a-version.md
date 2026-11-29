@@ -23,7 +23,9 @@ derived yet.
 
 Add `src/data/versions/<version>.ts` with explicit values for **every** trait —
 no inheritance, no defaults. A missing trait must be a type error, not a silent
-fallback.
+fallback. List it in `VERSIONS` (`src/data/versions/index.ts`) in release order, which
+is what the editor's required-version labels read, and give it an entry in `LOADERS`
+(`src/data/loadGenerated.ts`).
 
 ```ts
 export const v1_21_5: VersionDefinition = {
@@ -41,9 +43,12 @@ export const v1_21_5: VersionDefinition = {
 
 ```sh
 pnpm gen:commands
+pnpm gen:fingerprints
 ```
 
-Writes `src/data/generated/<version>/{commands,registries,blocks}.json`.
+Writes `src/data/generated/<version>/{commands,registries,blocks,fingerprints}.json`,
+and `src/data/generated/index.json`, the list of every command with the versions that
+have it.
 
 **Fix any hard errors before continuing.** An unmapped shallow parser fails the
 build by design — it means the new version introduced a scalar type the deriver

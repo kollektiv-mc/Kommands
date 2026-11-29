@@ -17,6 +17,11 @@
 // It also lets the dashboard tell a stale tree from a live one without loading the
 // 560 KB of skeletons a saved command caches its `preview` to avoid.
 //
+// It also writes src/data/generated/index.json: every command any version has, with
+// the versions that have it. The editor lists every command whatever version is
+// chosen, and greys out the ones the chosen version lacks, without loading each
+// version's catalogue to find out which those are.
+//
 // Reads only committed data, so it needs no network and has no legitimate skip.
 //
 // Run with: pnpm gen:fingerprints
@@ -33,6 +38,16 @@ const GENERATOR = 'scripts/gen-fingerprints.ts'
 const REGENERATE = 'pnpm gen:fingerprints'
 const OUT_ROOT = 'src/data/generated'
 
+/** One command in the cross-version index. */
+interface IndexEntry {
+  label: string
+  dialect: string
+  aliases?: string[]
+  versions: string[]
+}
+
+const index: Record<string, IndexEntry> = {}
+
 async function fingerprintVersion(version: (typeof VERSIONS)[number]) {
   const { id, mcmetaTag } = version
 
@@ -46,6 +61,13 @@ async function fingerprintVersion(version: (typeof VERSIONS)[number]) {
   const fingerprints: Record<string, string> = {}
   for (const [definitionId, definition] of Object.entries(catalogue)) {
     fingerprints[definitionId] = fingerprintOf(definition)
+    // VERSIONS runs oldest first, so the label and aliases kept are the newest version's.
+    index[definitionId] = {
+      label: definition.label,
+      dialect: definition.dialect,
+      ...(definition.aliases ? { aliases: definition.aliases } : {}),
+      versions: [...(index[definitionId]?.versions ?? []), id],
+    }
   }
 
   const outDir = join(OUT_ROOT, id)
@@ -80,3 +102,17 @@ for (const version of VERSIONS) {
   const count = await fingerprintVersion(version)
   console.log(`gen-fingerprints: ${version.id} — ${count} definitions`)
 }
+
+writeFileSync(
+  join(OUT_ROOT, 'index.json'),
+  stableJson({
+    $generated: generatedHeader(
+      '',
+      GENERATOR,
+      REGENERATE,
+      `${OUT_ROOT}/<version>/commands.json + src/data/authored/commands`,
+    ),
+    commands: index,
+  }),
+)
+console.log(`gen-fingerprints: index — ${Object.keys(index).length} commands`)

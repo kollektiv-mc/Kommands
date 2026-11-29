@@ -2,8 +2,9 @@ import { createRoute, lazyRouteComponent } from '@tanstack/react-router'
 import { editorRoute } from './commands'
 import { loadRegistries } from '../data/loadGenerated'
 import { loadCatalogue } from '../data/catalogue'
-import { v1_21_1 } from '../data/versions/1.21.1'
+import { findVersion } from '../data/versions'
 import { useSavedCommandsStore } from '../stores/useSavedCommandsStore'
+import { useVersionStore } from '../stores/useVersionStore'
 
 export const commandRoute = createRoute({
   getParentRoute: () => editorRoute,
@@ -25,14 +26,22 @@ export const commandRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): { saved?: string } => ({
     saved: typeof search.saved === 'string' ? search.saved : undefined,
   }),
-  loaderDeps: ({ search }) => ({ saved: search.saved }),
+  // The version is a dependency so a match loaded for one version is never served for
+  // another. It is read from the store, which `VersionPicker` follows with
+  // `router.invalidate()` so the deps are read again.
+  loaderDeps: ({ search }) => ({
+    saved: search.saved,
+    version: useVersionStore.getState().active.id,
+  }),
   // Fetched by the route rather than imported by the component, so neither
   // commands.json nor registries.json reaches the entry chunk. TanStack Router awaits
   // this before rendering, so the component never sees half-loaded data.
   loader: async ({ params, deps }) => {
+    // From the deps rather than the store again, so the data always matches the match id.
+    const version = findVersion(deps.version) ?? useVersionStore.getState().active
     const [catalogue, registries] = await Promise.all([
-      loadCatalogue(v1_21_1),
-      loadRegistries(v1_21_1),
+      loadCatalogue(version),
+      loadRegistries(version),
       // Awaited here rather than left to an effect so the editor's first paint already
       // has the saved tree in hand. Reading it afterwards would render the empty
       // command for one frame, and a resumed command flashing blank looks exactly like
@@ -43,7 +52,10 @@ export const commandRoute = createRoute({
     // any other command, so the picker needs the list and the serializer needs to
     // resolve what it picks. The map is already in hand — finding this definition
     // required loading it — so this costs a reference, not a fetch.
-    return { definition: catalogue[params.commandId], catalogue, registries }
+    //
+    // `definition` is undefined for a command this version does not have: the editor then
+    // says which versions do, rather than the route failing.
+    return { definition: catalogue[params.commandId], catalogue, registries, version }
   },
   /**
    * The editor, fetched on first use rather than carried by every page load.

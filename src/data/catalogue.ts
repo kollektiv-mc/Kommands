@@ -39,13 +39,6 @@ export function loadCatalogue(
   })
 }
 
-/** The catalogue as a list, ordered for display. */
-export function catalogueList(
-  catalogue: Readonly<Record<string, CommandDefinition>>,
-): CommandDefinition[] {
-  return Object.values(catalogue).sort((a, b) => a.label.localeCompare(b.label))
-}
-
 /**
  * The commands a definition's `@any` Refs may embed.
  *

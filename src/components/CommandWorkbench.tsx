@@ -3,6 +3,7 @@ import type { RegistryLookup, SerializeContext, VersionDefinition } from '../dat
 import { CommandRenderer, type Catalogue } from './CommandRenderer'
 import { embeddableIn } from '../data/catalogue'
 import { evaluateConstraints } from '../schema/constraints'
+import { fingerprintOf } from '../schema/fingerprint'
 import { EMPTY_VALUE, serializeWithReport } from '../schema/serialize'
 import type { CommandDefinition } from '../schema/types'
 import { previewInputsKey, previewWrites, readPreviewInputs } from '../previews/inputs'
@@ -96,21 +97,25 @@ export function CommandWorkbench({
   }, [undo, redo, editing])
 
   /**
-   * Which definition the stored value belongs to.
+   * Which definition shape the stored value belongs to.
    *
    * Values are keyed by path, and a path means nothing outside the definition it was
    * built against — `/2` is an item in one command and a block position in the next.
+   * Keyed on the fingerprint rather than the id, so switching to a version where the
+   * same command has another shape clears the value, and switching to one where it has
+   * the same shape keeps it.
    * Clearing in an effect alone would leave one render showing the previous command's
    * values under this one's labels, so the guard is read during render and the effect
    * only catches the store up.
    */
-  const [shownFor, setShownFor] = useState(definition.id)
+  const shape = useMemo(() => fingerprintOf(definition), [definition])
+  const [shownFor, setShownFor] = useState(shape)
   useEffect(() => {
-    if (shownFor === definition.id) return
+    if (shownFor === shape) return
     reset()
-    setShownFor(definition.id)
-  }, [definition.id, shownFor, reset])
-  const value = shownFor === definition.id ? stored : EMPTY_VALUE
+    setShownFor(shape)
+  }, [shape, shownFor, reset])
+  const value = shownFor === shape ? stored : EMPTY_VALUE
 
   const ctx: SerializeContext = useMemo(
     () => ({ traits: version.traits, registries }),

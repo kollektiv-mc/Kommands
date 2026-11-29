@@ -1,8 +1,7 @@
 import { createRoute } from '@tanstack/react-router'
 import { dashboardRoute } from './dashboard'
 import { EditorShell } from '../components/EditorShell'
-import { loadCatalogue } from '../data/catalogue'
-import { v1_21_1 } from '../data/versions/1.21.1'
+import { loadCommandIndex } from '../data/loadGenerated'
 
 /**
  * The editor, as a layout route.
@@ -10,15 +9,16 @@ import { v1_21_1 } from '../data/versions/1.21.1'
  * A parent rather than a sibling of `/c/$commandId`, so the navbar it renders is
  * mounted once for the whole subtree — see `EditorShell` for what that fixes.
  *
- * It loads the catalogue and *not* the registries. The navbar needs labels, aliases
- * and dialects, all of which are in the skeletons; registries are what an editor needs,
- * and at this level nothing is being edited yet. The child route loads them, so
- * arriving at `/c` never pays for the 668 KB an editor would.
+ * It loads the cross-version command index and nothing else. The navbar needs labels,
+ * aliases, dialects and which versions have each command, and the index holds exactly
+ * that for every version at once, so the list does not reload when the version changes.
+ * Skeletons and registries are what an editor needs, and the child route loads them for
+ * the active version, so arriving at `/c` never pays for the 1.2 MB an editor would.
  */
 export const editorRoute = createRoute({
   getParentRoute: () => dashboardRoute,
   path: '/c',
-  loader: () => loadCatalogue(v1_21_1),
+  loader: () => loadCommandIndex(),
   component: EditorShell,
 })
 

@@ -1,6 +1,6 @@
 # Kommands
 
-Minecraft Java Edition command generator. Target version **1.21.1**.
+Minecraft Java Edition command generator. Target versions **1.21.1** and **1.21.4**.
 
 Two builds from one codebase: a hosted web app, and a standalone desktop app with
 local storage and Konnekt integration. They differ in one dimension: access to the
@@ -78,7 +78,7 @@ Each fact lives in exactly one file. This file links; it does not restate.
 | `docs/distribution.md`       | The web and standalone builds, the Konnekt boundary, and releases |
 | `docs/persistence.md`        | Saved commands, links, and the file Konnekt reads                 |
 | `docs/command-schema.md`     | The authoritative command definition schema                       |
-| `docs/minecraft-versions.md` | Which syntax differs per version, and what 1.21.1 emits           |
+| `docs/minecraft-versions.md` | Which syntax differs per version, and what each version emits     |
 | `docs/adding-a-command.md`   | Adding a command definition                                       |
 | `docs/adding-a-version.md`   | Adding a Minecraft version                                        |
 | `docs/adding-a-preview.md`   | Adding a 3D preview module                                        |

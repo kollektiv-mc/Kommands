@@ -14,6 +14,7 @@ import { makeRegistryLookup } from '../data/versions/registry'
 import { v1_21_1 } from '../data/versions/1.21.1'
 import { fingerprintOf } from '../schema/fingerprint'
 import type { CommandDefinition } from '../schema/types'
+import type { CommandIndex } from '../data/loadGenerated'
 import type { SavedCommand } from '../schema/saved'
 import { EMPTY_VALUE, type CommandValue } from '../schema/serialize'
 import { useCommandStore } from '../stores/useCommandStore'
@@ -23,6 +24,10 @@ const commands = commandsPayload.commands as unknown as Record<string, CommandDe
 const GIVE = commands['vanilla:give']!
 const catalogue = { 'vanilla:give': GIVE }
 const registries = makeRegistryLookup({ item: ['stone'], enchantment: [] })
+const INDEX: CommandIndex = {
+  'vanilla:give': { label: '/give', dialect: 'vanilla', versions: ['1.21.1', '1.21.4'] },
+  'vanilla:rotate': { label: '/rotate', dialect: 'vanilla', versions: ['1.21.4'] },
+}
 
 /**
  * A saved tree with something visible in it.
@@ -60,7 +65,7 @@ function savedCommand(overrides: Partial<SavedCommand>): SavedCommand {
  * a path that is still `/c/$commandId`. A tree with the right paths and the wrong ids
  * would fail here for a reason that looks nothing like the cause.
  */
-async function openEditor(saved: SavedCommand | undefined) {
+async function openEditor(saved: SavedCommand | undefined, commandId = 'vanilla:give') {
   const rootRoute = createRootRoute({ component: () => <Outlet /> })
   const appRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -75,6 +80,7 @@ async function openEditor(saved: SavedCommand | undefined) {
   const editorRoute = createRoute({
     getParentRoute: () => dashboardRoute,
     path: '/c',
+    loader: () => INDEX,
     component: () => <Outlet />,
   })
   const commandRoute = createRoute({
@@ -83,7 +89,12 @@ async function openEditor(saved: SavedCommand | undefined) {
     validateSearch: (search: Record<string, unknown>): { saved?: string } => ({
       saved: typeof search.saved === 'string' ? search.saved : undefined,
     }),
-    loader: () => ({ definition: GIVE, catalogue, registries }),
+    loader: ({ params }) => ({
+      definition: params.commandId === GIVE.id ? GIVE : undefined,
+      catalogue,
+      registries,
+      version: v1_21_1,
+    }),
     component: CommandEditor,
   })
 
@@ -92,7 +103,7 @@ async function openEditor(saved: SavedCommand | undefined) {
       appRoute.addChildren([dashboardRoute.addChildren([editorRoute.addChildren([commandRoute])])]),
     ]),
     history: createMemoryHistory({
-      initialEntries: [saved ? `/c/vanilla:give?saved=${saved.id}` : '/c/vanilla:give'],
+      initialEntries: [saved ? `/c/${commandId}?saved=${saved.id}` : `/c/${commandId}`],
     }),
   })
 
@@ -178,4 +189,9 @@ test('opening with no saved id leaves the editor empty and unbannered', async ()
 
   expect(useCommandStore.getState().value).toEqual(EMPTY_VALUE)
   expect(screen.queryByText(/older shape of this command/)).toBeNull()
+})
+
+test('a command the version lacks says which versions have it', async () => {
+  await openEditor(undefined, 'vanilla:rotate')
+  expect(screen.getByText('/rotate needs Minecraft ≥ 1.21.4.')).toBeDefined()
 })

@@ -100,8 +100,12 @@ export function SaveCommandBar({
   const unsaved =
     status !== 'unavailable' &&
     (saved
-      ? contentChange(saved, { value, preview: output, fingerprint: fingerprintOf(definition) }) !==
-        'none'
+      ? contentChange(saved, {
+          value,
+          preview: output,
+          fingerprint: fingerprintOf(definition),
+          version: version.id,
+        }) !== 'none'
       : output !== '' && output !== start.output)
   const setUnsaved = useUiStore((s) => s.setUnsaved)
   useEffect(() => setUnsaved(unsaved), [unsaved, setUnsaved])
@@ -132,7 +136,9 @@ export function SaveCommandBar({
   // decides it (`contentChange`) rather than of a second guess that could disagree
   // with the store. It is what greys the control out on a command nobody has touched
   // since it was opened, which is the honest form of "this save is a no-op".
-  const change = saved ? contentChange(saved, { value, preview: output, fingerprint }) : 'emitted'
+  const change = saved
+    ? contentChange(saved, { value, preview: output, fingerprint, version: version.id })
+    : 'emitted'
 
   const submitName = (name: string) => {
     if (saved) {
@@ -193,7 +199,12 @@ export function SaveCommandBar({
                 : undefined
             }
             onClick={() => {
-              void revise(saved.id, { value, preview: output, fingerprint }).then(() =>
+              void revise(saved.id, {
+                value,
+                preview: output,
+                fingerprint,
+                version: version.id,
+              }).then(() =>
                 // Not always "updated": a tree edit that emits the same text is worth
                 // storing and is deliberately not worth a revision, and saying
                 // otherwise beside a number that did not move reads as a bug.

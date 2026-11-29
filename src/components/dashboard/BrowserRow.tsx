@@ -128,6 +128,10 @@ export function BrowserRow({
       >
         {said ?? savedOn(saved.updatedAt)}
       </span>
+      <span className="text-text-muted text-1xs pointer-events-none relative w-12 shrink-0 font-mono">
+        <span className="sr-only">Minecraft </span>
+        {saved.version}
+      </span>
       <span className="relative flex shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
         <IconButton small title={`Tag ${saved.name}`} onClick={() => setDraft('')}>
           <Icon name="tag" size="xs" />
