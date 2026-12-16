@@ -407,10 +407,10 @@ belongs here.
       language has `while` and `for`, so a formula that does not terminate is a thing
       a user can type; without the guard it hangs the tab rather than the evaluation.
       This is the headless half of capping the evaluated volume.
-- [x] There is an agreed production bundle budget, checked in CI. 120 KB gzip on the
+- [x] There is an agreed production bundle budget, checked in CI. 130 KB gzip on the
       entry chunk, via `pnpm check-bundle`, run by `.github/workflows/ci.yml` on every
-      push. Currently 100.1 KB, since the editor route loads on demand (#107): it was
-      118.0 KB with every editor eager. The same script fails if the editor's own text
+      push. Currently 123.8 KB: the editor route loads on demand (#107), and React 19.3
+      added 8.4 KB, which is why the budget moved from 120 KB. The same script fails if the editor's own text
       reaches the entry chunk, which makes the route boundary a structural claim rather
       than a size one. Konnekt's equivalent is 165 KB. It was 550 KB
       before its scheduler/config/mods code split, and that gap used to be the

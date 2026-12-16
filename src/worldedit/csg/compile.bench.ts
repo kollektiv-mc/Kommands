@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest'
+import { test } from 'vitest'
 import { evaluateGrid } from '../expression'
 import { compileProgram } from '../expression/compile'
 import { compileTree } from './compile'
@@ -18,24 +18,27 @@ import { SCULPTS } from './sculpts'
 
 const SIZE = 64
 
-describe('compiling a graph', () => {
-  for (const sculpt of SCULPTS) {
-    bench(sculpt.name, () => {
-      compileTree(sculpt.tree())
-    })
-  }
-
-  bench('simplify then compile, twenty operations', () => {
-    compileTree(simplify(SCULPTS[SCULPTS.length - 1]!.tree()))
-  })
+test('compiling a graph', async ({ bench }) => {
+  await bench.compare(
+    ...SCULPTS.map((sculpt) =>
+      bench(sculpt.name, () => {
+        compileTree(sculpt.tree())
+      }),
+    ),
+    bench('simplify then compile, twenty operations', () => {
+      compileTree(simplify(SCULPTS[SCULPTS.length - 1]!.tree()))
+    }),
+  )
 })
 
-describe('evaluating what it emitted, over a 64³ region', () => {
-  for (const sculpt of SCULPTS) {
-    const { program } = compileTree(sculpt.tree())
-    const { expression } = compileProgram(program)
-    bench(sculpt.name, () => {
-      evaluateGrid(expression, SIZE)
-    })
-  }
+test('evaluating what it emitted, over a 64³ region', async ({ bench }) => {
+  await bench.compare(
+    ...SCULPTS.map((sculpt) => {
+      const { program } = compileTree(sculpt.tree())
+      const { expression } = compileProgram(program)
+      return bench(sculpt.name, () => {
+        evaluateGrid(expression, SIZE)
+      })
+    }),
+  )
 })

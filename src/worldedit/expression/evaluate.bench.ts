@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest'
+import { test } from 'vitest'
 import { compileExpression, evaluateGrid } from './index'
 
 /**
@@ -25,21 +25,25 @@ const SHAPES: Readonly<Record<string, string>> = {
   rainbowTorus: 'data=(32+15/2/pi*atan2(x,y))%16; (0.75-sqrt(x^2+y^2))^2+z^2 < 0.25^2',
 }
 
-describe(`${SIZE}³ = ${(SIZE ** 3).toLocaleString('en-GB')} evaluations`, () => {
-  for (const [name, source] of Object.entries(SHAPES)) {
-    const result = compileExpression(source)
-    if (!result.ok) throw new Error(`${name} did not compile`)
-    const { expression } = result
-    bench(name, () => {
-      evaluateGrid(expression, SIZE)
-    })
-  }
+test(`${SIZE}³ = ${(SIZE ** 3).toLocaleString('en-GB')} evaluations`, async ({ bench }) => {
+  await bench.compare(
+    ...Object.entries(SHAPES).map(([name, source]) => {
+      const result = compileExpression(source)
+      if (!result.ok) throw new Error(`${name} did not compile`)
+      const { expression } = result
+      return bench(name, () => {
+        evaluateGrid(expression, SIZE)
+      })
+    }),
+  )
 })
 
-describe('compilation, which happens once per edit rather than once per voxel', () => {
-  for (const [name, source] of Object.entries(SHAPES)) {
-    bench(name, () => {
-      compileExpression(source)
-    })
-  }
+test('compilation, which happens once per edit rather than once per voxel', async ({ bench }) => {
+  await bench.compare(
+    ...Object.entries(SHAPES).map(([name, source]) =>
+      bench(name, () => {
+        compileExpression(source)
+      }),
+    ),
+  )
 })

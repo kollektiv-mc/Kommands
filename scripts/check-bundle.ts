@@ -20,8 +20,9 @@ import { join } from 'node:path'
 
 // Measured after the generated data was split out: 92.4 KB. Budget is that plus
 // headroom, rounded. Three.js and the preview modules must stay lazy (#12) or this
-// is the check that says so.
-const ENTRY_BUDGET_KB = 120
+// is the check that says so. Raised from 120 when React 19.3 alone added 8.4 KB
+// (118.7 to 127.1 KB on Vite 7); the same tree on Vite 8 measured 123.8 KB.
+const ENTRY_BUDGET_KB = 130
 
 // A budget alone would not catch this. Three.js is ~150 KB gzip, so an eager import
 // would blow the budget today — but the budget is a number someone can raise, and the

@@ -62,12 +62,15 @@ updates:
     labels: ['type:chore', 'area:release']
     open-pull-requests-limit: 5
     groups:
+      # vite, vitest and @vitest/coverage-v8 are one upgrade, as in Konnekt's
+      # dependabot.yml. Each vitest major peers a window of vite majors, and
+      # coverage-v8 has to match vitest exactly. A lone vite major (#76, 7 to 8)
+      # failed to typecheck against vitest 3. Listed first, because a dependency
+      # goes to the first group it matches. This replaces an ignore of vitest
+      # and coverage-v8, which left vitest two majors behind vite.
+      vite-vitest:
+        patterns: ['vite', 'vitest', '@vitest/*']
+        update-types: [major]
       npm:
         patterns: ['*']
         update-types: [minor, patch]
-    ignore:
-      # @vitest/coverage-v8 has to match vitest's version exactly, and a lone
-      # bump of either one resolves the lockfile to two versions. Bump the two
-      # together, by hand.
-      - dependency-name: '@vitest/coverage-v8'
-      - dependency-name: vitest
