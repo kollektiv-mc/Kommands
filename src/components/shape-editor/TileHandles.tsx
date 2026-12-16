@@ -101,6 +101,7 @@ export function TileHandles({
       key={handle}
       // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a focusable splitter, which an <hr> cannot be
       role="separator"
+      // aislop-ignore-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget (WAI-ARIA window splitter)
       tabIndex={0}
       aria-label={label}
       aria-orientation={handle === 'bottom' ? 'horizontal' : 'vertical'}
