@@ -31,13 +31,12 @@ const ORIGIN: OriginRect = { top: 100, left: 200, width: 150, height: 100 }
 function starts(panel: HTMLElement, run: () => void): string {
   const seen: string[] = []
   const style = panel.style
-  const original = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, 'transform')!
   Object.defineProperty(style, 'transform', {
     configurable: true,
-    get: () => original.get!.call(style),
+    get: () => style.getPropertyValue('transform'),
     set: (value: string) => {
       seen.push(value)
-      original.set!.call(style, value)
+      style.setProperty('transform', value)
     },
   })
   run()
@@ -56,7 +55,7 @@ test('the panel starts transformed onto its origin, then is released', () => {
     'translate(-25px, -50px) scale(0.25, 0.25)',
   )
   // And released in the same call — the end state is what the browser animates toward.
-  expect(panel.style.transform).toBe('translate(0px, 0px) scale(1, 1)')
+  expect(panel.style.transform).toBe('translate(0px) scale(1)')
   expect(panel.style.opacity).toBe('1')
   expect(panel.style.transition).toContain('transform')
 })
@@ -87,7 +86,7 @@ test('no origin still animates, rather than cutting', () => {
   // The editor is reachable by URL, where there is no tile to grow from. An entrance
   // that sometimes animates and sometimes cuts reads as a glitch; the same gesture at
   // less detail reads as one design. With nothing to grow from it only fades.
-  expect(panel.style.transform).toBe('translate(0px, 0px) scale(1, 1)')
+  expect(panel.style.transform).toBe('translate(0px) scale(1)')
   expect(panel.style.transition).toContain('opacity')
 })
 
@@ -158,7 +157,7 @@ test('the exit puts the panel back over its origin, then hands back', () => {
 
   flipOut(panel, ORIGIN, null, done)
 
-  expect(panel.style.transform).toBe('translate(-25px, -50px) scale(0.25, 0.25)')
+  expect(panel.style.transform).toBe('translate(-25px, -50px) scale(0.25)')
   expect(panel.style.opacity).toBe('0')
   // Not yet — navigating before the animation finishes unmounts the thing being
   // animated, which is the whole reason `done` is a callback rather than a return.

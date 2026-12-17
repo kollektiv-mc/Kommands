@@ -45,8 +45,12 @@ export default defineConfig({
       // points under the first measurement, raised as coverage rises, never
       // lowered to make a build pass. Lines only, the one number the Go floor
       // also uses, so the two read the same way. Measured 2026-09-11 on 770
-      // tests: 89.1% of lines.
-      thresholds: { lines: 86 },
+      // tests: 89.1% of lines. Re-measured 2026-12-16 on Vitest 5: 83.4% of
+      // 9051 lines, where Vitest 3 read 86.8% of 23938 on the same 1457 tests.
+      // The denominator moved, not the tests: since Vitest 4 the v8 provider
+      // remaps by AST and counts executable lines only. The floor is re-set a
+      // few points under the new measurement, as the first one was.
+      thresholds: { lines: 80 },
     },
   },
 })
