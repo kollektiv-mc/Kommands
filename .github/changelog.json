@@ -53,7 +53,7 @@
     "listed either: a token change ships once src/styles/tokens.css is",
     "regenerated, and the generated-file check fails a pull request that refreshed",
     "the source without regenerating. tsconfig.json, vite.config.ts, package.json",
-    "and wails.json are build config that does not ship, but excluding them by",
+    "and build/config.yml are build config that does not ship, but excluding them by",
     "path would also hide real app work in the same pull request; that case is",
     "what the type:chore label is for."
   ]

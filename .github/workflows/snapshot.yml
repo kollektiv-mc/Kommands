@@ -71,7 +71,7 @@ jobs:
           stamp="$(TZ=UTC git show -s --format=%cd --date=format-local:%Y%m%d%H%M "$sha")"
 
           # Deliberately not "-dev". That marker means one thing only, a local
-          # `wails dev` build; a snapshot is a real checksummed artefact.
+          # dev build; a snapshot is a real checksummed artefact.
           echo "version=${base}-snapshot.${stamp}.${short}" >> "$GITHUB_OUTPUT"
 
           # RPM versions cannot contain "-"; "~" sorts before the base version,
@@ -126,7 +126,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       # makensis stopped resolving on windows-latest in September 2026 (#87), so
       # the job installs NSIS rather than trusting the image. Chocolatey puts it in
@@ -137,43 +137,28 @@ jobs:
           choco install nsis --version=3.12.0 --no-progress -y
           "${env:ProgramFiles(x86)}\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      # wails skips the installer with only a warning when makensis is absent,
-      # so its absence has to fail here. Same check release.yml makes.
-      - name: Check makensis is present
-        shell: pwsh
-        run: |
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            Write-Output "::error::makensis is not on PATH, and wails would skip the installer with only a warning."
-            exit 1
-          }
-
-      # project.nsi turns wails.json's productVersion into VIProductVersion by
-      # appending ".0", and NSIS accepts only numbers there. The committed
-      # "0.1.0-dev" is not, so stamp the numeric core of this build's version.
-      # The full version still reaches the binary through -X main.Version.
-      - name: Stamp the installer version
+      # scripts/build-desktop.sh stamps the numeric core of the version into
+      # the installer and the version resource, and the full version into the
+      # binary through -X main.Version.
+      - name: Build
         shell: bash
         env:
-          FULL_VERSION: ${{ needs.check.outputs.version }}
-        run: |
-          node - <<'EOF'
-          const fs = require('node:fs')
-          const full = process.env.FULL_VERSION
-          const core = full.replace(/^v/, '').replace(/[-+].*$/, '')
-          if (!/^\d+\.\d+\.\d+$/.test(core)) {
-            console.log(`::error::cannot derive a numeric installer version from '${full}'.`)
-            process.exit(1)
-          }
-          const config = JSON.parse(fs.readFileSync('wails.json', 'utf8'))
-          config.info.productVersion = core
-          fs.writeFileSync('wails.json', JSON.stringify(config, null, 2) + '\n')
-          EOF
+          SNAPSHOT_VERSION: ${{ needs.check.outputs.version }}
+        run: scripts/build-desktop.sh windows "$SNAPSHOT_VERSION"
 
-      - name: Build
-        shell: pwsh
+      # A manifest Windows cannot parse stops the exe before main runs, and
+      # nothing else in this job would notice.
+      - name: Assert the version stamp landed
+        shell: bash
         env:
           SNAPSHOT_VERSION: ${{ needs.check.outputs.version }}
-        run: wails build -platform windows/amd64 -nsis -ldflags "-X main.Version=$env:SNAPSHOT_VERSION"
+        run: |
+          STAMPED="$(./build/bin/kommands.exe -version)"
+          if [ "$STAMPED" != "$SNAPSHOT_VERSION" ]; then
+            echo "::error::the binary reports '$STAMPED' but this build is $SNAPSHOT_VERSION."
+            exit 1
+          fi
+          echo "::notice::binary reports $STAMPED"
 
       - name: Stage release asset
         shell: pwsh
@@ -216,32 +201,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
-
-      # Info.plist takes CFBundleShortVersionString from wails.json's
-      # productVersion, and macOS reads that as numbers. Same stamp as the
-      # Windows job; the full version reaches the binary through -X.
-      - name: Stamp the bundle version
-        env:
-          FULL_VERSION: ${{ needs.check.outputs.version }}
-        run: |
-          node - <<'EOF'
-          const fs = require('node:fs')
-          const full = process.env.FULL_VERSION
-          const core = full.replace(/^v/, '').replace(/[-+].*$/, '')
-          if (!/^\d+\.\d+\.\d+$/.test(core)) {
-            console.log(`::error::cannot derive a numeric bundle version from '${full}'.`)
-            process.exit(1)
-          }
-          const config = JSON.parse(fs.readFileSync('wails.json', 'utf8'))
-          config.info.productVersion = core
-          fs.writeFileSync('wails.json', JSON.stringify(config, null, 2) + '\n')
-          EOF
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Build
         env:
           SNAPSHOT_VERSION: ${{ needs.check.outputs.version }}
-        run: wails build -platform darwin/universal -ldflags "-X main.Version=$SNAPSHOT_VERSION"
+        run: scripts/build-desktop.sh darwin "$SNAPSHOT_VERSION"
 
       - name: Assert the version stamp landed
         env:
@@ -311,12 +276,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Build
         env:
           SNAPSHOT_VERSION: ${{ needs.check.outputs.version }}
-        run: wails build -tags webkit2_41 -ldflags "-X main.Version=$SNAPSHOT_VERSION"
+        run: scripts/build-desktop.sh linux "$SNAPSHOT_VERSION"
 
       # The stamp matters more here than on a release, not less: the tag is the
       # rolling literal `snapshot`, so the version the binary reports is the

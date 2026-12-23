@@ -41,7 +41,7 @@ Three.js loaded only by the commands that need it.
 
 The web build is not deployed yet and the desktop shell is not written yet. Next up is
 giving a command a life beyond the tab that built it: saved commands, a dashboard that
-replaces the placeholder landing page, the Wails v2 shell, and the link into Konnekt.
+replaces the placeholder landing page, the Wails shell, and the link into Konnekt.
 
 See [`docs/roadmap.md`](docs/roadmap.md) for what is planned Now / Next / Later, and the
 [issue tracker](../../issues) for what is in flight.

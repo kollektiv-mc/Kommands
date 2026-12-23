@@ -49,10 +49,10 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
     ignore:
-      # Wails is the app shell, not a library: it is pinned to the same v2.12
-      # as Konnekt on purpose (docs/distribution.md), and a bump is a deliberate
-      # piece of work across both products, not a routine update.
-      - dependency-name: github.com/wailsapp/wails/v2
+      # Wails is the app shell, not a library: the module and the wails3 CLI
+      # in the release workflows move together (docs/distribution.md), so a
+      # bump is a deliberate piece of work, not a routine update.
+      - dependency-name: github.com/wailsapp/wails/v3
 
   - package-ecosystem: npm
     directory: /

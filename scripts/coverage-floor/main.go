@@ -22,7 +22,7 @@ import (
 )
 
 // The packages this floor is about. Scoped rather than ./... on purpose: the
-// root package compiles against webkit2gtk and cannot build in most containers,
+// root package compiles against GTK and WebKitGTK and cannot build in most containers,
 // and scripts/ carries tooling with no tests.
 const targetPackages = "./shell/..."
 

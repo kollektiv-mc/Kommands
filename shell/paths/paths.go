@@ -3,7 +3,7 @@
 //
 // Both applications compute their data directory from the same
 // os.UserConfigDir() call, which is the load-bearing consequence of choosing
-// Wails for both (docs/distribution.md § The shell is Wails v2): neither app
+// Wails for both (docs/distribution.md § The shell is Wails): neither app
 // has to discover the other's directory, because each derives both by
 // construction. Konnekt's equivalent is backend/services/datadir.go in its own
 // repository; a change to the shape of either path is a cross-repo break.

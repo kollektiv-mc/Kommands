@@ -13,13 +13,14 @@ not load that directory itself reads `working.md`, `writing.md` and
 ## Stack
 
 Vite · React 19 · TypeScript (strict) · TanStack Router · Zustand · Tailwind v4 ·
-Vitest · ESLint · Prettier, with pnpm. The desktop shell is Go and Wails v2.
+Vitest · ESLint · Prettier, with pnpm. The desktop shell is Go and Wails v3.
 
 ## Commands
 
 ```sh
 pnpm dev | build | typecheck | lint | test | format:check
-pnpm build:desktop       # build with the Go shell's licences too; what `wails build` runs
+pnpm build:desktop       # build with the Go shell's licences too
+scripts/build-desktop.sh windows|darwin|linux <version>   # packaged app, as the release does
 pnpm test:coverage       # with the line floor in vite.config.ts
 pnpm check-bundle        # entry-chunk gzip budget
 pnpm gen                 # gen:commands (mcmeta), gen:tokens, gen:fingerprints
@@ -31,12 +32,13 @@ Three.js and `@react-three/fiber` are reached **only** through a dynamic import 
 they stay out of the entry chunk. `pnpm check-bundle` fails if the renderer appears
 there. See `docs/adding-a-preview.md`.
 
-The desktop shell is a Go/Wails v2 module at the repo root
+The desktop shell is a Go/Wails v3 module at the repo root
 ([#44](https://github.com/kollektiv-mc/Kommands/issues/44)): cgo-free, tested
 core packages under `shell/`, assembled by `main.go`, which embeds the Vite
-build from `dist/`. `go vet` and `go test` over `./...` need `pnpm build` first;
-the runner reports them as skipped where `dist/` is absent. Linking the shell
-needs system webkit2gtk headers and runs as CI's `shell` job.
+build from `dist/`. `go vet` and `go test` over `./...` need `pnpm build` and,
+on Linux, the GTK 4 and WebKitGTK 6 headers; the runner reports them as skipped
+where `dist/` is absent. The dev loop and packaging are in
+`docs/distribution.md` § The shell is Wails.
 
 The aislop gate's rules are in `.claude/rules/aislop.md`. Never run `aislop fix`.
 

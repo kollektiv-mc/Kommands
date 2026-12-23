@@ -5,10 +5,10 @@
 //
 // Building this package needs two things the pure-Go shell packages do not:
 // the built frontend (`pnpm build`, because of the go:embed below) and, on
-// Linux, the webkit2gtk/gtk3 development headers Wails compiles against. That
-// is why the health manifest declares `go vet`/`go test` over ./shell/... —
-// runnable in any container — while compiling this package is a CI step with
-// the system dependencies installed. See .claude/suite.json.
+// Linux, the GTK and WebKitGTK development headers Wails compiles against
+// (GTK 4 and WebKitGTK 6 by default, GTK 3 and WebKit2GTK 4.1 with -tags
+// gtk3). The health manifest's `go vet` and `go test` over ./... need both,
+// so CI's check job installs the headers. See .claude/suite.json.
 package main
 
 import (
@@ -45,7 +45,7 @@ var appIcon []byte
 
 // shellFlags are the launch options. Parsed leniently: a GUI launch with an
 // argument this build does not know (an OS handing over a kommands:// URL, a
-// future flag, a wails dev artefact) still opens the window rather than dying
+// future flag, a dev-server launch) still opens the window rather than dying
 // over argv nobody can see.
 type shellFlags struct {
 	serve     bool

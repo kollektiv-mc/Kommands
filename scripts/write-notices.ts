@@ -11,7 +11,7 @@
 // names this file; see there for what the MIT licence does not cover.
 //
 // The Go section is written only with --go, which `pnpm build:desktop` passes and
-// wails.json's frontend:build runs. The hosted web build ships no Go code and must
+// scripts/build-desktop.sh runs. The hosted web build ships no Go code and must
 // not depend on a Go toolchain being present on whatever machine deploys it.
 //
 // Run with: pnpm build or pnpm build:desktop (it runs last in both).
