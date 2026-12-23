@@ -167,8 +167,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The CLI links the same GTK as the app, and this container has GTK 3.
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+        run: go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Build
         env:
