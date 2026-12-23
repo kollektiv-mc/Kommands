@@ -1,12 +1,11 @@
 package main
 
 import (
-	"context"
 	"log/slog"
+	"sync/atomic"
 	"time"
 
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"kommands/shell/marker"
 	"kommands/shell/paths"
@@ -17,7 +16,8 @@ import (
 // asset-server middleware, because bindings exist only inside the webview and
 // would fork the window surface from the browser surface at the first call.
 type App struct {
-	ctx     context.Context
+	window  *application.WebviewWindow
+	started atomic.Bool
 	dataDir string
 }
 
@@ -29,8 +29,8 @@ func NewApp(dataDir string) *App {
 // rather than in main so it happens on every successful launch: Ensure is a
 // no-op write when nothing changed, and an upgraded binary's first launch is
 // exactly when the version field has to move.
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
+func (a *App) startup() {
+	a.started.Store(true)
 	if err := marker.Ensure(paths.MarkerPath(a.dataDir), Version, time.Now); err != nil {
 		// Non-fatal: the marker is a beacon for Konnekt, not app state, and a
 		// read-only data dir still deserves a working generator.
@@ -47,14 +47,33 @@ func (a *App) startup(ctx context.Context) {
 // the OS launches a second instance with the URL in argv and the lock forwards
 // it as Args. Logged and dropped until that lands, so the path is visible
 // before it exists — the same shape Konnekt chose for its side.
-func (a *App) onSecondInstanceLaunch(data options.SecondInstanceData) {
-	if a.ctx == nil {
-		// The lock is held from wails.Run, before startup finishes. A launch
-		// in that window has no window to raise yet.
+func (a *App) onSecondInstanceLaunch(data application.SecondInstanceData) {
+	if !a.started.Load() {
+		// The lock is held from application.New, before startup finishes. A
+		// launch in that window has no window to raise yet.
 		slog.Warn("second instance before startup", "args", len(data.Args))
 		return
 	}
-	slog.Info("second instance", "args", data.Args, "cwd", data.WorkingDirectory)
-	runtime.WindowUnminimise(a.ctx)
-	runtime.Show(a.ctx)
+	slog.Info("second instance", "args", data.Args, "cwd", data.WorkingDir)
+	a.window.UnMinimise()
+	a.window.Show()
+	a.window.Focus()
 }
+
+// singleInstanceID names the lock the running instance holds.
+//
+// Deliberately chosen rather than generated, because it is a public name on
+// every platform: a D-Bus name on Linux, a named mutex on Windows, a
+// distributed-notification name on macOS. Changing this string strands an
+// already-running older build, which would no longer recognise the new one as
+// a second instance — it is stable, not cosmetic. Mirrors Konnekt's
+// "com.kollektiv.konnekt".
+//
+// shortcut: Wails v3 builds its Linux bus name as "<id>.SingleInstance", where
+// v2 built "org.wails_app_<id with '.'/'-' as '_'>.SingleInstance", so the
+// first v3 build does not see a v2 build still running. Accepted for one
+// upgrade; revisit if the lock name changes again.
+//
+// Also the GTK application id (main.go), which must hold in every build, dev
+// included, so it lives here rather than beside the !dev lock.
+const singleInstanceID = "com.kollektiv.kommands"

@@ -84,6 +84,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Wails v3 compiles its GTK backend into every Linux build of the main
+      # package, so the manifest's `go vet ./...` and `go test ./...` need the
+      # headers here too. Under v2 that package built without them unless the
+      # desktop tag was set.
+      - name: System webkit headers
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+
       # The deriver caches each pinned mcmeta tag. The tag is immutable, so the cache
       # never goes stale and the key never needs a fallback: a hit means the run below
       # touches no network at all. Without this, an mcmeta outage would fail the
@@ -142,9 +149,9 @@ jobs:
   # deliberately: they are the checks the health manifest declares, and running
   # them in the same order the manifest does keeps CI and /suite-kit:health
   # failing on the same line. Vet and the full compile come after apt, because
-  # the main package compiles against webkit2gtk — 4.1 on this runner, hence
-  # the webkit2_41 tag, and desktop,production because that is the tag set
-  # `wails build` uses for a packaged binary.
+  # the main package compiles against GTK4 and WebKitGTK 6.0, the Wails v3
+  # default, and production because that is the tag `wails3 build` uses for a
+  # packaged binary.
   shell:
     runs-on: ubuntu-latest
     steps:
@@ -173,11 +180,11 @@ jobs:
       - run: go run ./scripts/coverage-floor
 
       - name: System webkit headers
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
 
-      - run: go vet -tags desktop,production,webkit2_41 ./...
+      - run: go vet -tags production ./...
       - name: Compile the desktop shell
-        run: go build -tags desktop,production,webkit2_41 -o build/bin/kommands .
+        run: go build -tags production -o build/bin/kommands .
 
       # The release and snapshot workflows stamp the version with
       # `-ldflags "-X main.Version=<tag>"`. The linker's -X writes to a string
@@ -189,7 +196,7 @@ jobs:
       # because every other signal is identical either way.
       - name: Assert the version stamp reaches the binary
         run: |
-          go build -tags desktop,production,webkit2_41 \
+          go build -tags production \
             -ldflags "-X main.Version=ldflags-probe" -o build/bin/kommands-probe .
           STAMPED="$(./build/bin/kommands-probe -version)"
           if [ "$STAMPED" != "ldflags-probe" ]; then

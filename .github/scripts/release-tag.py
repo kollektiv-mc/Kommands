@@ -144,14 +144,14 @@ def problems(tag: str, tags: list[str], base: str) -> list[str]:
             major, minor, patch = (int(part) for part in core.split("."))
             found.append(
                 f"version.go's base is {base_core}, and a snapshot of it sorts below {tag}, so the "
-                f"snapshot channel would strand the moment this ships. Bump version.go and wails.json "
+                f"snapshot channel would strand the moment this ships. Bump version.go "
                 f"past it first (to {major}.{minor}.{patch + 1}-dev or {major}.{minor + 1}.0-dev), then cut."
             )
         else:
             found.append(
                 f"version.go's base is {base_core}, below {tag}'s {core}, so every snapshot would sort "
-                f"below this release and the snapshot channel would strand. Bump version.go and "
-                f"wails.json to {core}-dev first, then cut."
+                f"below this release and the snapshot channel would strand. Bump version.go "
+                f"to {core}-dev first, then cut."
             )
     return found
 

@@ -147,7 +147,7 @@ def annotation(version: str, latest: str) -> str:
         f"::warning::version.go's base ({base}) no longer keeps snapshots above the newest "
         f"release ({latest}): {version} sorts at or below it, so the snapshot RPM will stop "
         f"upgrading and the snapshot release page will claim to be newer than it is. "
-        f"Bump version.go and wails.json past {latest}."
+        f"Bump version.go past {latest}."
     )
 
 

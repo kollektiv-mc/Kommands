@@ -1,14 +1,14 @@
 // The standalone shell (#44): the same Vite build the web deploy serves, inside
-// a Wails v2 window, with the command data embedded so the app works with no
+// a Wails v3 window, with the command data embedded so the app works with no
 // internet at all. docs/distribution.md owns the reasoning; this file only
 // assembles it.
 //
 // Building this package needs two things the pure-Go shell packages do not:
 // the built frontend (`pnpm build`, because of the go:embed below) and, on
-// Linux, the webkit2gtk/gtk3 development headers Wails compiles against. That
-// is why the health manifest declares `go vet`/`go test` over ./shell/... —
-// runnable in any container — while compiling this package is a CI step with
-// the system dependencies installed. See .claude/suite.json.
+// Linux, the GTK and WebKitGTK development headers Wails compiles against
+// (GTK 4 and WebKitGTK 6 by default, GTK 3 and WebKit2GTK 4.1 with -tags
+// gtk3). The health manifest's `go vet` and `go test` over ./... need both,
+// so CI's check job installs the headers. See .claude/suite.json.
 package main
 
 import (
@@ -24,10 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wailsapp/wails/v2"
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
-	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"kommands/shell/api"
 	"kommands/shell/fonts"
@@ -47,7 +45,7 @@ var appIcon []byte
 
 // shellFlags are the launch options. Parsed leniently: a GUI launch with an
 // argument this build does not know (an OS handing over a kommands:// URL, a
-// future flag, a wails dev artefact) still opens the window rather than dying
+// future flag, a dev-server launch) still opens the window rather than dying
 // over argv nobody can see.
 type shellFlags struct {
 	serve     bool
@@ -94,18 +92,44 @@ func main() {
 		FontFamilies: sync.OnceValue(func() []string { return fonts.Families(fonts.Dirs()) }),
 	})
 
+	// v2's asset server found the index.html under dist/ on its own; v3's
+	// serves the FS it is handed from its root.
+	dist, err := fs.Sub(assets, "dist")
+	if err != nil {
+		slog.Error("embedded assets missing dist", "error", err)
+		os.Exit(1)
+	}
 	if flags.serve {
-		dist, err := fs.Sub(assets, "dist")
-		if err != nil {
-			slog.Error("embedded assets missing dist", "error", err)
-		} else {
-			startBrowserSurface(flags.servePort, dist, apiHandler)
-		}
+		startBrowserSurface(flags.servePort, dist, apiHandler)
 	}
 
-	app := NewApp(dataDir)
+	shell := NewApp(dataDir)
+	app := application.New(application.Options{
+		Name: "Kommands",
+		Assets: application.AssetOptions{
+			// Bundled: also serves /wails/runtime.js, which src/lib/window.ts
+			// imports for the window controls and which carries the
+			// --wails-draggable handling the frameless title bar needs.
+			Handler: application.BundledAssetFileServer(dist),
+			// The one JS↔Go surface, shared verbatim with the browser surface:
+			// a fetch('/api/…') resolves against the asset server in here and
+			// against the listener out there, so the frontend cannot tell the
+			// two apart — which is the requirement, since "can this session
+			// link" must test for the backend, not for the presentation.
+			Middleware: mountAPI(apiHandler),
+		},
+		Linux: application.LinuxOptions{
+			// GTK's application id, which also names the Wayland app_id; v3
+			// otherwise derives "org.wails.kommands".
+			ApplicationID: singleInstanceID,
+		},
+		SingleInstance: singleInstanceOptions(shell),
+	})
+	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		shell.startup()
+	})
 
-	err := wails.Run(&options.App{
+	shell.window = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "Kommands",
 		// Deliberately smaller than Konnekt's 1440x900, and the difference is the
 		// point rather than a preference. Konnekt is a dashboard you leave open
@@ -123,15 +147,6 @@ func main() {
 		Height:    700,
 		MinWidth:  800,
 		MinHeight: 560,
-		AssetServer: &assetserver.Options{
-			Assets: assets,
-			// The one JS↔Go surface, shared verbatim with the browser surface:
-			// a fetch('/api/…') resolves against the asset server in here and
-			// against the listener out there, so the frontend cannot tell the
-			// two apart — which is the requirement, since "can this session
-			// link" must test for the backend, not for the presentation.
-			Middleware: mountAPI(apiHandler),
-		},
 		// The app draws its own title bar. Frameless is not "no window
 		// management": Wails' injected runtime still arms a resize border
 		// around the webview and still honours the window manager's own
@@ -149,8 +164,8 @@ func main() {
 		// reach Go; this restates the result, and drift shows up as a coloured
 		// flash on launch rather than silently. productSkin() in that file is
 		// exported so the value can be read rather than guessed at.
-		BackgroundColour: &options.RGBA{R: 23, G: 19, B: 15, A: 255},
-		Linux: &linux.Options{
+		BackgroundColour: application.RGBA{Red: 23, Green: 19, Blue: 15, Alpha: 255},
+		Linux: application.LinuxWindow{
 			Icon: appIcon,
 			// Restates the default Wails applies when Linux options are nil —
 			// supplying an icon would otherwise silently change the GPU policy
@@ -159,19 +174,18 @@ func main() {
 			// software rendering would tax exactly the feature the standalone
 			// build exists to carry offline. Revisit against wailsapp/wails#2977
 			// if rendering artefacts appear.
-			WebviewGpuPolicy: linux.WebviewGpuPolicyAlways,
+			WebviewGpuPolicy: application.WebviewGpuPolicyAlways,
 		},
-		OnStartup:          app.startup,
-		SingleInstanceLock: singleInstanceLock(app),
 	})
-	if err != nil {
+
+	if err := app.Run(); err != nil {
 		slog.Error("wails run", "error", err)
 	}
 }
 
 // mountAPI routes /api into the shared handler and hands everything else to
 // the asset server.
-func mountAPI(apiHandler http.Handler) assetserver.Middleware {
+func mountAPI(apiHandler http.Handler) application.Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {

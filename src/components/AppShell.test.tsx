@@ -9,21 +9,16 @@ beforeEach(() => {
 })
 
 /**
- * Pretend Wails has attached its runtime, which is what `hasWindowChrome()` probes.
+ * Pretend Wails has injected its core, which is what `hasWindowChrome()` probes.
  * Handing one in beats mocking `lib/window`: the shell then takes the same branch the
  * desktop build takes, rather than one a spy invented.
  */
 function withWindowChrome() {
-  ;(window as { runtime?: unknown }).runtime = {
-    WindowMinimise: () => {},
-    WindowToggleMaximise: () => {},
-    WindowIsMaximised: () => Promise.resolve(false),
-    Quit: () => {},
-  }
+  ;(window as { _wails?: unknown })._wails = {}
 }
 
 afterEach(() => {
-  delete (window as { runtime?: unknown }).runtime
+  delete (window as { _wails?: unknown })._wails
 })
 
 /** The framing element the web surfaces get: the panel that holds the title bar. */

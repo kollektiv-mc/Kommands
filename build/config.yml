@@ -1,0 +1,19 @@
+# The desktop build's product information, read by `wails3 update
+# build-assets` (scripts/build-desktop.sh). It replaces wails.json's `info`
+# block from Wails v2.
+#
+# companyName, productName and productIdentifier keep the values v2 derived
+# from wails.json's name: the Windows installer builds its install folder and
+# uninstall key from the first two, so changing them installs a second copy
+# beside an upgraded one instead of replacing it.
+version: '3'
+info:
+  companyName: kommands
+  productName: kommands
+  productIdentifier: com.wails.kommands
+  description: Minecraft Java Edition command generator
+  copyright: Copyright (c) 2026 Alessandro Gekeler
+  comments: Built using Wails (https://wails.io)
+protocols:
+  - scheme: kommands
+    description: Kommands command links

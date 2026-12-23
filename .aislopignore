@@ -17,12 +17,11 @@ src/styles/tokens.css
 # Vendored token source (rule 4).
 tokens.source.json
 
-# Build output and the Wails shell's generated bindings.
+# Build output.
 dist
 build/bin
-wailsjs
 
-# Wails' own packaging templates, copied verbatim from the CLI's buildassets
-# (pkg/buildassets/build/windows). Not authored here and expanded at build
-# time from wails.json, so a finding against one is a finding against Wails.
+# Wails' own packaging templates, written by `wails3 update build-assets`
+# from build/config.yml. Not authored here, so a finding against one is a
+# finding against Wails.
 build/windows

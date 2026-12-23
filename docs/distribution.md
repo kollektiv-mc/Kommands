@@ -17,7 +17,7 @@ covers the shells around it and the boundary with Konnekt.
 
 |                        | **Web**                | **Standalone**                              |
 | ---------------------- | ---------------------- | ------------------------------------------- |
-| What it is             | The Vite build, hosted | The same Vite build inside a Wails v2 shell |
+| What it is             | The Vite build, hosted | The same Vite build inside a Wails v3 shell |
 | Command generation     | Complete               | Complete — identical code                   |
 | 3D previews            | Yes                    | Yes                                         |
 | Saved commands         | `localStorage`         | A JSON file on disk                         |
@@ -58,7 +58,7 @@ nothing to try, and it generates every command the desktop build does.
 
 ---
 
-## The shell is Wails v2
+## The shell is Wails
 
 Assessed against Tauri v2, Electron, and starting fresh on Wails v3. The full
 comparison is in [#44](https://github.com/kollektiv-mc/Kommands/issues/44); the
@@ -70,15 +70,40 @@ reasoning that matters downstream:
   WebGL behaviour the previews are developed against. Konnekt already answers that
   argument by shipping three.js and React Three Fiber on WebKitGTK, WebView2 and
   WKWebView. Without it, Electron is roughly 150 MB installed against roughly 15 MB.
-- **Wails v2** wins on suite fit. Konnekt is a Wails v2 app, so the per-platform
+- **Wails** wins on suite fit. Konnekt is a Wails app, so the per-platform
   packaging files have a working reference, the release workflow has a shape to copy,
   and the URL-scheme and single-instance handling is written once as Go that both
   apps can share.
-- **v3 was considered and declined.** The shell is single-window, so v3's headline
-  features buy it nothing; its scheme-handler and single-instance APIs differ, so two
-  majors in the suite would mean writing the one genuinely shareable piece of Go
-  twice; and its default Linux stack drops the distributions Konnekt's README
-  promises.
+- **v3 was declined at first, then adopted** in
+  [#221](https://github.com/kollektiv-mc/Kommands/pull/221). v3.0.0 was not out
+  when the shell was written. It shipped in October 2026, and v2 gets bug fixes
+  only until 26 April 2027 (the Wails blog's December 2026 update). Kommands moved
+  first because its shell is small; Konnekt's port is
+  [konnekt#956](https://github.com/kollektiv-mc/Konnekt/issues/956). Until it
+  lands the suite runs two majors, and the single-instance and scheme-handler Go
+  is written once per app.
+
+What v3 changes for this shell:
+
+- **Linux needs GTK 4.14 or newer for v3's default GTK4 and WebKitGTK 6 stack.**
+  Ubuntu 22.04 has 4.6, so the release container builds with `-tags gtk3`, which
+  keeps v2's GTK3 and WebKitGTK 4.1 libraries. Any build of package `main` on
+  Linux links GTK, so `go vet` and `go test` over `./...` need the headers too.
+- **macOS 12 is the floor** (`LSMinimumSystemVersion`); v2's was 10.13.
+- **Linux single-instance uses a new D-Bus name**, `com.kollektiv.kommands.SingleInstance`.
+  A v2 build left running does not see a v3 launch, so both open once.
+- **Windows builds without cgo.**
+- **Packaging is `scripts/build-desktop.sh`.** v3 has no `wails build`: the script
+  runs `wails3 update build-assets` against `build/config.yml`, then `go build`,
+  `makensis` on Windows and `lipo` on macOS. `build/config.yml` keeps v2's
+  product name, company name and bundle identifier, so the installer upgrades the
+  v2 install in place.
+- **The frontend imports `/wails/runtime.js`** from the asset server for window
+  controls; v3 injects no `window.runtime`. `src/lib/window.ts` holds it.
+
+**The dev loop** is two processes: `pnpm dev`, and
+`FRONTEND_DEVSERVER_URL=http://localhost:5173 go run -tags dev .`, where the asset
+server proxies to Vite. The `dev` tag also drops the single-instance lock.
 
 **The consequence that outlives the shell choice** is not the shell. Both apps
 computing `os.UserConfigDir()` from the same Go standard library call means neither
@@ -87,8 +112,7 @@ this one's is `os.UserConfigDir()/kommands`, and each derives both by constructi
 Every other option would require replicating Go's per-platform path rules and keeping
 them in step by hand.
 
-The shell exists, at the repo root: module `kommands`, pinned to the same Wails
-v2.12 as Konnekt. The Go that carries behaviour lives in cgo-free packages under
+The shell exists, at the repo root: module `kommands`, on Wails v3. The Go that carries behaviour lives in cgo-free packages under
 `shell/` — path derivation, the atomic writer, the store and its projection, the
 HTTP API, the localhost listener — each with its own tests, runnable in any
 container with a Go toolchain. `main.go` is assembly only: it embeds `dist/`,
@@ -170,7 +194,7 @@ components. [#58](https://github.com/kollektiv-mc/Kommands/issues/58) proposes o
 **Window controls are the one thing that does not go through the HTTP API**, and that
 is not an exception being carved out. There is no window on the other side of an HTTP
 request — a `POST /api/window/minimise` has no correct implementation on the browser
-surface — so `src/lib/window.ts` reads Wails' injected `window.runtime` directly.
+surface — so `src/lib/window.ts` imports Wails' runtime module, `/wails/runtime.js`, directly.
 `app.go` therefore still binds **no** Go methods to the frontend, and the API remains
 the one JS↔Go surface, because nothing here is an _application_ method.
 
@@ -328,8 +352,8 @@ Windows gets an **NSIS installer**, not a loose `.exe`; Linux gets an **RPM**
 beside the bare binary. On both platforms the packaged form is the one that
 registers `kommands://`, and the loose binary registers nothing:
 
-- On Windows, `build/windows/installer/wails_tools.nsh` expands the `protocols`
-  block in `wails.json` into the `URL Protocol` registry keys, and
+- On Windows, `build/windows/nsis/wails_tools.nsh` expands the `protocols`
+  block in `build/config.yml` into the `URL Protocol` registry keys, and
   `project.nsi` calls that macro. Only the installer runs it.
 - On Linux, `build/linux/kommands.desktop` is what declares
   `x-scheme-handler/kommands`, and its `Exec` line is `/usr/bin/kommands`. Only
@@ -363,7 +387,7 @@ macOS gets a **DMG** holding a universal `.app`. The bundle registers the
 scheme through `build/darwin/Info.plist`'s `CFBundleURLTypes`, which Wails fills
 from the same `protocols` block, so it stands with the installer and the RPM.
 Receiving a URL is different there: macOS delivers it as an Apple event, which
-Wails hands to `options.Mac.OnUrlOpen`, not as a second instance's argv, so
+Wails v3 raises as `events.Common.ApplicationLaunchedWithUrl`, not as a second instance's argv, so
 [#43](https://github.com/kollektiv-mc/Kommands/issues/43) needs that hook as well
 as `onSecondInstanceLaunch`.
 
@@ -390,7 +414,7 @@ The linker's `-X` writes to a string variable and does nothing whatever against
 a `const`, with no error: the binary would ship claiming to be the dev version,
 in the capabilities probe and in the install marker Konnekt stats to learn what
 is installed. CI's `shell` job builds with a sentinel and reads it back on every
-push, and both release jobs assert the stamp against the tag before publishing.
+push, and every release job asserts the stamp against the tag before publishing.
 
 ### The snapshot channel
 

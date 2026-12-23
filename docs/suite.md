@@ -20,8 +20,8 @@ platform failure would block a web deploy that shares nothing with it.
 
 This argument used to be made as "Konnekt is a Go module, Kommands is a Vite app."
 That was never the real reason and is no longer even true: Kommands' standalone build
-is a Wails v2 app, so both products are a Go shell around a web frontend, deliberately
-— see [`distribution.md`](distribution.md) § The shell is Wails v2. The toolchains
+is a Wails app, so both products are a Go shell around a web frontend, deliberately
+— see [`distribution.md`](distribution.md) § The shell is Wails. The toolchains
 converging is a **reason to share more**, not a reason to merge. What converged is the
 shell; what stayed separate is everything either product releases.
 

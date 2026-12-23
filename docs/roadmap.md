@@ -39,7 +39,7 @@ is a declared value shape per argument type; see [`persistence.md`](persistence.
 
 ### 2. The standalone build
 
-- **A Wails v2 shell**: the shell, both surfaces and the release and snapshot
+- **A Wails shell**, on v3 since [#221](https://github.com/kollektiv-mc/Kommands/pull/221): the shell, both surfaces and the release and snapshot
   workflows have landed. No release has been cut yet, and the Windows installer job
   has been red since 17 September for want of NSIS
   ([#87](https://github.com/kollektiv-mc/Kommands/issues/87)). The first release is
