@@ -129,7 +129,10 @@ test("the shell's launch colour is the skin's, not a hex someone typed twice", (
   // token pipeline nor the skin can reach Go, so the value is restated there by hand —
   // and a restated value is one that drifts. This is the check that it has not.
   const go = readFileSync('main.go', 'utf8')
-  const match = /BackgroundColour: &options\.RGBA\{R: (\d+), G: (\d+), B: (\d+), A: 255\}/.exec(go)
+  const match =
+    /BackgroundColour: application\.RGBA\{Red: (\d+), Green: (\d+), Blue: (\d+), Alpha: 255\}/.exec(
+      go,
+    )
   expect(match).not.toBeNull()
 
   const base = productSkin('dark').base

@@ -7,6 +7,7 @@ import { applyFonts } from './lib/fonts'
 import { readFonts } from './storage/preferences'
 import { initialTheme } from './components/SettingsDialog'
 import { probeLocalBackend } from './storage'
+import { loadWindowRuntime } from './lib/window'
 import './styles/index.css'
 
 const container = document.getElementById('root')
@@ -21,6 +22,7 @@ if (!container) throw new Error('no #root element in index.html')
 // them separately here is how a half-applied theme reaches the first paint.
 applyTheme(initialTheme())
 applyFonts(readFonts())
+loadWindowRuntime()
 
 // Also before the first render, and for the same class of reason: which storage
 // backend this session has must be settled before anything reads it, or the

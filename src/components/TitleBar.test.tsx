@@ -4,20 +4,25 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { TitleBar } from './TitleBar'
 import { renderWithRouter } from '../test-router'
 
-/** Attach a stub Wails runtime, as the desktop webview does. Returns its spies. */
+// The module the shell serves at /wails/runtime.js. Hoisted by Vitest above the imports.
+const runtime = vi.hoisted(() => ({
+  Window: {
+    Minimise: vi.fn(),
+    ToggleMaximise: vi.fn(),
+    IsMaximised: vi.fn().mockResolvedValue(false),
+  },
+  Application: { Quit: vi.fn() },
+}))
+vi.mock('/wails/runtime.js', () => runtime)
+
+/** Mark the page as the desktop webview, as Wails' injected core does. Returns the spies. */
 function withWindowRuntime() {
-  const runtime = {
-    WindowMinimise: vi.fn(),
-    WindowToggleMaximise: vi.fn(),
-    WindowIsMaximised: vi.fn().mockResolvedValue(false),
-    Quit: vi.fn(),
-  }
-  ;(window as unknown as { runtime: unknown }).runtime = runtime
+  ;(window as { _wails?: unknown })._wails = {}
   return runtime
 }
 
 afterEach(() => {
-  delete (window as unknown as { runtime?: unknown }).runtime
+  delete (window as { _wails?: unknown })._wails
 })
 
 test('the wordmark is in the bar, and is still the way back to the dashboard', async () => {
@@ -55,12 +60,12 @@ test('the desktop window gets the full set, wired to the runtime', async () => {
   await renderWithRouter(<TitleBar onOpenSettings={() => {}} />)
 
   await user.click(screen.getByRole('button', { name: 'Minimize window' }))
-  expect(runtime.WindowMinimise).toHaveBeenCalled()
+  await vi.waitFor(() => expect(runtime.Window.Minimise).toHaveBeenCalled())
 
-  // Quit, not a window close: Wails routes it through OnBeforeClose, which is where a
-  // shutdown hook would live if this app grew one.
+  // Quit, not a window close: Wails runs OnShutdown on it, which is where a shutdown
+  // hook would live if this app grew one.
   await user.click(screen.getByRole('button', { name: 'Close window' }))
-  expect(runtime.Quit).toHaveBeenCalled()
+  await vi.waitFor(() => expect(runtime.Application.Quit).toHaveBeenCalled())
 })
 
 test('the maximize glyph flips on click rather than waiting on the round trip', async () => {
@@ -70,7 +75,7 @@ test('the maximize glyph flips on click rather than waiting on the round trip', 
 
   await user.click(await screen.findByRole('button', { name: 'Maximize window' }))
 
-  expect(runtime.WindowToggleMaximise).toHaveBeenCalled()
+  await vi.waitFor(() => expect(runtime.Window.ToggleMaximise).toHaveBeenCalled())
   // The state sync is debounced behind a resize event by 120ms, and 120ms of the old
   // icon reads as a dropped click. This is the optimistic flip that avoids it.
   expect(screen.getByRole('button', { name: 'Restore window' })).toBeDefined()

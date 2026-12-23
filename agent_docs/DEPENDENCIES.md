@@ -15,9 +15,9 @@ the reason, so the same discussion does not happen twice.
 
 ### Go (`go.mod`, direct requires)
 
-| Module                         | Why                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `github.com/wailsapp/wails/v2` | The desktop shell: window, webview and Go bindings (`docs/distribution.md`) |
+| Module                         | Why                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| `github.com/wailsapp/wails/v3` | The desktop shell: window, webview and asset server (`docs/distribution.md`) |
 
 ### npm (`./package.json`, direct dependencies)
 

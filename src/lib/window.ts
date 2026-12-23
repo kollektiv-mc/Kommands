@@ -1,15 +1,15 @@
 /**
  * The window, for the one surface that has one.
  *
- * Wails injects its runtime into the webview as `window.runtime`, independently of any
- * Go bindings — which matters here, because `app.go` deliberately binds **no** methods
+ * Wails v3 injects a small core into the webview as `window._wails` and serves the rest of
+ * its runtime as an ES module at `/wails/runtime.js`, independently of any Go bindings — which matters here, because `app.go` deliberately binds **no** methods
  * to the frontend: the JS↔Go surface is the HTTP API, so that the webview and the
  * `--serve` browser surface cannot drift apart. Window controls are the one thing that
  * cannot go through it. There is no window on the other side of an HTTP request, and a
  * `POST /api/window/minimise` would be an API call whose only correct implementation
  * on the browser surface is to fail.
  *
- * So this module reads `window.runtime` directly and needs no generated bindings, and
+ * So this module loads `/wails/runtime.js` directly and needs no generated bindings, and
  * `app.go`'s rule survives intact: nothing here is an *application* method.
  *
  * **This asks a presentation question, and that is allowed.** `distribution.md` § One
@@ -20,20 +20,37 @@
  * *about* the presentation, and the browser surface is genuinely a different answer —
  * a tab has no window to minimise, and offering a control that cannot work is the
  * failure that rule exists to prevent. The two must not be confused: a standalone
- * session served to a browser saves and links exactly as the window does, and nothing
- * in this module is consulted about either.
- */
-
-/** The subset of Wails' injected runtime this app uses. */
+ * session served to a browser saves and links exactly as/** The subset of Wails' runtime module this app uses. */
 interface WailsRuntime {
-  WindowMinimise: () => void
-  WindowToggleMaximise: () => void
-  WindowIsMaximised: () => Promise<boolean>
-  Quit: () => void
+  Window: {
+    Minimise: () => Promise<void>
+    ToggleMaximise: () => Promise<void>
+    IsMaximised: () => Promise<boolean>
+  }
+  Application: { Quit: () => Promise<void> }
 }
 
-function runtime(): WailsRuntime | undefined {
-  return (window as { runtime?: WailsRuntime }).runtime
+// Served by the shell's asset server, never by Vite, so the import must not be bundled.
+const RUNTIME_URL = '/wails/runtime.js'
+
+let loaded: Promise<WailsRuntime> | undefined
+
+function runtime(): Promise<WailsRuntime> | undefined {
+  if (!hasWindowChrome()) return undefined
+  loaded ??= import(/* @vite-ignore */ RUNTIME_URL) as Promise<WailsRuntime>
+  return loaded
+}
+
+/**
+ * Load the runtime at startup on the desktop surface.
+ *
+ * The module does more than answer calls: importing it arms `--wails-draggable`, which
+ * the frameless title bar needs before the first press, not after the first button.
+ */
+export function loadWindowRuntime(): void {
+  void runtime()?.catch((error: unknown) => {
+    console.error('wails runtime failed to load', error)
+  })
 }
 
 /**
@@ -45,7 +62,7 @@ function runtime(): WailsRuntime | undefined {
  * `false` captured before the runtime attached would be a startup race with no upside.
  */
 export function hasWindowChrome(): boolean {
-  return runtime() !== undefined
+  return (window as { _wails?: unknown })._wails !== undefined
 }
 
 /**
@@ -57,29 +74,30 @@ export function hasWindowChrome(): boolean {
  * this is the belt to that's braces, and it keeps the jsdom tests honest.
  */
 export function minimiseWindow(): void {
-  runtime()?.WindowMinimise()
+  void runtime()?.then((r) => r.Window.Minimise())
 }
 
 export function toggleMaximiseWindow(): void {
-  runtime()?.WindowToggleMaximise()
+  void runtime()?.then((r) => r.Window.ToggleMaximise())
 }
 
 /**
  * Quit, not a window close.
  *
- * Wails routes `Quit` through `OnBeforeClose`, which is where a shutdown hook would
- * live if this app grew one. Konnekt already relies on that to stop its scheduler and
- * its running server; this app has nothing to stop today, and using the same call
+ * Wails runs the application's `OnShutdown` hooks on `Quit`, which is where a shutdown
+ * hook would live if this app grew one. Konnekt (on v2, as `OnBeforeClose`) already
+ * relies on that to stop its scheduler and its running server; this app has nothing to stop today, and using the same call
  * means it will not have to be found and changed on the day it does.
  */
 export function quitWindow(): void {
-  runtime()?.Quit()
+  void runtime()?.then((r) => r.Application.Quit())
 }
 
 /** Whether the window is maximised. `false` where there is no window to ask about. */
 export async function windowIsMaximised(): Promise<boolean> {
   try {
-    return (await runtime()?.WindowIsMaximised()) ?? false
+    const r = await runtime()
+    return (await r?.Window.IsMaximised()) ?? false
   } catch {
     return false
   }

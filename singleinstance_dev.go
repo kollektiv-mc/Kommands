@@ -3,7 +3,7 @@
 package main
 
 import (
-	"github.com/wailsapp/wails/v2/pkg/options"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // A `wails dev` build takes no lock.
@@ -14,6 +14,6 @@ import (
 // silently swallow every `wails dev` launch: the second instance exits and
 // raises the first, and the dev loop looks broken with no error anywhere.
 // The same trade Konnekt documents in its singleinstance_dev.go.
-func singleInstanceLock(_ *App) *options.SingleInstanceLock {
+func singleInstanceOptions(_ *App) *application.SingleInstanceOptions {
 	return nil
 }

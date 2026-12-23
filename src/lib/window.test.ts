@@ -7,8 +7,20 @@ import {
   windowIsMaximised,
 } from './window'
 
+// The module the shell serves at /wails/runtime.js. Hoisted by Vitest above the imports.
+const runtime = vi.hoisted(() => ({
+  Window: {
+    Minimise: vi.fn(),
+    ToggleMaximise: vi.fn(),
+    IsMaximised: vi.fn(),
+  },
+  Application: { Quit: vi.fn() },
+}))
+vi.mock('/wails/runtime.js', () => runtime)
+
 afterEach(() => {
-  delete (window as unknown as { runtime?: unknown }).runtime
+  delete (window as { _wails?: unknown })._wails
+  vi.clearAllMocks()
 })
 
 test('no runtime means no window chrome, and every command is a no-op', async () => {
@@ -22,15 +34,12 @@ test('no runtime means no window chrome, and every command is a no-op', async ()
     quitWindow()
   }).not.toThrow()
   expect(await windowIsMaximised()).toBe(false)
+  expect(runtime.Window.Minimise).not.toHaveBeenCalled()
 })
 
-test('a runtime is the whole of the check', async () => {
-  ;(window as unknown as { runtime: unknown }).runtime = {
-    WindowMinimise: vi.fn(),
-    WindowToggleMaximise: vi.fn(),
-    WindowIsMaximised: vi.fn().mockResolvedValue(true),
-    Quit: vi.fn(),
-  }
+test('the injected core is the whole of the check', async () => {
+  ;(window as { _wails?: unknown })._wails = {}
+  runtime.Window.IsMaximised.mockResolvedValue(true)
 
   // Wails injects this into the webview independently of any Go bindings, which is
   // what lets app.go keep binding no methods at all: nothing here is an *application*
@@ -43,8 +52,7 @@ test('a runtime that rejects is not a maximised window', async () => {
   // Belt to the braces: the controls are not rendered without hasWindowChrome(), but a
   // rejected probe must resolve to an answer rather than surface as an unhandled
   // rejection in a component that only wanted to pick a glyph.
-  ;(window as unknown as { runtime: unknown }).runtime = {
-    WindowIsMaximised: () => Promise.reject(new Error('no window')),
-  }
+  ;(window as { _wails?: unknown })._wails = {}
+  runtime.Window.IsMaximised.mockRejectedValue(new Error('no window'))
   expect(await windowIsMaximised()).toBe(false)
 })
