@@ -42,10 +42,7 @@ The aislop gate's rules are in `.claude/rules/aislop.md`. Never run `aislop fix`
 
 ## Conventions
 
-Formatting is Prettier-enforced: no semicolons, single quotes, trailing commas,
-100 columns, 2-space indentation.
-
-Four rules the formatter cannot hold, checked by `.claude/suite.json`:
+Prettier formats (`.prettierrc.json`). Four rules it cannot hold, checked by `.claude/suite.json`:
 
 1. **No hardcoded game values.** Item IDs, entity IDs, enchantments, effects,
    particles, attributes, selectors and colour codes appear as literals only in
@@ -106,9 +103,8 @@ Work is tracked in GitHub Issues, mirrored into Linear by kollektiv's
 one priority (`p0`-`p3`) label; an issue opened through the API sets it in the
 same call, `p2` when unclear. Close issues with `Fixes #N`.
 
-Follow `CONTRIBUTING.md`: one pull request per piece of work, a `## Changelog`
-line per change, an `area:` label. `.github/changelog.json` lists the paths that
-never reach what ships.
+Pull requests follow `CONTRIBUTING.md`. `.github/changelog.json` lists the paths
+that never reach what ships.
 
 ## Files that come from the template
 
