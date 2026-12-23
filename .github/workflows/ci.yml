@@ -84,6 +84,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Wails v3 compiles its GTK backend into every Linux build of the main
+      # package, so the manifest's `go vet ./...` and `go test ./...` need the
+      # headers here too. Under v2 that package built without them unless the
+      # desktop tag was set.
+      - name: System webkit headers
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+
       # The deriver caches each pinned mcmeta tag. The tag is immutable, so the cache
       # never goes stale and the key never needs a fallback: a hit means the run below
       # touches no network at all. Without this, an mcmeta outage would fail the
