@@ -27,6 +27,7 @@ tokens.source.json
 .claude/rules/simplicity.md
 .claude/rules/template-files.md
 .claude/rules/typography.md
+.claude/rules/widgets.md
 .claude/rules/working.md
 .claude/rules/writing.md
 .github/release.yml
