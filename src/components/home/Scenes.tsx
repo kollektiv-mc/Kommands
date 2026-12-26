@@ -27,10 +27,11 @@ export function Scenes() {
         if (!bar) return
         // Under reduced motion the current tab's bar is simply full.
         bar.style.setProperty('--fill', j === i && reduced ? '1' : '0')
-        if (reduced) return
-        bar.getAnimations().forEach((a) => a.cancel())
-        if (j !== i) return
+        // The last tab's bar keeps its length while it fades out (scenes.css).
+        if (reduced || j !== i) return
+        bar.getAnimations().forEach((a) => a.id === 'fill' && a.cancel())
         bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+          id: 'fill',
           duration: ms,
           easing: 'linear',
           fill: 'forwards',

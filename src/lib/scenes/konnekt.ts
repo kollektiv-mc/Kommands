@@ -3,7 +3,7 @@
  * run there, from its Commands tile or as a step of a schedule. The console answers in
  * the game's own words.
  */
-import { fadeIn, find, panelMs } from '../hero/dom'
+import { fadeIn, fastMs, find, panelMs } from '../hero/dom'
 import {
   KONNEKT_COMMANDS,
   KONNEKT_VARIANTS,
@@ -101,7 +101,7 @@ export async function playKonnekt(x: Stage, variant: number) {
   // Over to Konnekt, which comes forward with the command.
   await x.to(right ? [170, 250] : [640, 250])
   await x.click()
-  x.raise(kn, km)
-  await x.wait(panelMs())
+  await x.raise(kn, km)
+  await x.wait(fastMs())
   await (v.layout === 'scheduler' ? schedule(x, v.pick, v.linked) : run(x, v.pick))
 }

@@ -243,7 +243,7 @@ async function typeOut({ c, cmd }: Stage) {
   await c.wait(panelMs())
 }
 
-/** Where a piece of typed text starts, and its type size. */
+/** Where a piece of typed text starts, its type size, and how strong it is. */
 function typedAt(e: HTMLElement) {
   const r = e.getClientRects()[0] ?? e.getBoundingClientRect()
   return {
@@ -252,6 +252,7 @@ function typedAt(e: HTMLElement) {
     w: r.width,
     h: r.height,
     fs: parseFloat(getComputedStyle(e).fontSize),
+    opacity: getComputedStyle(e).opacity,
   }
 }
 
@@ -308,7 +309,14 @@ async function toTiles({ c, host, cmd, nodes }: Stage) {
         continue
       }
       const typed = `translate(${at.x - end.x}px, ${at.y - end.y}px) scale(${at.fs / end.fs})`
-      e.animate([{ transform: typed }, { transform: 'none' }], timing)
+      const { opacity } = end
+      e.animate(
+        [
+          { transform: typed, opacity: at.opacity },
+          { transform: 'none', opacity },
+        ],
+        timing,
+      )
     }
     for (const e of findAll(node, TILE_ONLY)) fadeIn(e, arrived)
     for (const e of findAll(node, '.hp-ctl')) fadeIn(e, arrived, '::before')

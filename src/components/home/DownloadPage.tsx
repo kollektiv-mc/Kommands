@@ -51,6 +51,10 @@ function Downloads() {
             href={SITE.downloads.linuxRpm}
             rel="noopener noreferrer"
             tabIndex={open ? undefined : -1}
+            // It took the place of what was clicked: a double click only opens the choice.
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
           >
             <span>Linux RPM</span>
           </a>

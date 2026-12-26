@@ -92,7 +92,7 @@ Below the hero: **Open Dashboard** (grey) and one line,
 
 - **Commands**: every command in the editor, from the generated index, each a link into
   its editor.
-- **Desktop app**: one sentence and **Download for Windows, macOS or Linux** (grey).
+- **Desktop app**: one sentence and **Download** (grey).
 
 ## The download page
 

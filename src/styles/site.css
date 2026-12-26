@@ -141,8 +141,12 @@
 }
 
 .site-hero-row p {
-  max-width: 34rem;
   color: var(--text-secondary);
+}
+
+/* Where a sentence has to wrap, no word is left alone on its last line. */
+.site p {
+  text-wrap: balance;
 }
 
 .site-sr {
@@ -505,11 +509,12 @@
   position: relative;
   min-width: 0;
   height: 100%;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
 .hero[data-built] .hero-viz {
-  visibility: visible;
+  opacity: 1;
 }
 
 /* The canvas bleeds past the half it draws in, so the ground grid fades out over the
@@ -541,6 +546,7 @@
   height: 2rem;
   padding: 0 calc(var(--spacing) * 3);
   background-color: var(--hover-surface);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .hero-obj.on {
@@ -550,11 +556,12 @@
 /* Add or Cut opens under the object it is for. */
 .hero-mode {
   display: flex;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
 .picked .hero-mode {
-  visibility: visible;
+  opacity: 1;
 }
 
 .hero-mode span {
@@ -564,6 +571,9 @@
   padding: 0 calc(var(--spacing) * 3);
   color: var(--text-secondary);
   background-color: var(--bg-surface);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
 .hero-mode span.on {
@@ -702,7 +712,8 @@
   gap: var(--gap);
 }
 
-/* Linux: the row becomes the first build, and the second opens under it. */
+/* Linux: the row cross-fades into the first build, and the second opens under it. The
+   build fades in over the row, whose ground is the same, so the block never dips. */
 .dl-top {
   display: grid;
 }
@@ -711,23 +722,42 @@
   grid-area: 1 / 1;
 }
 
-.dl-top > a,
-.dl-group.open .dl-more {
+.dl-top > a {
   visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--duration-panel) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
 .dl-group.open .dl-top > a {
   visibility: visible;
+  opacity: 1;
+}
+
+.dl-group.open .dl-more {
+  visibility: hidden;
+  transition: visibility var(--duration-panel);
+}
+
+.dl-more > * {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.dl-group.open .dl-more > * {
+  opacity: 0;
 }
 
 .dl-sub {
   display: grid;
   grid-template-rows: 0fr;
+  visibility: hidden;
   transition: grid-template-rows var(--duration-panel) var(--site-ease);
 }
 
 .dl-group.open .dl-sub {
   grid-template-rows: 1fr;
+  visibility: visible;
 }
 
 .dl-sub > div {
@@ -750,7 +780,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dl-sub {
+  .dl-sub,
+  .dl-top > a,
+  .dl-group.open .dl-more,
+  .dl-more > * {
     transition: none;
   }
 }

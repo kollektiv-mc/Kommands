@@ -44,7 +44,7 @@ export function HomePage() {
             </p>
           </div>
           <Link className="site-btn" to="/download">
-            Download for Windows, macOS or Linux
+            Download
           </Link>
         </section>
         <SiteFooter />

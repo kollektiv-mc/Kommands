@@ -6,7 +6,17 @@
  * same at any width. A scene drives it through `Stage`: move the cursor to an element or
  * a point, click, type into an element, open a window, bring one forward.
  */
-import { EASE, cursorIcon, el, fastMs, findAll, flipMove, panelMs, type Clock } from '../hero/dom'
+import {
+  EASE,
+  cursorIcon,
+  el,
+  fadeIn,
+  fastMs,
+  findAll,
+  flipMove,
+  panelMs,
+  type Clock,
+} from '../hero/dom'
 
 export const STAGE_W = 800
 
@@ -37,7 +47,7 @@ export interface Stage {
   click: () => Promise<void>
   type: (target: HTMLElement, text: string) => Promise<void>
   open: (win: HTMLElement) => Promise<void>
-  raise: (front: HTMLElement, back: HTMLElement) => void
+  raise: (front: HTMLElement, back: HTMLElement) => Promise<void>
   /** Change the page and slide `els` from where they were. */
   slide: (els: HTMLElement[], mutate: () => void) => void
 }
@@ -84,6 +94,7 @@ export function stage(root: HTMLElement, c: Clock): Stage {
       open.forEach((w) => w.classList.add('opening'))
       void root.offsetWidth
       open.forEach((w) => w.classList.remove('opening'))
+      fadeIn(cursor)
     },
     async to(target) {
       const ms = 1.4 * panelMs()
@@ -113,9 +124,22 @@ export function stage(root: HTMLElement, c: Clock): Stage {
       win.classList.remove('opening')
       await c.wait(panelMs())
     },
-    raise(front, back) {
+    async raise(front, back) {
+      // A picture of it fades in over the other window, and it changes places behind
+      // that. The two would otherwise swap in one frame where they overlap.
+      const rising = front.cloneNode(true) as HTMLElement
+      rising.classList.replace('back', 'rising')
+      if (!c.fast) {
+        cursor.before(rising)
+        fadeIn(rising)
+      }
       back.classList.replace('front', 'back')
+      await c.wait(fastMs())
+      front.style.transition = 'none'
       front.classList.replace('back', 'front')
+      void front.offsetWidth
+      front.style.transition = ''
+      rising.remove()
     },
     slide: (els, mutate) => flipMove(els, mutate, c.fast, scale()),
   }

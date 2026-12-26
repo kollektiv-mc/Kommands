@@ -157,21 +157,24 @@ async function file(x: Stage, v: SavedVariant, win: HTMLElement) {
   await x.to([left - 100, to])
 
   target.classList.remove('ring-hairline')
-  row.style.transition = 'none'
+  row.style.transition = ''
   x.slide(findAll(win, '.sc-browse-list > *'), () => {
     row.style.transform = ''
     target.after(row)
-    find(win, '[data-group="Ungrouped"]').remove()
   })
+  const emptied = find(win, '[data-group="Ungrouped"]')
+  emptied.classList.add('gone')
   row.classList.remove('lift')
   const count = find(target, '.sc-count')
   count.textContent = String(Number(count.textContent) + 1)
   await x.wait(1.5 * panelMs())
+  emptied.remove()
 
   await x.to(find(row, '.sc-tag'))
   await x.click()
   const tag = el('span', 'sc-chip')
   find(row, '.sc-tags').append(tag)
+  if (!x.fast) fadeIn(tag)
   await x.type(tag, v.tag)
 }
 
