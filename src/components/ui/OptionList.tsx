@@ -5,13 +5,12 @@ import { useSlidingMark } from '../../lib/useSlidingMark'
 import { Icon } from './Icon'
 
 /**
- * The options inside a Listbox or a Combobox popover.
+ * The options inside a Listbox popover.
  *
- * Focus never enters the list. The trigger (a button or an input) keeps it and names
- * the highlighted option through `aria-activedescendant`, which is what lets a screen
- * reader announce the option under the arrow keys while typing still lands in the
- * input. That is also why each option is `tabIndex={-1}`: it is a click target for the
- * pointer, not a stop in the tab order.
+ * Focus never enters the list. The trigger keeps it and names the highlighted option
+ * through `aria-activedescendant`, which is what lets a screen reader announce the option
+ * under the arrow keys. That is also why each option is `tabIndex={-1}`: it is a click
+ * target for the pointer, not a stop in the tab order.
  */
 export function OptionList<V extends string>({
   id,

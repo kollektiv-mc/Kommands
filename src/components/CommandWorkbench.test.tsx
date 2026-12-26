@@ -51,7 +51,7 @@ test('building an item in the editors produces the canonical command', async () 
   const user = userEvent.setup()
   renderGive()
 
-  await user.type(screen.getByLabelText('Item'), 'netherite_sword')
+  await user.type(screen.getByLabelText('Item'), 'netherite_sword{Escape}')
 
   await pick(user, screen.getByRole('button', { name: 'Add component' }), 'Enchantments')
   await user.click(screen.getByRole('button', { name: 'Add enchantment' }))
@@ -124,7 +124,7 @@ test('the generated command can be copied', async () => {
   const user = userEvent.setup()
   renderGive()
 
-  await user.type(screen.getByLabelText('Item'), 'stone')
+  await user.type(screen.getByLabelText('Item'), 'stone{Escape}')
   await user.click(screen.getByRole('button', { name: 'Copy' }))
 
   expect(await navigator.clipboard.readText()).toBe('/give @p minecraft:stone')
@@ -132,7 +132,7 @@ test('the generated command can be copied', async () => {
 
   // "Copied" is about that text. Once the command changes it is no longer true, and the
   // button goes back to offering the copy.
-  await user.type(screen.getByLabelText('Item'), '_block')
+  await user.type(screen.getByLabelText('Item'), '_block{Escape}')
   expect(screen.getByRole('button', { name: 'Copy' })).toBeDefined()
 })
 
@@ -141,7 +141,7 @@ test('the status line says what is missing, then what the command is ready for',
   renderGive()
 
   expect(screen.getByRole('status').textContent).toBe('Needs item')
-  await user.type(screen.getByLabelText('Item'), 'stone')
+  await user.type(screen.getByLabelText('Item'), 'stone{Escape}')
   expect(screen.getByRole('status').textContent).toBe('Ready to paste in chat')
 })
 
@@ -266,7 +266,7 @@ test('reordering clauses reorders the command, and removing one takes its values
   // Make the two clauses tell each other apart before moving them.
   const second = screen.getAllByLabelText('targets')[1]!
   await user.clear(second)
-  await user.type(second, '@s')
+  await user.type(second, '@s{Escape}')
   expect(output()).toBe('/execute as @p at @s')
 
   await user.click(screen.getByRole('button', { name: 'Move step 2 earlier' }))
@@ -485,7 +485,7 @@ test('a reordered clause takes its component state with it, not just its values'
   const expanded = () => menus().map((m) => m.getAttribute('aria-expanded'))
 
   await user.type(items()[0]!, 'stone')
-  await user.type(items()[1]!, 'netherite_sword')
+  await user.type(items()[1]!, 'netherite_sword{Escape}')
   // An open menu is state its component holds and the store never sees.
   await user.click(menus()[1]!)
 
@@ -517,7 +517,7 @@ test('the DOM node moves with the clause, which is what carries focus and select
   await user.click(screen.getByRole('button', { name: 'Add a step' }))
 
   const items = () => screen.getAllByLabelText<HTMLInputElement>('Item')
-  await user.type(items()[1]!, 'stone')
+  await user.type(items()[1]!, 'stone{Escape}')
   const second = items()[1]!
 
   await user.click(screen.getByRole('button', { name: 'Move step 2 earlier' }))
@@ -533,7 +533,7 @@ test('a removed clause does not leave its values for the next one', async () => 
   renderRepeated()
 
   await user.click(screen.getByRole('button', { name: 'Add a step' }))
-  await user.type(screen.getAllByLabelText('Item')[0]!, 'stone')
+  await user.type(screen.getAllByLabelText('Item')[0]!, 'stone{Escape}')
   await user.click(screen.getByRole('button', { name: 'Remove step 1' }))
   await user.click(screen.getByRole('button', { name: 'Add a step' }))
 

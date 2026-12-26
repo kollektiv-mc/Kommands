@@ -4,16 +4,16 @@ import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { Combobox } from './Combobox'
 
-const ITEMS = ['stone', 'netherite_sword', 'diamond_sword', 'torch'].map((id) => ({
-  value: `minecraft:${id}`,
-  label: `minecraft:${id}`,
-}))
+const toOptions = (ids: string[]) => ids.map((id) => ({ value: id, label: id }))
+const ITEMS = ['stone', 'netherite_sword', 'diamond_sword', 'torch'].map((id) => `minecraft:${id}`)
 
 function Harness({
   limit,
+  items = ITEMS,
   onChange = () => {},
 }: {
   limit?: number
+  items?: string[]
   onChange?: (v: string) => void
 }) {
   const [value, setValue] = useState('')
@@ -21,7 +21,7 @@ function Harness({
     <Combobox
       aria-label="Item"
       value={value}
-      options={ITEMS}
+      options={toOptions(items)}
       limit={limit}
       onChange={(v) => {
         setValue(v)
@@ -66,7 +66,7 @@ describe('Combobox', () => {
     render(<Harness limit={2} />)
     await user.click(screen.getByRole('button', { name: 'Item: show suggestions' }))
     expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(2)
-    expect(screen.getByText('Showing 2 of 4. Keep typing to narrow it.')).toBeDefined()
+    expect(screen.getByText(/Showing 2 of 4. Keep typing to narrow it./)).toBeDefined()
   })
 
   test('Escape closes the list and nothing above it', async () => {
@@ -83,33 +83,36 @@ describe('Combobox', () => {
     expect(outer).not.toHaveBeenCalled()
   })
 
-  test('an open list follows a field its sheet moves', async () => {
-    const observers: (() => void)[] = []
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(callback: () => void) {
-          observers.push(callback)
-        }
-        observe() {}
-        disconnect() {}
-      },
+  test('a long list of dotted ids opens as nested groups', async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Harness
+        limit={2}
+        items={['ambient.cave', 'ambient.nether.loop', 'ambient.nether.mood']}
+        onChange={onChange}
+      />,
     )
+    await user.click(input())
+    const names = () => screen.getAllByRole('option').map((o) => o.getAttribute('aria-label'))
+    expect(names()).toEqual(['ambient, closed group'])
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(names()).toEqual(['ambient, open group', 'ambient.cave', 'nether, closed group'])
+    expect(onChange).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('option', { name: 'nether, closed group' }))
+    await user.click(screen.getByRole('option', { name: 'ambient.nether.mood' }))
+    expect(onChange).toHaveBeenLastCalledWith('ambient.nether.mood')
+    expect(screen.queryByRole('listbox')).toBeNull()
+
+    await user.click(input())
+    expect(names()).toContain('ambient.nether.mood')
+  })
+
+  test('Escape on a closed list leaves the text alone', async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    await user.type(input(), 's')
-    const panel = document.querySelector<HTMLElement>('.popover')!
-    expect(panel.style.top).toBe('0px')
-
-    vi.spyOn(input().parentElement!, 'getBoundingClientRect').mockReturnValue({
-      top: 60,
-      bottom: 100,
-      left: 0,
-      right: 100,
-      width: 100,
-    } as DOMRect)
-    observers.forEach((resized) => resized())
-    await vi.waitFor(() => expect(panel.style.top).toBe('100px'))
-    vi.unstubAllGlobals()
+    await user.type(input(), 'stone{Escape}{Escape}')
+    expect((input() as HTMLInputElement).value).toBe('stone')
   })
 })

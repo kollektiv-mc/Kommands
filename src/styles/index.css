@@ -225,6 +225,26 @@ body {
   }
 }
 
+/* A group in a Combobox's list. Base UI measures the height and unmounts what is shut;
+   it is held to the popup's own 16rem, or a group of 180 rows would spend its closing
+   time shrinking out of sight and then snap. */
+.option-group {
+  overflow: hidden;
+  height: min(var(--collapsible-panel-height), 16rem);
+  transition: height var(--duration-panel) var(--ease-standard);
+}
+
+.option-group[data-starting-style],
+.option-group[data-ending-style] {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option-group {
+    transition: none;
+  }
+}
+
 /* ── Startup splash ──────────────────────────────────────────────────────────
    The mark is drawn frame by frame in src/components/SplashScreen.tsx; this
    only holds the overlay over the app and fades it once the mark has come to

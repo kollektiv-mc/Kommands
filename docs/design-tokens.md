@@ -158,7 +158,8 @@ as a white GTK list over a dark panel, which is why Konnekt replaced its own (it
 `src/components/ui/` holds the replacements (`Listbox` for a closed list, `Combobox` for
 a field completed from one, `Segmented`, `Switch`, `Stepper`, `MenuButton`), each on the
 native element underneath where one fits, so the keyboard and the accessibility tree
-come from the browser. `FontSettings` keeps its datalist on purpose: the Settings dialog
+come from the browser. `Combobox` is Base UI's Autocomplete instead, and the rest follow
+it ([#214](https://github.com/kollektiv-mc/Kommands/issues/214)). `FontSettings` keeps its datalist on purpose: the Settings dialog
 is in the entry chunk and a font name is typed rather than picked.
 
 The scrollbar thumb rests at `--border-subtle` rather than `--border-hover`, which is

@@ -21,14 +21,15 @@ the reason, so the same discussion does not happen twice.
 
 ### npm (`./package.json`, direct dependencies)
 
-| Package                                                                         | Why                                                                                            |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `react`, `react-dom`                                                            | The UI                                                                                         |
-| `@tanstack/react-router`                                                        | Client-side routing                                                                            |
-| `zustand`                                                                       | App state                                                                                      |
-| `three`, `@react-three/fiber`                                                   | 3D previews, loaded only through a dynamic import (`docs/adding-a-preview.md`)                 |
-| `@formkit/auto-animate`                                                         | List and layout transitions                                                                    |
-| `@fontsource-variable/schibsted-grotesk`, `@fontsource-variable/jetbrains-mono` | The suite's `--font-sans` and `--font-mono` (kollektiv `design/tokens.json`), self-hosted. OFL |
+| Package                                                                         | Why                                                                                                                                          |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`, `react-dom`                                                            | The UI                                                                                                                                       |
+| `@tanstack/react-router`                                                        | Client-side routing                                                                                                                          |
+| `@base-ui/react`                                                                | The headless library the hand-built widgets move to (#214): focus, keyboard, placement and ARIA, with no styles. MIT. First user: `Combobox` |
+| `zustand`                                                                       | App state                                                                                                                                    |
+| `three`, `@react-three/fiber`                                                   | 3D previews, loaded only through a dynamic import (`docs/adding-a-preview.md`)                                                               |
+| `@formkit/auto-animate`                                                         | List and layout transitions                                                                                                                  |
+| `@fontsource-variable/schibsted-grotesk`, `@fontsource-variable/jetbrains-mono` | The suite's `--font-sans` and `--font-mono` (kollektiv `design/tokens.json`), self-hosted. OFL                                               |
 
 `devDependencies` are the build, type, lint, format and test tools: Vite,
 TypeScript, ESLint, Prettier, Tailwind, Vitest, Testing Library, jsdom and tsx.

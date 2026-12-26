@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { filterOptions, stepIndex, typeaheadIndex, type ListOption } from './listbox'
+import { filterOptions, groupOptions, stepIndex, typeaheadIndex, type ListOption } from './listbox'
 
 const options: ListOption[] = [
   { value: 'minecraft:stone', label: 'minecraft:stone' },
@@ -19,6 +19,41 @@ describe('filterOptions', () => {
     const all = filterOptions(options, '  ')
     expect(all).toEqual(options)
     expect(all).not.toBe(options)
+  })
+})
+
+describe('groupOptions', () => {
+  const nested = (...ids: string[]) =>
+    groupOptions(ids.map((id) => ({ value: `minecraft:${id}`, label: `minecraft:${id}` })))
+
+  test('nests by the first two parts, and leaves a group of one bare', () => {
+    expect(nested('ambient.cave', 'block.anvil.land', 'block.anvil.use.a', 'ui.click')).toEqual([
+      {
+        label: 'ambient.cave',
+        option: expect.objectContaining({ value: 'minecraft:ambient.cave' }),
+      },
+      {
+        key: 'block',
+        label: 'block',
+        children: [
+          {
+            key: 'block.anvil',
+            label: 'anvil',
+            children: [
+              expect.objectContaining({ label: 'land' }),
+              expect.objectContaining({ label: 'use.a' }),
+            ],
+          },
+        ],
+      },
+      expect.objectContaining({ label: 'ui.click' }),
+    ])
+  })
+
+  test('an id that is also a group keeps its last part', () => {
+    expect(nested('weather.rain', 'weather.rain.above')).toMatchObject([
+      { children: [{ children: [{ label: 'rain' }, { label: 'above' }] }] },
+    ])
   })
 })
 
