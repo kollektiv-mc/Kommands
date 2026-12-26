@@ -291,8 +291,7 @@ function Group({
         <span className="min-w-0 truncate">{group.label}</span>
       </Autocomplete.Item>
       <Collapsible.Panel
-        role="group"
-        aria-label={group.label}
+        render={<Autocomplete.Group aria-label={group.label} />}
         className="option-group flex flex-col gap-px pl-4"
         onTransitionEnd={(event) => {
           if (event.target !== event.currentTarget || !open) return
