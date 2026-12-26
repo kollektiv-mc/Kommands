@@ -41,34 +41,34 @@ test('under reduced motion a command shows finished, as tiles with labels', asyn
   expect(host.querySelector('.hero-cmd')?.classList.contains('tiles')).toBe(true)
   expect(texts(host, '.hp-lab').filter(Boolean)).toEqual(['Recipients', 'Item stack', 'Count'])
   expect(texts(host, '.hp-vt')).toEqual(['/give', '@p', 'diamond_sword', '1'])
-  expect(texts(host, '.hp-chip')).toEqual(['enchantments sharpness 5'])
+  expect(texts(host, '.hp-chip')).toEqual(['enchantments sharpness 5', 'Add component'])
   expect(host.querySelector('.wait')).toBeNull()
 })
 
 test('a //generate command names the block and the expression it builds', async () => {
   const host = await play(command('//generate'))
-  expect(host.hasAttribute('data-viz')).toBe(true)
+  expect(host.dataset.layout).toBe('shape')
+  expect(host.hasAttribute('data-built')).toBe(true)
   expect(texts(host, '.hp-vt')).toEqual([
     '//generate',
     'cherry_planks',
-    '…<0.60*(1-0.45*t)*(1-0.6*(t*2.00%1))',
+    '…<0.92*(1-0.45*t)*(1-0.6*(t*4.00%1))',
   ])
   expect(host.querySelector('canvas')).not.toBeNull()
 })
 
-test('/execute lays its steps out beside it, run last', async () => {
+test('/execute lays its steps out as rows, run last', async () => {
   const host = await play(command('/execute'))
-  expect(host.querySelector('.hero-cmd')?.classList.contains('tiles')).toBe(false)
-  expect(texts(host, '.hero-step-pill')).toEqual(['as', 'at', 'if', 'unless', 'run'])
-  expect(texts(host, '.hero-step-val')[0]).toBe('@a[team=red]')
-  expect(host.querySelector('.hero-step.run')).toBe(host.querySelector('.hero-step:last-child'))
+  expect(host.dataset.layout).toBe('steps')
+  expect(texts(host, '.hp-kw')).toEqual(['as', 'at', 'if', 'unless', 'run'])
+  expect(texts(host, '.hp-vt').slice(0, 2)).toEqual(['/execute', '@a[team=red]'])
 })
 
 test('a command whose control holds only chips drops the control', async () => {
   const host = await play(command('/data merge'))
   const nbt = [...host.querySelectorAll('.hp')].find((p) => p.textContent?.includes('NBT'))
-  expect(nbt?.querySelector('.hp-ctl')?.classList.contains('lo')).toBe(true)
-  expect(texts(host, '.hp-add')).toEqual(['+ Add tag'])
+  expect(nbt?.querySelector('.hp-ctl')?.classList.contains('empty')).toBe(true)
+  expect(texts(host, '.hp-add')).toEqual(['Add tag'])
 })
 
 test('every variation of every command lays out finished', async () => {
@@ -85,11 +85,12 @@ test('the Palette Editor shows its command as a tile, and a pattern as its block
   expect(texts(host, '.hp-chip')).toEqual([
     'include stone, andesite',
     'chance 40%',
+    'Add rule',
     'cobblestone 3',
     'mossy_cobblestone 2',
     'gravel 1',
+    'Add block',
   ])
-  expect(texts(host, '.hp-add')).toEqual(['+ rule', '+ block'])
 })
 
 test('a round plays everything once, in a fresh random order', () => {
@@ -147,18 +148,17 @@ test('a //generate command plays through to its exit', async () => {
 test('/execute plays its steps through to its exit', async () => {
   const { host, animate } = await playThrough(command('/execute'))
   expect(host.hasAttribute('data-out')).toBe(true)
-  expect(texts(host, '.hero-step-pill')).toEqual(['as', 'at', 'if', 'unless', 'run'])
+  expect(texts(host, '.hp-vt')[1]).toBe('@a[team=red]')
+  expect(host.querySelector('.wait')).toBeNull()
   expect(animate).toHaveBeenCalled()
 })
 
-test('rows are cut so every row of typed text fits, then by the widest tile row', () => {
-  const gap = { tile: 10, text: 10 }
-  const tiles = [50, 200, 200, 50]
-  // Two rows by tiles alone would be [50 200] [200 50]; the text of the second is too wide.
-  expect(cutRows({ tiles, text: [40, 100, 300, 40] }, gap, 400, 2)).toEqual([2])
-  expect(cutRows({ tiles: [200, 50, 50, 200], text: [90, 90, 90, 90] }, gap, 400, 2)).toEqual([2])
+test('rows are cut into the fewest that fit, the widest narrowest', () => {
+  expect(cutRows([200, 50, 50, 200], 10, 600, 1)).toEqual([])
+  expect(cutRows([200, 50, 50, 200], 10, 400, 1)).toEqual([2])
+  expect(cutRows([100, 100, 100, 300], 10, 320, 2)).toEqual([3])
   // Nothing fits in two rows, so it takes three rather than wrap.
-  expect(cutRows({ tiles, text: [40, 300, 300, 300] }, gap, 400, 2)).toEqual([2, 3])
-  // A part wider than the room on its own cannot be placed.
-  expect(cutRows({ tiles, text: [40, 500, 40, 40] }, gap, 400, 1)).toBeNull()
+  expect(cutRows([300, 300, 300], 10, 400, 2)).toEqual([1, 2])
+  // A tile wider than the room on its own cannot be placed.
+  expect(cutRows([40, 500, 40], 10, 400, 1)).toBeNull()
 })

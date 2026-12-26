@@ -10,7 +10,7 @@
  * the next scene's arrive. Out of view, the clock pauses. Under reduced motion each
  * scene is shown finished and held, and a tab still switches between them.
  */
-import { ABORT, clock, el, type Clock } from '../hero/dom'
+import { ABORT, clock, el, fastMs, type Clock } from '../hero/dom'
 import { SCENES } from '../../data/home/scenes'
 import { playKonnekt } from './konnekt'
 import { playSaved } from './saved'
@@ -61,7 +61,7 @@ export function startScenes(
     current = c
     let i = start
     try {
-      await closeAll(root, c, 450)
+      await closeAll(root, c)
       for (;;) {
         const scene = SCENES[i]
         onScene(i, scene.ms)
@@ -69,8 +69,9 @@ export function startScenes(
         await PLAYS[scene.id](stage(root, c), variants[i])
         variants[i]++
         if (c.fast) return
-        await c.wait(Math.max(300, scene.ms - (performance.now() - began) - 600))
-        await closeAll(root, c, 600)
+        // Long enough to read how it ended, whatever the machine's pace.
+        await c.wait(Math.max(1000, scene.ms - (performance.now() - began) - fastMs()))
+        await closeAll(root, c)
         i = (i + 1) % SCENES.length
       }
     } catch (e) {

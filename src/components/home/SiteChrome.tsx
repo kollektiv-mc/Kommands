@@ -1,42 +1,17 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { DotGrid } from './DotGrid'
 import { BrandMark } from './BrandMark'
 import { SITE } from '../../data/home/site'
 import '../../styles/site.css'
 
-/** The download arrow beside every Download. */
-export function DownloadIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path
-        d="M7 1v9M3 6.5 7 10.5 11 6.5M1.5 13h11"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  )
-}
-
-/**
- * The ground and frame both site pages share: a dot grid behind everything, and the
- * page scrolling as a page, which the app never does.
- */
+/** The ground both site pages stand on, scrolling as a page, which the app never does. */
 export function SitePage({ children }: { children: ReactNode }) {
-  return (
-    <div className="site">
-      <div className="site-dots">
-        <DotGrid />
-      </div>
-      {children}
-    </div>
-  )
+  return <div className="site">{children}</div>
 }
 
 /**
- * The header: the mark and name on the left; on the right a plain link (GitHub on the
- * home page, Open Dashboard on the download page) beside Download.
+ * The header: the mark and name on the left; on the right GitHub and Download on the
+ * home page, and on the download page, which is the download, Open Dashboard.
  */
 export function SiteHeader({ side }: { side: 'github' | 'dashboard' }) {
   return (
@@ -54,10 +29,11 @@ export function SiteHeader({ side }: { side: 'github' | 'dashboard' }) {
           Open Dashboard
         </Link>
       )}
-      <Link className="site-btn site-btn-outline" to="/download">
-        <DownloadIcon />
-        Download
-      </Link>
+      {side === 'github' && (
+        <Link className="site-btn site-btn-primary" to="/download">
+          Download
+        </Link>
+      )}
     </header>
   )
 }
@@ -65,9 +41,12 @@ export function SiteHeader({ side }: { side: 'github' | 'dashboard' }) {
 export function SiteFooter() {
   return (
     <footer className="site-foot">
-      <span>
-        Kommands · <a href={SITE.konnekt}>Konnekt</a>
-      </span>
+      <a className="site-link" href={SITE.konnekt}>
+        Konnekt
+      </a>
+      <a className="site-link" href={SITE.repository}>
+        GitHub
+      </a>
       <span>Not affiliated with Mojang or Microsoft</span>
     </footer>
   )
