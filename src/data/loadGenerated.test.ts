@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import commandsPayload from './generated/1.21.1/commands.json'
-import { PARSERS } from './authored/parsers'
+import { loadCommands, loadRegistries } from './loadGenerated'
+import { VERSIONS } from './versions'
+import { ARGUMENT_REGISTRIES, PARSERS } from './authored/parsers'
 import { hasArgumentType } from '../schema/argument-types'
+import { registryOf } from '../schema/resource-location'
 import type { CommandDefinition, Node } from '../schema/types'
 
 /**
@@ -182,5 +185,26 @@ describe('argument types', () => {
       false,
       true,
     ])
+  })
+})
+
+describe.each(VERSIONS)('argument registries in $id', (version) => {
+  // A version that renames the argument would leave its table entry matching nothing,
+  // and the field would go back to plain text without an error.
+  test.each(Object.entries(ARGUMENT_REGISTRIES))('%s completes from %s', async (key, registry) => {
+    const [command, argument] = key.split('/')
+    const definition = (await loadCommands(version))[`vanilla:${command}`]!
+    const nodes = allNodes(definition).filter((n) => n.kind === 'argument' && n.name === argument)
+    expect(nodes.length).toBeGreaterThan(0)
+    for (const node of nodes) expect(node).toMatchObject({ typeOptions: { registry } })
+    const entries = (await loadRegistries(version)).entries(registryOf({ registry })!)
+    expect(entries.length).toBeGreaterThan(0)
+  })
+
+  test('sounds are the ones the client plays', async () => {
+    const registries = await loadRegistries(version)
+    // In sounds.json but not in 1.21.1's sound_event registry, and the reverse.
+    expect(registries.has('sound_event', 'block.spawner.break')).toBe(true)
+    expect(registries.has('sound_event', 'intentionally_empty')).toBe(false)
   })
 })

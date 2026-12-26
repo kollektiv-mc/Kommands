@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } fr
 import { createPortal } from 'react-dom'
 
 /**
- * The floating panel under a listbox, a combobox or a menu.
+ * The floating panel under a listbox or a menu.
  *
  * `bg-floating`: `bg-overlay`, which is what `design/README.md` in kollektiv names as the surface of a
  * floating layer (the translucent `bg-elevated` would let the form show through a list),

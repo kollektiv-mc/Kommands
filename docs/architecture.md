@@ -92,8 +92,10 @@ rather than two subsystems behind an interface.
 
 `scripts/derive-commands.ts`, run by `pnpm gen:commands`:
 
-1. Fetch `<version>-summary/{commands,registries,blocks}/data.json` from mcmeta,
-   pinned by tag.
+1. Fetch `<version>-summary/{commands,registries,blocks,sounds}/data.json` from mcmeta,
+   pinned by tag. The `sound_event` ids come from `sounds`, the client's `sounds.json`:
+   it is what the game completes and plays, and the server registry differs from it by a
+   few ids.
 2. Walk the tree, emitting schema nodes.
 3. Resolve `redirect`, which carries two unrelated meanings told apart by shape: a
    depth-1 childless literal pointing at another root command is an **alias**, while a
@@ -103,7 +105,8 @@ rather than two subsystems behind an interface.
 5. Map each `parser` + `properties` pair to an argument-type key and options, via the
    table in `src/data/authored/parsers.ts`. A parser absent from that table is a hard
    error — the deriver cannot know whether degrading an argument it does not
-   understand is safe.
+   understand is safe. `ARGUMENT_REGISTRIES` beside it names the registry for an argument
+   the tree leaves unnamed, such as `/playsound`'s sound.
 6. Flatten nested single-child sequences, so a chain arrives as one `Sequence` rather
    than one per link.
 7. Write `src/data/generated/<version>/`, stamped `provenance: 'derived'`.

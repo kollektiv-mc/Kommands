@@ -409,7 +409,7 @@ belongs here.
       This is the headless half of capping the evaluated volume.
 - [x] There is an agreed production bundle budget, checked in CI. 130 KB gzip on the
       entry chunk, via `pnpm check-bundle`, run by `.github/workflows/ci.yml` on every
-      push. Currently 122.9 KB: the editor route loads on demand (#107), and React 19.3
+      push. Currently 123.1 KB: the editor route loads on demand (#107), and React 19.3
       added 8.4 KB, which is why the budget moved from 120 KB. The same script fails if the editor's own text
       reaches the entry chunk, which makes the route boundary a structural claim rather
       than a size one. Konnekt's equivalent is 165 KB. It was 550 KB
@@ -489,9 +489,10 @@ it should be stable between runs.
 
 - `.claude/rules/widgets.md` asks for the platform's control or a headless library.
   `SettingsDialog`, `ConfirmDialog`, `TemplatesDialog`, `CommandOverlay` and the pickers in
-  `ui/` predate it and handle their own keys and focus (`lib/useDialogFocus.ts`), with
+  `ui/` other than `Combobox` predate it and handle their own keys and focus (`lib/useDialogFocus.ts`), with
   `inert` keeping what they cover out of reach. A native `<dialog>` draws in the top layer,
-  over the popovers portalled to the root, so moving to it means moving both.
+  over the popovers portalled to the root, so moving to it means moving both. The `ui/`
+  widgets move to Base UI in [#214](https://github.com/kollektiv-mc/Kommands/issues/214).
 
 **P2: Quiet text is below WCAG AA contrast**
 

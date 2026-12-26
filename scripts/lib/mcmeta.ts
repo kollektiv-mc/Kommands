@@ -14,8 +14,8 @@ import { dirname, join } from 'node:path'
  */
 
 const CACHE_ROOT = '.cache/mcmeta'
-/** The three files each summary tag publishes. */
-export type SummaryFile = 'commands' | 'registries' | 'blocks'
+/** The files of a summary tag the generators read. */
+export type SummaryFile = 'commands' | 'registries' | 'blocks' | 'sounds'
 
 const RETRIES = 4
 

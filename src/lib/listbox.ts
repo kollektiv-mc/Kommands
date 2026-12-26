@@ -1,6 +1,6 @@
 /**
- * The pure half of `components/ui/Listbox` and `components/ui/Combobox`: matching and
- * typeahead, with no React in them, so the list behaviour is tested directly.
+ * The pure half of `components/ui/Listbox` and `components/ui/Combobox`: matching,
+ * grouping and typeahead, with no React in them, so the list behaviour is tested directly.
  *
  * Ported from Konnekt's `lib/combobox.ts`, which has the same two answers for the same
  * two controls. The suite shares tokens rather than components, so the copy is
@@ -51,6 +51,41 @@ export function typeaheadIndex(
     if (options[at]?.label.toLowerCase().startsWith(b)) return at
   }
   return -1
+}
+
+/** A group of options in a nested list, or one option under what is left of its id. */
+export type OptionNode =
+  { key: string; label: string; children: OptionNode[] } | { option: ListOption; label: string }
+
+/** How many groups deep an option can sit. Past two, most groups would hold one option. */
+const GROUP_DEPTH = 2
+
+/**
+ * `options` nested by the dots in their ids: `block.anvil.land` is `land`, in `anvil`,
+ * in `block`. A group of one is that option itself, as `cave` is in `ambient`.
+ */
+export function groupOptions(options: readonly ListOption[], prefix = '', depth = 0): OptionNode[] {
+  const rest = (option: ListOption) => {
+    const path = option.label.slice(option.label.indexOf(':') + 1)
+    // An id that is also a group's (`weather.rain`) goes by its last part inside it.
+    return path === prefix
+      ? path.slice(path.lastIndexOf('.') + 1)
+      : path.slice(prefix ? prefix.length + 1 : 0)
+  }
+  if (depth === GROUP_DEPTH) return options.map((option) => ({ option, label: rest(option) }))
+
+  const groups = new Map<string, ListOption[]>()
+  for (const option of options) {
+    const segment = rest(option).split('.')[0]!
+    const group = groups.get(segment)
+    if (group) group.push(option)
+    else groups.set(segment, [option])
+  }
+  return [...groups].map(([label, members]) => {
+    if (members.length === 1) return { option: members[0]!, label: rest(members[0]!) }
+    const key = prefix ? `${prefix}.${label}` : label
+    return { key, label, children: groupOptions(members, key, depth + 1) }
+  })
 }
 
 /** One step through `count` items from `from`, wrapping at both ends. -1 enters at an end. */
