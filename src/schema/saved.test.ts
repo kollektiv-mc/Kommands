@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import {
   canResume,
+  changeNote,
   cleanTag,
   contentChange,
   createSaved,
@@ -156,6 +157,29 @@ test('contentChange names which of the three cases a save is', () => {
   expect(contentChange(saved, { ...same, fingerprint: 'fp-give-v2' })).toBe('stored')
   // Saved again from another version: the record moves to it, the text does not.
   expect(contentChange(saved, { ...same, version: '1.21.4' })).toBe('stored')
+})
+
+test('changeNote counts the fields that differ', () => {
+  const saved = createSaved(
+    { ...DRAFT, value: { ...EMPTY_VALUE, args: { item: 'a' } } },
+    fixedClock(),
+  )
+  const same = {
+    value: saved.value,
+    preview: DRAFT.preview,
+    fingerprint: DRAFT.fingerprint,
+    version: DRAFT.version,
+  }
+
+  expect(changeNote(saved, same)).toBe('Saved')
+  expect(
+    changeNote(saved, {
+      ...same,
+      value: { ...EMPTY_VALUE, args: { item: 'b' }, flags: { hollow: true } },
+    }),
+  ).toBe('2 unsaved changes')
+  // No field moved, and saving would still move the record to the other version.
+  expect(changeNote(saved, { ...same, version: '1.21.4' })).toBe('1 unsaved change')
 })
 
 test('a save from another version moves the record to that version', () => {

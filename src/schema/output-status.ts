@@ -37,8 +37,8 @@ export function statusMessage(status: OutputStatus): string {
     case 'chat':
       return 'Ready to paste in chat'
     case 'command-block':
-      return 'Too long for chat. Use a command block.'
+      return 'Command block only'
     case 'too-long':
-      return 'Too long even for a command block'
+      return 'Too long for a command block'
   }
 }

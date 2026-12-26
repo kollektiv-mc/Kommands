@@ -1,5 +1,5 @@
 import type { EditorProps } from '../../schema/types'
-import { FOCUS } from './fieldStyles'
+import { TOGGLE } from './fieldStyles'
 
 const AXES = ['x', 'y', 'z'] as const
 
@@ -22,7 +22,7 @@ export function SwizzleEditor({ value, onChange, describedBy }: EditorProps<stri
           aria-pressed={value.includes(axis)}
           aria-describedby={describedBy}
           onClick={() => toggle(axis)}
-          className={`${FOCUS} border-hairline border-border-hover text-text-secondary hover:text-text-primary aria-pressed:border-accent aria-pressed:bg-accent/15 aria-pressed:text-accent duration-fast h-8 w-10 rounded-md font-mono text-xs transition-colors motion-reduce:transition-none`}
+          className={`${TOGGLE} w-10 px-0! font-mono`}
         >
           {axis}
         </button>

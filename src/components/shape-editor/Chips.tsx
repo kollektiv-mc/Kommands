@@ -1,5 +1,5 @@
 import { FOCUS } from '../editors/fieldStyles'
-import { EYEBROW, SEG_BUTTON } from './styles'
+import { SECTION, SEG_BUTTON } from './styles'
 
 /** A titled row of pressed buttons, one of which is chosen. */
 export function Chips<V extends string | number>({
@@ -18,7 +18,7 @@ export function Chips<V extends string | number>({
   return (
     // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a row of pressed buttons, as the toolbar's segments are; a fieldset would draw a border the popover already has
     <div role="group" aria-label={title}>
-      <div className={`${EYEBROW} px-2 pt-2 pb-1`}>{title}</div>
+      <div className={`${SECTION} px-2 pt-2 pb-1`}>{title}</div>
       <div className="flex gap-0.5 px-1 pb-1">
         {options.map(([v, label]) => (
           <button

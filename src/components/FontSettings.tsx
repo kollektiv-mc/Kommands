@@ -9,7 +9,7 @@ import {
   type FontRole,
 } from '../lib/fonts'
 import { readFonts, writeFonts } from '../storage/preferences'
-import { FIELD, LABEL } from './editors/fieldStyles'
+import { BUTTON, FIELD, LABEL } from './editors/fieldStyles'
 
 const ROLE_LABELS: Record<FontRole, string> = {
   sans: 'Body',
@@ -72,8 +72,8 @@ export function FontSettings() {
   return (
     <>
       {FONT_ROLES.map((role) => (
-        <label key={role} className="flex min-h-6 items-center gap-3">
-          <span className={`${LABEL} w-24 shrink-0`}>{ROLE_LABELS[role]}</span>
+        <label key={role} className="flex min-h-8 items-center gap-3">
+          <span className="text-text-secondary w-32 shrink-0">{ROLE_LABELS[role]}</span>
           <input
             className={`${FIELD} min-w-0 flex-1`}
             list={listId}
@@ -90,11 +90,7 @@ export function FontSettings() {
         ))}
       </datalist>
       {list === 'ask-browser' && (
-        <button
-          type="button"
-          onClick={() => void askBrowser()}
-          className="border-hairline border-border-subtle text-text-secondary hover:border-border-hover text-1xs self-start rounded-md px-2 py-1 font-mono"
-        >
+        <button type="button" onClick={() => void askBrowser()} className={`${BUTTON} self-start`}>
           List installed fonts
         </button>
       )}

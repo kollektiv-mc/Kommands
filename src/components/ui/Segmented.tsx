@@ -55,11 +55,11 @@ export function Segmented<V extends string>({
       aria-label={ariaLabel}
       aria-labelledby={labelledBy}
       aria-orientation={orientation}
-      className={`segmented border-hairline border-border-hover bg-surface relative rounded-lg p-0.5 ${orientation === 'vertical' ? 'segmented-vertical grid w-full grid-flow-row auto-rows-fr' : 'inline-grid auto-cols-[1fr] grid-flow-col'} ${className}`}
+      className={`segmented bg-canvas relative p-0.5 ${orientation === 'vertical' ? 'segmented-vertical grid w-full grid-flow-row auto-rows-fr' : 'inline-grid auto-cols-[1fr] grid-flow-col'} ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`segmented-thumb border-hairline bg-accent/15 border-accent/40 pointer-events-none absolute ${orientation === 'vertical' ? 'inset-x-0.5 top-0.5' : 'inset-y-0.5 left-0.5'} ${index < 0 ? 'opacity-0' : ''}`}
+        className={`segmented-thumb bg-active-surface pointer-events-none absolute ${orientation === 'vertical' ? 'inset-x-0.5 top-0.5' : 'inset-y-0.5 left-0.5'} ${index < 0 ? 'opacity-0' : ''}`}
       />
       {options.map((option) => (
         <label key={option.value} className="relative flex cursor-pointer">
@@ -72,7 +72,7 @@ export function Segmented<V extends string>({
             className="peer sr-only"
           />
           <span
-            className={`text-text-secondary hover:text-text-primary peer-checked:text-accent peer-focus-visible:outline-accent duration-fast w-full rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors peer-focus-visible:outline-1 motion-reduce:transition-none ${orientation === 'vertical' ? 'text-left' : 'text-center'}`}
+            className={`text-text-secondary hover:text-text-primary peer-checked:text-text-primary peer-focus-visible:ring-focus duration-fast w-full px-3 py-1 text-base whitespace-nowrap transition-colors motion-reduce:transition-none ${orientation === 'vertical' ? 'text-left' : 'text-center'}`}
           >
             {option.label}
           </span>

@@ -183,7 +183,7 @@ export function createSaved(
  * neither the revision nor the file).
  *
  * - `none` — the tree, the text and the fingerprint all match what is stored. Nothing
- *   to write. Pressing Save changes twice in a row is the ordinary way to reach this,
+ *   to write. Pressing Save twice in a row is the ordinary way to reach this,
  *   and so is opening a command and saving it without touching anything.
  * - `stored` — the record changed but the command text did not. Reachable when the
  *   tree moves to a state that serializes identically (setting an optional argument to
@@ -212,6 +212,23 @@ export function contentChange(saved: SavedCommand, content: SavedContent): Conte
   if (content.version !== saved.version) return 'stored'
   if (content.fingerprint !== saved.fingerprint) return 'stored'
   return sameValue(saved.value, content.value) ? 'none' : 'stored'
+}
+
+/**
+ * How a saved command stands against what is on screen: "Saved", or how many of its
+ * fields differ. At least one while a save would do something, since a change of version
+ * alone moves no field.
+ */
+export function changeNote(saved: SavedCommand, content: SavedContent): string {
+  if (contentChange(saved, content) === 'none') return 'Saved'
+  const parts = ['args', 'flags', 'choices', 'repeats', 'refs'] as const
+  const changed = parts.reduce((n, part) => {
+    const was: Readonly<Record<string, unknown>> = saved.value[part]
+    const now: Readonly<Record<string, unknown>> = content.value[part]
+    const keys = new Set([...Object.keys(was), ...Object.keys(now)])
+    return n + [...keys].filter((key) => !sameValue(was[key], now[key])).length
+  }, 0)
+  return changed <= 1 ? '1 unsaved change' : `${changed} unsaved changes`
 }
 
 /**

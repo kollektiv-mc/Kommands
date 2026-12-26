@@ -34,6 +34,16 @@ test('the wordmark is in the bar, and is still the way back to the dashboard', a
   expect(screen.getByRole('link', { name: 'Kommands' }).getAttribute('href')).toBe('/dashboard')
 })
 
+test('New command leaves the bar while the editor is open', async () => {
+  const bar = <TitleBar onOpenSettings={() => {}} />
+  const { unmount } = await renderWithRouter(bar, '/dashboard')
+  expect(screen.getByRole('link', { name: 'New command' }).getAttribute('href')).toBe('/c')
+  unmount()
+
+  await renderWithRouter(bar, '/c/vanilla:give')
+  expect(screen.queryByRole('link', { name: 'New command' })).toBeNull()
+})
+
 test('the version line is gone', async () => {
   await renderWithRouter(<TitleBar onOpenSettings={() => {}} />)
 

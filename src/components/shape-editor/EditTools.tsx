@@ -37,11 +37,7 @@ const SCALE: Choice<'scale'> = [
 
 /** A key named on its button: quiet, and the accent while the button is pressed. */
 function Key({ children }: { children: string }) {
-  return (
-    <kbd className="text-text-faint group-aria-pressed:text-accent text-2xs font-mono font-medium">
-      {children}
-    </kbd>
-  )
+  return <kbd className="text-text-muted text-1xs font-mono">{children}</kbd>
 }
 
 /**
@@ -112,7 +108,7 @@ function SnapButton() {
         aria-label="Snap settings"
         aria-expanded={open}
         onClick={toggle}
-        className={`${SEG_BUTTON} rounded-r-none px-1 ${FOCUS}`}
+        className={`${SEG_BUTTON} px-1 ${FOCUS}`}
       >
         <Icon
           name="chevronDown"
@@ -124,7 +120,7 @@ function SnapButton() {
         type="button"
         aria-pressed={edit.snap}
         onClick={() => setEdit({ snap: !edit.snap })}
-        className={`${SEG_BUTTON} rounded-l-none ${FOCUS}`}
+        className={`${SEG_BUTTON} ${FOCUS}`}
       >
         Snap
       </button>

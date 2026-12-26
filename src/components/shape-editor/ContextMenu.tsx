@@ -79,7 +79,7 @@ export function ContextMenu({
       onContextMenu={(e) => e.preventDefault()}
       onPointerMove={(e) => light((e.target as Element).closest('button'))}
       onPointerLeave={() => light(null)}
-      className="popover popover-enter border-hairline border-border-hover bg-overlay fixed z-60 w-44 rounded-lg p-1 outline-none"
+      className="popover popover-enter bg-floating shadow-overlay fixed z-60 w-44 p-1 outline-none"
     >
       {actions.map((action) => (
         <button
@@ -90,7 +90,7 @@ export function ContextMenu({
             onClose()
             action.onSelect()
           }}
-          className="text-text-primary focus:bg-hover flex w-full items-center rounded-md px-2 py-1.5 text-left font-mono text-xs outline-none"
+          className="text-text-primary focus:bg-hover flex w-full items-center px-3 py-2 text-left text-base outline-none"
         >
           {action.label}
         </button>

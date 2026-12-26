@@ -1,18 +1,23 @@
-import { useEffect } from 'react'
-import { applyTheme, type Theme } from '../lib/theme'
+import { useEffect, useRef } from 'react'
+import type { Theme } from '../lib/theme'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { probedBackend } from '../storage/probe'
 import { storageKind } from '../stores/useSavedCommandsStore'
-import { readTheme, writeTheme } from '../storage/preferences'
 import { FontSettings } from './FontSettings'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
-import { LABEL } from './editors/fieldStyles'
+import { Segmented } from './ui/Segmented'
+
+const THEMES = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+] as const
 
 /** A row of label and value, which is the whole vocabulary of this dialog. */
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-6 items-center gap-3">
-      <span className={`${LABEL} w-24 shrink-0`}>{label}</span>
+    <div className="flex min-h-8 items-center gap-3">
+      <span className="text-text-secondary w-32 shrink-0">{label}</span>
       {children}
     </div>
   )
@@ -27,8 +32,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
  * that opens a page of invented preferences is worse than either. So every row below is
  * backed by code that does the work:
  *
- * - **Fonts** — the repo ships no font files, so the default is the system faces, and
- *   a person may want others. `lib/fonts.ts` applies a choice; `FontSettings` explains
+ * - **Fonts** — the repo ships the interface and code faces only, and a person may want
+ *   others. `lib/fonts.ts` applies a choice; `FontSettings` explains
  *   why each row is a free-text field with suggestions rather than a fixed list.
  * - **Theme** — `tokens.css` has defined `[data-theme='light']` since the token
  *   pipeline landed and nothing has ever set it. This is the switch that was missing,
@@ -53,6 +58,8 @@ export function SettingsDialog({
   onTheme: (theme: Theme) => void
   onClose: () => void
 }) {
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogFocus(dialog)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -65,81 +72,56 @@ export function SettingsDialog({
 
   return (
     <>
-      <div aria-hidden="true" onClick={onClose} className="bg-overlay/70 fixed inset-0 z-50" />
+      <div aria-hidden="true" onClick={onClose} className="bg-scrim fixed inset-0 z-50" />
       <div
+        ref={dialog}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label="Settings"
-        className="border-hairline border-border-subtle bg-canvas rounded-panel fixed top-1/2 left-1/2 z-50 flex w-80 -translate-x-1/2 -translate-y-1/2 flex-col bg-[linear-gradient(var(--bg-surface),var(--bg-surface))]"
+        className="bg-overlay shadow-overlay fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%-var(--spacing)*8)] w-110 max-w-[calc(100%-var(--spacing)*8)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-auto outline-none"
       >
-        <div className="border-b-hairline border-border-subtle flex items-center gap-2 px-3 py-2">
-          <span className="font-title text-text-secondary text-1xs">Settings</span>
+        <div className="flex items-center gap-2 pt-5 pr-5 pb-2 pl-6">
+          <h1 className="text-text-primary text-xl font-semibold">Settings</h1>
           <span className="flex-1" />
           <IconButton onClick={onClose} title="Close settings">
             <Icon name="close" size="sm" />
           </IconButton>
         </div>
 
-        <div className="flex flex-col gap-3 p-3">
-          <section className="flex flex-col gap-1.5">
-            <h2 className="text-text-muted text-3xs font-mono tracking-widest uppercase">
-              Appearance
-            </h2>
+        <div className="flex flex-col gap-6 px-6 pt-2 pb-6">
+          <section className="flex flex-col gap-2">
+            <h2 className="text-text-primary text-sm font-semibold">Appearance</h2>
             <Row label="Theme">
-              {/*
-                A radiogroup, not two buttons: these are one setting with two values,
-                and a screen reader reading them as two independent toggles would let
-                someone press "off" on both.
-              */}
-              <div role="radiogroup" aria-label="Theme" className="flex gap-1">
-                {(['dark', 'light'] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    role="radio"
-                    aria-checked={theme === option}
-                    onClick={() => onTheme(option)}
-                    className={
-                      'border-hairline text-1xs rounded-md px-2 py-1 font-mono ' +
-                      (theme === option
-                        ? 'border-accent text-accent bg-accent/10'
-                        : 'border-border-subtle text-text-secondary hover:border-border-hover')
-                    }
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
+              <Segmented aria-label="Theme" value={theme} options={THEMES} onChange={onTheme} />
             </Row>
           </section>
 
-          <section className="flex flex-col gap-1.5">
-            <h2 className="text-text-muted text-3xs font-mono tracking-widest uppercase">Fonts</h2>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-text-primary text-sm font-semibold">Fonts</h2>
             <FontSettings />
           </section>
 
-          <section className="flex flex-col gap-1.5">
-            <h2 className="text-text-muted text-3xs font-mono tracking-widest uppercase">Build</h2>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-text-primary text-sm font-semibold">Build</h2>
             {/*
               Named by what it *is* rather than by what it can do. "Standalone" and
               "Web" are the two builds distribution.md names; the dashboard already
               says what follows from being one rather than the other.
             */}
             <Row label="Surface">
-              <span className="text-text-primary text-1xs font-mono">
+              <span className="text-text-primary">
                 {storageKind() === 'file' ? 'Standalone' : 'Web'}
               </span>
             </Row>
             {backend && (
               <>
                 <Row label="Shell">
-                  <span className="text-text-primary text-1xs font-mono">
-                    {backend.shellVersion}
-                  </span>
+                  <span className="text-text-primary">{backend.shellVersion}</span>
                 </Row>
                 <Row label="Konnekt">
-                  <span className="text-text-primary text-1xs font-mono">
-                    {backend.konnektPresent ? 'detected' : 'not installed'}
+                  <span className="text-text-primary">
+                    {backend.konnektPresent ? 'Detected' : 'Not installed'}
                   </span>
                 </Row>
               </>
@@ -149,22 +131,4 @@ export function SettingsDialog({
       </div>
     </>
   )
-}
-
-/**
- * The theme to open with: what was chosen last, else dark.
- *
- * Not the OS preference. `prefers-color-scheme` would be the right default for a site
- * with no opinion, and this app has one — it is dark-first by design language, and its
- * light theme is the alternative rather than the peer. Reading the OS here would put
- * half of all first-time visitors in the mode the design was not drawn for.
- */
-export function initialTheme(): Theme {
-  return readTheme() ?? 'dark'
-}
-
-/** Set the theme and remember it. The pair is always done together; this is the pair. */
-export function chooseTheme(theme: Theme): void {
-  applyTheme(theme)
-  writeTheme(theme)
 }

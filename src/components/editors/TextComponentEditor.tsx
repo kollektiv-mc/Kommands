@@ -16,7 +16,9 @@ import { RegistryPicker } from './RegistryPicker'
 import { Combobox } from '../ui/Combobox'
 import { Listbox } from '../ui/Listbox'
 import { FIELD, SUB_LABEL } from './fieldStyles'
-import { ROW, ROW_ADD, ROW_GROUP, ROW_REMOVE } from './rowStyles'
+import { ROW, ROW_GROUP } from './rowStyles'
+import { Switch } from '../ui/Switch'
+import { AddButton, RemoveButton } from '../ui/RowButtons'
 
 /**
  * Backs `text_component` — and the item components that carry one.
@@ -71,19 +73,17 @@ export function TextComponentFields({
         <ContentFields value={value} onChange={onChange} ariaPrefix={ariaPrefix} ctx={ctx} />
         <ColorField value={value} onChange={onChange} ariaPrefix={ariaPrefix} />
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1">
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
         {FLAGS.map((flag) => (
-          <label key={flag} className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              className="accent-accent"
+          <label key={flag} className="flex items-center gap-2">
+            <Switch
               checked={value[flag] === true}
               aria-label={`${ariaPrefix} ${flag}`}
               // Unset rather than false: a flag written as false is a field in the
-              // output, and an untouched checkbox should leave the component alone.
-              onChange={(e) => onChange({ ...value, [flag]: e.target.checked ? true : undefined })}
+              // output, and an untouched switch should leave the component alone.
+              onChange={(on) => onChange({ ...value, [flag]: on ? true : undefined })}
             />
-            <span className={SUB_LABEL}>{flag}</span>
+            <span className={`${SUB_LABEL} capitalize`}>{flag}</span>
           </label>
         ))}
       </div>
@@ -94,16 +94,12 @@ export function TextComponentFields({
         <div className={ROW_GROUP}>
           {children.map((child, index) => (
             <div key={index} className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <span className={SUB_LABEL}>{`child ${index + 1}`}</span>
-                <button
-                  type="button"
-                  className={ROW_REMOVE}
-                  aria-label={`Remove ${ariaPrefix} child ${index + 1}`}
+              <div className="flex items-center justify-between">
+                <span className={SUB_LABEL}>{`Child ${index + 1}`}</span>
+                <RemoveButton
+                  name={`Remove ${ariaPrefix} child ${index + 1}`}
                   onClick={() => onChange({ ...value, extra: dropAt(children, index) })}
-                >
-                  − remove
-                </button>
+                />
               </div>
               <TextComponentFields
                 value={child}
@@ -116,15 +112,12 @@ export function TextComponentFields({
         </div>
       )}
 
-      <div className="flex gap-3">
-        <button
-          type="button"
-          className={ROW_ADD}
-          aria-label={`Add ${ariaPrefix} child`}
+      <div className="flex flex-wrap gap-2">
+        <AddButton
+          label="Add child"
+          name={`Add ${ariaPrefix} child`}
           onClick={() => onChange({ ...value, extra: [...children, emptyTextComponent()] })}
-        >
-          + child
-        </button>
+        />
         <EventToggles value={value} onChange={onChange} ariaPrefix={ariaPrefix} />
       </div>
     </div>
@@ -261,16 +254,12 @@ function TranslateArguments({
     <div className="flex flex-col gap-2">
       {args.map((argument, index) => (
         <div key={index} className={ROW_GROUP}>
-          <div className="flex items-center gap-2">
-            <span className={SUB_LABEL}>{`argument ${index + 1}`}</span>
-            <button
-              type="button"
-              className={ROW_REMOVE}
-              aria-label={`Remove ${ariaPrefix} argument ${index + 1}`}
+          <div className="flex items-center justify-between">
+            <span className={SUB_LABEL}>{`Argument ${index + 1}`}</span>
+            <RemoveButton
+              name={`Remove ${ariaPrefix} argument ${index + 1}`}
               onClick={() => onChange({ ...content, with: dropAt(args, index) })}
-            >
-              − remove
-            </button>
+            />
           </div>
           <TextComponentFields
             value={argument}
@@ -280,14 +269,11 @@ function TranslateArguments({
           />
         </div>
       ))}
-      <button
-        type="button"
-        className={ROW_ADD}
-        aria-label={`Add ${ariaPrefix} argument`}
+      <AddButton
+        label="Add argument"
+        name={`Add ${ariaPrefix} argument`}
         onClick={() => onChange({ ...content, with: [...args, emptyTextComponent()] })}
-      >
-        + argument
-      </button>
+      />
     </div>
   )
 }
@@ -335,29 +321,23 @@ function EventToggles({
   return (
     <>
       {!value.clickEvent && (
-        <button
-          type="button"
-          className={ROW_ADD}
-          aria-label={`Add ${ariaPrefix} click event`}
+        <AddButton
+          label="Add click"
+          name={`Add ${ariaPrefix} click event`}
           onClick={() => onChange({ ...value, clickEvent: { action: 'open_url', value: '' } })}
-        >
-          + click
-        </button>
+        />
       )}
       {!value.hoverEvent && (
-        <button
-          type="button"
-          className={ROW_ADD}
-          aria-label={`Add ${ariaPrefix} hover event`}
+        <AddButton
+          label="Add hover"
+          name={`Add ${ariaPrefix} hover event`}
           onClick={() =>
             onChange({
               ...value,
               hoverEvent: { action: 'show_text', contents: emptyTextComponent() },
             })
           }
-        >
-          + hover
-        </button>
+        />
       )}
     </>
   )
@@ -384,7 +364,7 @@ function EventFields({ value, onChange, ariaPrefix, ctx }: PartProps) {
     <div className={ROW_GROUP}>
       {click && (
         <div className={ROW}>
-          <span className={SUB_LABEL}>click</span>
+          <span className={`${SUB_LABEL} w-10 self-center`}>Click</span>
           <Listbox
             value={click.action}
             aria-label={`${ariaPrefix} click action`}
@@ -393,28 +373,24 @@ function EventFields({ value, onChange, ariaPrefix, ctx }: PartProps) {
           />
           <input
             type="text"
-            className={CONTENT_FIELD}
+            className={`${FIELD} min-w-16 flex-1`}
             value={click.value}
             aria-label={`${ariaPrefix} click value`}
             onChange={(e) =>
               onChange({ ...value, clickEvent: { ...click, value: e.target.value } })
             }
           />
-          <button
-            type="button"
-            className={ROW_REMOVE}
-            aria-label={`Remove ${ariaPrefix} click event`}
+          <RemoveButton
+            name={`Remove ${ariaPrefix} click event`}
             onClick={() => onChange({ ...value, clickEvent: undefined })}
-          >
-            − remove
-          </button>
+          />
         </div>
       )}
 
       {hover && (
         <div className="flex flex-col gap-2">
           <div className={ROW}>
-            <span className={SUB_LABEL}>hover</span>
+            <span className={`${SUB_LABEL} w-10 self-center`}>Hover</span>
             <Listbox
               value={hover.action}
               aria-label={`${ariaPrefix} hover action`}
@@ -471,14 +447,10 @@ function EventFields({ value, onChange, ariaPrefix, ctx }: PartProps) {
                 />
               </>
             )}
-            <button
-              type="button"
-              className={ROW_REMOVE}
-              aria-label={`Remove ${ariaPrefix} hover event`}
+            <RemoveButton
+              name={`Remove ${ariaPrefix} hover event`}
               onClick={() => onChange({ ...value, hoverEvent: undefined })}
-            >
-              − remove
-            </button>
+            />
           </div>
           {hover.action === 'show_text' && (
             <TextComponentFields

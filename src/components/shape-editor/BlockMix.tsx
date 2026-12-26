@@ -48,7 +48,7 @@ export function BlocksField() {
       </label>
       <div
         ref={field}
-        className="border-hairline border-border-hover bg-canvas focus-within:border-accent flex h-7 w-40 items-stretch rounded-md"
+        className="bg-canvas has-focus-visible:ring-hairline flex h-7 w-40 items-stretch"
       >
         <input
           id={id}
@@ -68,7 +68,7 @@ export function BlocksField() {
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => (open ? close(false) : setOpen(true))}
-            className={`border-l-hairline border-border-subtle text-text-muted hover:text-text-primary hover:bg-hover aria-expanded:bg-hover aria-expanded:text-text-primary grid w-6 place-items-center rounded-r-md ${FOCUS}`}
+            className={`text-text-muted hover:text-text-primary hover:bg-hover aria-expanded:bg-hover aria-expanded:text-text-primary grid w-6 place-items-center ${FOCUS}`}
           >
             <Icon name={open ? 'chevronDown' : 'chevronUp'} size="xs" />
           </button>
@@ -93,11 +93,11 @@ function Swatches({ pattern }: { pattern: string }) {
           key={`${i} ${block}`}
           // eslint-disable-next-line no-restricted-syntax -- a block's colour, from data at runtime
           style={{ background: blockCss(block) }}
-          className="border-hairline border-border-hover block size-3 rounded-sm"
+          className="block size-3"
         />
       ))}
       {blocks.length > shown.length && (
-        <span className="text-text-muted text-2xs pl-1 font-mono">
+        <span className="text-text-muted pl-1 font-mono text-xs">
           +{blocks.length - shown.length}
         </span>
       )}
@@ -134,10 +134,10 @@ function BlockMix({
     const el = panel.current
     const at = anchor.current?.getBoundingClientRect()
     if (!el || !at) return
-    const gap = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) || 0
-    const left = Math.max(gap * 2, Math.min(at.left, window.innerWidth - el.offsetWidth - gap * 2))
+    const edge = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) * 2 || 0
+    const left = Math.max(edge, Math.min(at.left, window.innerWidth - el.offsetWidth - edge))
     el.style.left = `${left}px`
-    el.style.bottom = `${window.innerHeight - at.top + gap}px`
+    el.style.bottom = `${window.innerHeight - at.top}px`
   }, [anchor])
 
   // The new row's block field takes the keyboard once it is drawn.
@@ -173,7 +173,7 @@ function BlockMix({
       // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a popover in the app's own stacking, as TemplatesDialog explains
       role="dialog"
       aria-label="Block mix"
-      className="popover popover-enter border-hairline border-border-hover bg-overlay fixed z-60 flex w-75 flex-col gap-1.5 rounded-lg p-1.5"
+      className="popover popover-enter bg-floating shadow-overlay fixed z-60 flex w-75 flex-col gap-1.5 p-1.5"
     >
       <ul className="flex max-h-65 flex-col gap-1.5 overflow-y-auto">
         {rows.map((r) => (
@@ -182,9 +182,9 @@ function BlockMix({
               aria-hidden="true"
               // eslint-disable-next-line no-restricted-syntax -- a block's colour, from data at runtime
               style={{ background: r.block.trim() ? blockCss(bareId(r.block)) : undefined }}
-              className="border-hairline border-border-hover block size-3 justify-self-center rounded-sm"
+              className="block size-3 justify-self-center"
             />
-            <span className="border-hairline border-border-hover bg-surface focus-within:border-accent flex h-7 min-w-0 items-center rounded-md">
+            <span className="bg-canvas has-focus-visible:ring-hairline flex h-7 min-w-0 items-center">
               <input
                 aria-label="Block"
                 value={r.block}
@@ -199,7 +199,7 @@ function BlockMix({
                 inputMode="decimal"
                 autoComplete="off"
                 onChange={(e) => change(r.key, { chance: chanceText(e.currentTarget.value) })}
-                className="border-l-hairline border-border-subtle text-text-secondary h-full w-10 shrink-0 bg-transparent pr-0.5 pl-2 text-right font-mono text-xs outline-none"
+                className="text-text-secondary h-full w-10 shrink-0 bg-transparent pr-0.5 pl-2 text-right font-mono text-xs outline-none"
               />
               <span className="text-text-muted pr-2 font-mono text-xs">%</span>
             </span>
@@ -208,7 +208,7 @@ function BlockMix({
               aria-label={`Remove ${r.block.trim() || 'block'}`}
               disabled={rows.length < 2}
               onClick={() => write(rows.filter((x) => x.key !== r.key))}
-              className={`text-text-muted hover:text-danger hover:bg-hover grid size-6 place-items-center rounded-md disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent ${FOCUS}`}
+              className={`text-text-muted hover:text-danger hover:bg-hover grid size-6 place-items-center disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent ${FOCUS}`}
             >
               <Icon name="close" size="xs" />
             </button>
@@ -221,7 +221,7 @@ function BlockMix({
           added.current = true
           write(addRow(rows))
         }}
-        className={`text-text-secondary hover:text-text-primary hover:bg-hover grid h-7 grid-cols-[1.5rem_1fr] items-center gap-1.5 rounded-md text-left text-xs font-semibold ${FOCUS}`}
+        className={`text-text-secondary hover:text-text-primary hover:bg-hover grid h-7 grid-cols-[1.5rem_1fr] items-center gap-1.5 text-left text-xs ${FOCUS}`}
       >
         <Icon name="plus" size="xs" className="justify-self-center" />
         Add block

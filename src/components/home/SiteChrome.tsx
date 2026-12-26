@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { DotGrid } from '../dashboard/DotGrid'
+import { DotGrid } from './DotGrid'
 import { BrandMark } from './BrandMark'
 import { SITE } from '../../data/home/site'
 import '../../styles/site.css'
@@ -20,9 +20,8 @@ export function DownloadIcon() {
 }
 
 /**
- * The ground and frame both site pages share: the dashboard's own dot grid behind
- * everything, so leaving for the dashboard does not change the ground under it, and
- * the page scrolling as a page, which the app never does.
+ * The ground and frame both site pages share: a dot grid behind everything, and the
+ * page scrolling as a page, which the app never does.
  */
 export function SitePage({ children }: { children: ReactNode }) {
   return (

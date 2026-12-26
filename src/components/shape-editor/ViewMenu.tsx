@@ -62,19 +62,18 @@ export function ViewMenu() {
             value={view.shading}
             onPick={(shading) => setView({ shading })}
           />
-          <div className="border-t-hairline border-border-subtle mx-1 my-1" />
           {TOGGLES.map(([key, label]) => (
             <button
               key={key}
               type="button"
               aria-pressed={view[key]}
               onClick={() => setView({ [key]: !view[key] })}
-              className={`text-text-primary hover:bg-hover flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-mono text-xs ${FOCUS}`}
+              className={`text-text-primary hover:bg-hover flex w-full items-center gap-2 px-3 py-2 text-left text-base ${FOCUS}`}
             >
               <Icon
                 name="check"
                 size="xs"
-                className={`text-accent ${view[key] ? '' : 'opacity-0'}`}
+                className={`text-text-secondary ${view[key] ? '' : 'opacity-0'}`}
               />
               {label}
             </button>

@@ -6,7 +6,7 @@ import { Icon } from '../ui/Icon'
 import { Switch } from '../ui/Switch'
 import { Tooltip } from '../ui/Tooltip'
 import { BlocksField } from './BlockMix'
-import { PANEL, PRIMARY } from './styles'
+import { BUTTON, PANEL } from './styles'
 
 /**
  * The command the stack compiles to, pinned under the editor, with the options that
@@ -14,14 +14,14 @@ import { PANEL, PRIMARY } from './styles'
  */
 
 const FITS = {
-  chat: { tone: 'text-success bg-success/10', limit: CHAT_LIMIT, where: 'Fits in chat' },
+  chat: { tone: 'text-text-muted', limit: CHAT_LIMIT, where: 'Fits in chat' },
   'command block': {
-    tone: 'text-warning bg-warning/10',
+    tone: 'text-warning',
     limit: COMMAND_BLOCK_LIMIT,
     where: 'Too long for chat, fits a command block',
   },
   neither: {
-    tone: 'text-danger bg-danger/10',
+    tone: 'text-danger',
     limit: COMMAND_BLOCK_LIMIT,
     where: 'Too long for a command block',
   },
@@ -38,22 +38,22 @@ export function CommandBar({ command, ref }: { command: StackCommand; ref?: Ref<
   return (
     <footer
       ref={ref}
-      className={`${PANEL} pointer-events-auto relative mx-2.5 grid grid-cols-1 items-center gap-3.5 px-3 py-2.5 lg:grid-cols-[auto_minmax(0,1fr)_auto]`}
+      className={`${PANEL} pointer-events-auto relative mx-1.5 grid grid-cols-1 items-center gap-3.5 px-3 py-2.5 lg:grid-cols-[auto_minmax(0,1fr)_auto]`}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 lg:flex-col lg:items-start">
         <div className="flex h-7 items-center gap-4">
           <label
             htmlFor={ids.hollow}
-            className="text-text-secondary flex cursor-pointer items-center gap-2 text-xs font-semibold"
+            className="text-text-secondary flex cursor-pointer items-center gap-2 text-xs"
           >
             <Switch id={ids.hollow} checked={hollow} onChange={setHollow} />
             Hollow
-            <span className="text-text-faint text-1xs font-mono">-h</span>
+            <span className="text-text-muted font-mono text-xs">-h</span>
           </label>
           <Tooltip label="Rounds long decimals, such as the ones turns produce, to four significant digits.">
             <label
               htmlFor={ids.round}
-              className="text-text-secondary flex cursor-pointer items-center gap-2 text-xs font-semibold"
+              className="text-text-secondary flex cursor-pointer items-center gap-2 text-xs"
             >
               <Switch id={ids.round} checked={round} onChange={setRound} />
               Round numbers
@@ -65,7 +65,7 @@ export function CommandBar({ command, ref }: { command: StackCommand; ref?: Ref<
 
       <div
         data-command-box
-        className="border-hairline border-border-subtle bg-canvas flex h-[var(--command-height,calc(var(--spacing)*16.5))] min-w-0 flex-col overflow-hidden rounded-md"
+        className="bg-canvas flex h-[var(--command-height,calc(var(--spacing)*16.5))] min-w-0 flex-col overflow-hidden"
       >
         <output
           aria-label="Command"
@@ -73,10 +73,10 @@ export function CommandBar({ command, ref }: { command: StackCommand; ref?: Ref<
         >
           {command.text}
         </output>
-        <div className="text-text-muted text-1xs flex h-6 shrink-0 items-center gap-2.5 overflow-hidden px-2.5 pb-0.5 whitespace-nowrap">
+        <div className="text-text-muted flex h-6 shrink-0 items-center gap-2.5 overflow-hidden px-2.5 pb-0.5 text-xs whitespace-nowrap">
           <Tooltip label={fits.where}>
-            <span className={`rounded-sm px-1.5 py-px font-mono ${fits.tone}`}>
-              {command.text.length.toLocaleString('en')} / {fits.limit.toLocaleString('en')}
+            <span className={fits.tone}>
+              {command.text.length.toLocaleString('en')} of {fits.limit.toLocaleString('en')}
             </span>
           </Tooltip>
           {command.shared > 0 && (
@@ -85,7 +85,7 @@ export function CommandBar({ command, ref }: { command: StackCommand; ref?: Ref<
             </span>
           )}
           {command.diagnostics[0] && (
-            <span className="text-warning min-w-0 flex-1 truncate">
+            <span className="text-warning fade-end min-w-0 flex-1 overflow-hidden">
               {command.diagnostics[0].message}
             </span>
           )}
@@ -102,7 +102,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className={`${PRIMARY} ${FOCUS}`}
+      className={`${BUTTON} ${FOCUS}`}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true)

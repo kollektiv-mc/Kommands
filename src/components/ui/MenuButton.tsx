@@ -1,7 +1,7 @@
 import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { IconName } from '../../lib/icons'
 import { Icon } from './Icon'
-import { FOCUS } from '../editors/fieldStyles'
+import { BUTTON, FOCUS } from '../editors/fieldStyles'
 import { stepIndex } from '../../lib/listbox'
 import { Popover } from './Popover'
 
@@ -94,8 +94,8 @@ export function MenuButton({
         }}
         className={
           iconOnly
-            ? `${FOCUS} text-text-muted hover:text-text-primary hover:bg-hover duration-fast flex h-8 w-8 items-center justify-center rounded-md transition-colors motion-reduce:transition-none`
-            : `${FOCUS} text-accent hover:bg-accent/10 duration-fast inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors motion-reduce:transition-none`
+            ? `${FOCUS} text-text-secondary hover:text-text-primary hover:bg-hover duration-fast flex size-8 items-center justify-center transition-colors motion-reduce:transition-none`
+            : BUTTON
         }
       >
         {icon && <Icon name={icon} size={iconOnly ? 'md' : 'sm'} />}
@@ -113,7 +113,7 @@ export function MenuButton({
                 <div
                   key={`${item.key}-group`}
                   aria-hidden="true"
-                  className="text-text-muted text-1xs px-2 pt-2 pb-1 font-medium first:pt-1"
+                  className="text-text-muted px-3 pt-3 pb-1 text-xs"
                 >
                   {item.group}
                 </div>
@@ -132,13 +132,13 @@ export function MenuButton({
                   trigger.current?.focus()
                   item.onSelect()
                 }}
-                className="hover:bg-hover focus-visible:bg-hover duration-fast flex w-full items-baseline gap-3 rounded-md px-2 py-1.5 text-left text-xs transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+                className="hover:bg-hover focus-visible:bg-hover duration-fast flex w-full items-baseline gap-3 px-3 py-2 text-left text-base transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
               >
                 <span
                   id={`${listId}-${item.key}-label`}
                   className={
                     keywords
-                      ? 'text-accent w-20 shrink-0 font-mono font-medium'
+                      ? 'text-text-primary w-20 shrink-0 font-mono text-xs'
                       : 'text-text-primary whitespace-nowrap'
                   }
                 >
@@ -147,7 +147,7 @@ export function MenuButton({
                 {item.description && (
                   <span
                     id={`${listId}-${item.key}`}
-                    className={`text-text-muted text-1xs ${keywords ? 'leading-snug' : 'ml-auto whitespace-nowrap'}`}
+                    className={`text-text-muted text-xs ${keywords ? 'leading-snug' : 'ml-auto whitespace-nowrap'}`}
                   >
                     {item.description}
                   </span>

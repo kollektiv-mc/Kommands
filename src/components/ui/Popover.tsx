@@ -4,10 +4,9 @@ import { createPortal } from 'react-dom'
 /**
  * The floating panel under a listbox, a combobox or a menu.
  *
- * `bg-overlay` with a hairline and no shadow, which is what `design/README.md` in
- * kollektiv names as the surface of a floating layer: the translucent `bg-elevated`
- * would let the form show through a list, and the suite draws depth with borders
- * rather than drop shadows.
+ * `bg-floating`: `bg-overlay`, which is what `design/README.md` in kollektiv names as the surface of a
+ * floating layer (the translucent `bg-elevated` would let the form show through a list),
+ * a step lighter in the dark theme so it stands off the sheet, which is `bg-overlay` too.
  *
  * Mounted only while open. A panel that stayed mounted and faded out would keep its
  * options in the accessibility tree and in every `getByRole` query while invisible, and
@@ -44,21 +43,25 @@ export function Popover({
     const el = panel.current
     const anchor = container.current
     if (!el || !anchor) return
-    const gap = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) || 0
+    const edge = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) * 2 || 0
+    // Taken once, uncapped: a panel that scrolls keeps the side it opened on.
+    const height = el.offsetHeight
     let frame = 0
     const place = () => {
       frame = 0
       const box = anchor.getBoundingClientRect()
       const below = window.innerHeight - box.bottom
       const above = box.top
-      const up = below < el.offsetHeight + gap * 2 && above > below
+      const up = below < height + edge && above > below
       el.dataset.side = up ? 'top' : 'bottom'
+      el.style.maxHeight = `${(up ? above : below) - edge}px`
+      const width = document.documentElement.clientWidth
+      el.style.maxWidth = `${(align === 'start' ? width - box.left : box.right) - edge}px`
       el.style.minWidth = `${box.width}px`
-      el.style.top = up ? '' : `${box.bottom + gap}px`
-      el.style.bottom = up ? `${window.innerHeight - box.top + gap}px` : ''
+      el.style.top = up ? '' : `${box.bottom}px`
+      el.style.bottom = up ? `${window.innerHeight - box.top}px` : ''
       el.style.left = align === 'start' ? `${box.left}px` : ''
-      el.style.right =
-        align === 'end' ? `${document.documentElement.clientWidth - box.right}px` : ''
+      el.style.right = align === 'end' ? `${width - box.right}px` : ''
     }
     const later = () => {
       if (frame === 0) frame = requestAnimationFrame(place)
@@ -88,7 +91,7 @@ export function Popover({
     <div
       ref={panel}
       data-side="bottom"
-      className={`popover popover-enter border-hairline border-border-hover bg-overlay fixed z-50 rounded-lg p-1 ${className}`}
+      className={`popover popover-enter bg-floating shadow-overlay fixed z-50 flex flex-col p-1 ${className}`}
     >
       {children}
     </div>,

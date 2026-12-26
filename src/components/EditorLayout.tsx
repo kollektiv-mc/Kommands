@@ -27,5 +27,5 @@ export function EditorLayout({
       </div>
     )
   }
-  return <div className="p-4">{children}</div>
+  return <div className="px-4 pt-2 pb-4">{children}</div>
 }

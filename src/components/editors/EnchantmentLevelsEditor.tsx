@@ -4,7 +4,8 @@ import { RegistryPicker } from './RegistryPicker'
 import { SUB_LABEL } from './fieldStyles'
 import { Segmented } from '../ui/Segmented'
 import { Stepper } from '../ui/Stepper'
-import { ROW_ADD, ROW_REMOVE, ROW } from './rowStyles'
+import { ROW } from './rowStyles'
+import { AddButton, RemoveButton } from '../ui/RowButtons'
 
 /**
  * The `enchantments` component: enchantment ids and their levels.
@@ -14,9 +15,9 @@ import { ROW_ADD, ROW_REMOVE, ROW } from './rowStyles'
  * take its value with it.
  */
 const TOOLTIP_OPTIONS = [
-  { value: '', label: 'default' },
-  { value: 'true', label: 'show' },
-  { value: 'false', label: 'hide' },
+  { value: '', label: 'Default' },
+  { value: 'true', label: 'Show' },
+  { value: 'false', label: 'Hide' },
 ] as const
 
 interface EnchantmentLevelsEditorProps {
@@ -52,27 +53,21 @@ export function EnchantmentLevelsEditor({ value, onChange, ctx }: EnchantmentLev
               setRows(rows.map((r, i) => (i === index ? [r[0], next === '' ? 0 : next] : r)))
             }
           />
-          <button
-            type="button"
-            className={ROW_REMOVE}
-            aria-label="Remove enchantment"
+          <RemoveButton
+            name="Remove enchantment"
             onClick={() => setRows(rows.filter((_, i) => i !== index))}
-          >
-            − remove
-          </button>
+          />
         </div>
       ))}
 
-      <div className="flex items-center gap-3">
-        <button type="button" className={ROW_ADD} onClick={() => setRows([...rows, ['', 1]])}>
-          + enchantment
-        </button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <AddButton label="Add enchantment" onClick={() => setRows([...rows, ['', 1]])} />
 
         {/* The `levels` wrapper and this field were removed together at 1.21.5, so one
             trait decides whether either is offered. */}
         {ctx.traits.enchantmentsShape === 'levels-wrapper' && (
           <div className="flex items-center gap-2">
-            <span className={SUB_LABEL}>tooltip</span>
+            <span className={SUB_LABEL}>Tooltip</span>
             <Segmented
               aria-label="Show in tooltip"
               value={value.showInTooltip === undefined ? '' : String(value.showInTooltip)}

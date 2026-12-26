@@ -3,9 +3,8 @@ import type { SavedCommand } from '../schema/saved'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
 import { copyNote, useCopy } from './dashboard/useCopy'
-import { REVEALED, useReveal } from './dashboard/useReveal'
 import { savedOn } from './dashboard/dates'
-import { Warning } from './dashboard/StateIcons'
+import { StateIcons } from './dashboard/StateIcons'
 
 export interface TileDrag {
   /** This tile is the one being dragged. */
@@ -26,9 +25,8 @@ export interface TileDrag {
  * growing out of this tile. Dragging moves it among the other tiles.
  *
  * The name is a real button so the copy is reachable by keyboard; the `<li>` handler is
- * the pointer's way to the same thing. The command text fades into the console where it
- * is cut. The trash fades in as the pointer nears the bottom left, and a warning icon
- * says when the command will not reopen as saved.
+ * the pointer's way to the same thing. The command text fades where the tile cuts it. The
+ * version makes way for the tile's controls while the pointer or the keyboard is on it.
  */
 export function SavedCommandTile({
   saved,
@@ -55,13 +53,12 @@ export function SavedCommandTile({
   const [copied, copy] = useCopy()
   const [cut, setCut] = useState(false)
   const tile = useRef<HTMLLIElement>(null)
-  const { card, control } = useReveal('bottom-left')
   const said = copyNote(copied)
   const pinned = saved.pinned === true
   const linked = saved.linked === true
 
   // Measured rather than guessed from the text length, so the fade appears exactly
-  // when the second line is not the last one.
+  // when there is more of it below the last line shown.
   const measure = (el: HTMLElement | null) => {
     if (!el || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => setCut(el.scrollHeight > el.clientHeight + 1))
@@ -89,22 +86,19 @@ export function SavedCommandTile({
 
   return (
     <li
-      ref={(el) => {
-        tile.current = el
-        return card(el)
-      }}
+      ref={tile}
       {...dragProps}
       data-origin={saved.id}
       className={
-        'border-hairline bg-surface hover:border-border-hover duration-fast relative rounded-lg ' +
-        'flex min-h-0 flex-col gap-1.5 overflow-hidden pt-2 pr-2.5 pb-1 pl-3 select-none ' +
-        (drag.target ? 'border-accent ' : 'border-border-subtle ') +
+        'group duration-fast relative flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden p-3 ' +
+        'transition-colors select-none motion-reduce:transition-none ' +
+        (drag.target ? 'bg-active-surface ' : 'bg-surface hover:bg-hover ') +
         (drag.dragging ? 'opacity-40' : '')
       }
     >
       {/* Stretched over the tile: the tile is the copy target, and a real button keeps
           it reachable by keyboard. Everything drawn above it lets the press through,
-          except the controls row. */}
+          except the controls. */}
       <button
         type="button"
         onClick={(event) => {
@@ -115,79 +109,66 @@ export function SavedCommandTile({
           if (tile.current) onEdit(tile.current)
         }}
         aria-label={`Copy ${saved.name}`}
-        className="absolute inset-0 cursor-copy rounded-lg"
+        className="focus-visible:ring-hairline absolute inset-0 cursor-copy outline-none"
       />
-      <div className="pointer-events-none relative flex min-h-5.5 items-center gap-2">
-        <span className="font-title text-text-primary min-w-0 flex-1 truncate text-sm font-semibold">
+      <div className="pointer-events-none relative flex items-center gap-2">
+        <span className="text-text-primary fade-end min-w-0 flex-1 overflow-hidden text-sm font-semibold whitespace-nowrap">
           {saved.name}
         </span>
-        {note && <Warning note={note} />}
+        <StateIcons linked={linked} pinned={pinned} warning={note} />
       </div>
 
-      <code className="bg-canvas border-hairline border-border-subtle text-text-primary text-1xs pointer-events-none relative shrink-0 rounded-md px-2 py-1.5 font-mono leading-normal break-all">
-        <span
-          ref={measure}
-          className={`block h-[2lh] overflow-hidden ${cut ? 'mask-b-from-50% mask-b-to-100%' : ''}`}
-        >
-          {saved.preview || <span className="text-text-faint">empty command</span>}
-        </span>
+      <code
+        ref={measure}
+        className={`text-text-secondary pointer-events-none relative min-h-0 flex-1 overflow-hidden font-mono text-xs leading-relaxed wrap-anywhere ${cut ? 'mask-b-from-50% mask-b-to-100%' : ''}`}
+      >
+        {saved.preview || 'Empty command'}
       </code>
 
-      <span className="text-1xs pointer-events-none relative flex gap-2 font-mono">
-        <span className={`min-w-0 flex-1 truncate ${said ? 'text-accent' : 'text-text-secondary'}`}>
+      <div className="text-text-muted relative flex h-6 shrink-0 items-center text-xs">
+        <span
+          className={`pointer-events-none min-w-0 flex-1 truncate ${said ? 'text-text-primary' : ''}`}
+        >
           {said ?? savedOn(saved.updatedAt)}
         </span>
-        <span className="text-text-muted shrink-0">
+        <span className="pointer-events-none group-focus-within:invisible group-hover:invisible pointer-coarse:hidden">
           <span className="sr-only">Minecraft </span>
           {saved.version}
         </span>
-      </span>
-
-      <div className="relative -mx-1 mt-auto flex items-center">
-        <IconButton
-          small
-          ref={control}
-          tone="danger"
-          onClick={onRemove}
-          title={`Delete ${saved.name}`}
-          className={REVEALED}
-        >
-          <Icon name="trash" size="xs" />
-        </IconButton>
-        <span className="flex-1" />
-        <IconButton
-          small
-          onClick={onLink}
-          disabled={!linkable}
-          aria-pressed={linked}
-          title={
-            !linkable
-              ? `Link ${saved.name} into Konnekt: needs the desktop build`
-              : linked
-                ? `Unlink ${saved.name} from Konnekt`
-                : `Link ${saved.name} into Konnekt`
-          }
-        >
-          {/* The state colours the glyph, not the button, whose own tone would win. */}
-          <Icon name="link" size="xs" className={linked ? 'text-accent' : ''} />
-        </IconButton>
-        <IconButton
-          small
-          onClick={onPin}
-          aria-pressed={pinned}
-          title={pinned ? `Unpin ${saved.name}` : `Pin ${saved.name}`}
-        >
-          <Icon name="pin" size="xs" filled={pinned} className={pinned ? 'text-accent' : ''} />
-        </IconButton>
-        <IconButton
-          small
-          onClick={() => {
-            if (tile.current) onEdit(tile.current)
-          }}
-          title={`Edit ${saved.name}`}
-        >
-          <Icon name="pencil" size="xs" />
-        </IconButton>
+        <span className="absolute inset-y-0 -right-1 flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:static pointer-coarse:opacity-100">
+          <IconButton tone="danger" onClick={onRemove} title={`Delete ${saved.name}`}>
+            <Icon name="trash" size="sm" />
+          </IconButton>
+          <IconButton
+            onClick={onLink}
+            disabled={!linkable}
+            aria-pressed={linked}
+            title={
+              !linkable
+                ? `Link ${saved.name} into Konnekt: needs the desktop build`
+                : linked
+                  ? `Unlink ${saved.name} from Konnekt`
+                  : `Link ${saved.name} into Konnekt`
+            }
+          >
+            <Icon name="link" size="sm" />
+          </IconButton>
+          <IconButton
+            onClick={onPin}
+            aria-pressed={pinned}
+            title={pinned ? `Unpin ${saved.name}` : `Pin ${saved.name}`}
+          >
+            <Icon name="pin" size="sm" filled={pinned} />
+          </IconButton>
+          <IconButton
+            onClick={() => {
+              if (tile.current) onEdit(tile.current)
+            }}
+            title={`Edit ${saved.name}`}
+          >
+            <Icon name="pencil" size="sm" />
+          </IconButton>
+        </span>
       </div>
     </li>
   )

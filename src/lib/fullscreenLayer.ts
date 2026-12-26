@@ -1,5 +1,11 @@
 import { createContext, useContext } from 'react'
 
+export interface FullscreenArea {
+  element: HTMLElement
+  /** Says whether an editor is drawn there, so the sheet it covers leaves the tab order. */
+  cover: (covered: boolean) => void
+}
+
 /**
  * Where a full-screen editor is drawn: the area below the app header that the command
  * sheet's overlay covers.
@@ -9,6 +15,6 @@ import { createContext, useContext } from 'react'
  * and transforms what is inside it. Null outside an overlay, as in a test that renders
  * the workbench alone, where the editor is drawn in place instead.
  */
-export const FullscreenLayer = createContext<HTMLElement | null>(null)
+export const FullscreenLayer = createContext<FullscreenArea | null>(null)
 
-export const useFullscreenLayer = (): HTMLElement | null => useContext(FullscreenLayer)
+export const useFullscreenLayer = (): FullscreenArea | null => useContext(FullscreenLayer)

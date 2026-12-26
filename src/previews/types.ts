@@ -83,7 +83,7 @@ export interface PreviewModule {
    * A full-screen editor for what this module draws, behind its own dynamic import.
    *
    * Optional, and the only way a command gets an editor of its own: the sheet offers
-   * Open editor on the preview of a module that has one, and nothing about the
+   * Open shape editor on the preview of a module that has one, and nothing about the
    * renderer or the definition changes. The editor reads and writes the same inputs
    * the preview reads, so the binding that names them is checked once, by invariant 7
    * and `accepts`, for both.

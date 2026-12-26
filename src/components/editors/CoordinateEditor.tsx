@@ -6,7 +6,7 @@ import {
   type CoordinateShape,
 } from '../../schema/coordinates'
 import { defaultText } from '../../schema/default-text'
-import { FIELD, FOCUS } from './fieldStyles'
+import { FIELD, TOGGLE } from './fieldStyles'
 
 /**
  * One field per axis, and a button that fills them all with `~`.
@@ -55,7 +55,7 @@ export function coordinateEditor(shape: CoordinateShape) {
           type="button"
           aria-pressed={value === here}
           onClick={() => onChange(value === here ? '' : here)}
-          className={`${FOCUS} text-accent hover:bg-accent/10 aria-pressed:bg-accent/15 duration-fast shrink-0 rounded-md px-2 py-1 text-xs font-medium transition-colors motion-reduce:transition-none`}
+          className={TOGGLE}
         >
           {shape.fill}
         </button>

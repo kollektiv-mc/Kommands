@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { storageKind, useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 import { useDashboardStore } from '../stores/useDashboardStore'
@@ -7,26 +7,24 @@ import { originOf, useUiStore } from '../stores/useUiStore'
 import { PinnedPanel } from './dashboard/PinnedPanel'
 import { SavedPanel } from './dashboard/SavedPanel'
 import { ListPanel } from './dashboard/ListPanel'
-import { PANELS, arrange, panelById, type CommandPanel, type PanelId } from './dashboard/panels'
+import { PANELS, arrange, type PanelId } from './dashboard/panels'
 import { loadFingerprints } from '../data/loadGenerated'
 import { VERSIONS } from '../data/versions'
 import { useVersionStore } from '../stores/useVersionStore'
-import { LABEL, WARNING } from './editors/fieldStyles'
-
-const CTA =
-  'border-hairline border-accent bg-accent text-canvas hover:bg-accent/85 rounded-md px-3.5 py-1.5 font-mono text-xs font-semibold'
+import type { SavedCommand } from '../schema/saved'
+import { ConfirmDialog } from './ui/ConfirmDialog'
+import { BUTTON, WARNING } from './editors/fieldStyles'
 
 /**
- * The dashboard: pinned generators across the top, saved commands beside Recent, Quick
- * and Linked to Konnekt.
+ * The dashboard: pinned generators over the saved commands, beside Recent, Quick and
+ * Linked to Konnekt.
  *
  * Each panel is a view rather than a folder: Saved is all of them, Recent the ones
  * opened lately, Quick the pinned ones, so a command can show in more than one at once.
- * Pinned generators read a different collection; see `dashboard/panels.ts`.
+ * Pinned generators read a different collection.
  *
- * On a wide window the dashboard fills it and never scrolls: every panel shows what
- * fits and pages the rest, and the saved commands browser is the one thing that
- * scrolls. Narrower than `lg` the panels stack and the page scrolls instead.
+ * On a wide window the dashboard fills it and never scrolls: the saved
+ * tiles page, and only the browser and a list opened in full scroll. Narrower than `lg` the panels stack and the page scrolls instead.
  *
  * Tiles read each command's cached `preview`, and pinned generators a label snapshotted
  * at pin time, so the dashboard never loads the command skeletons or registries.
@@ -56,6 +54,10 @@ export function Dashboard() {
 
   // Only the standalone build writes the file Konnekt reads, so only it can link.
   const linkable = storageKind() === 'file'
+
+  /** The command the delete dialog is asking about: a delete cannot be undone. */
+  const [removing, setRemoving] = useState<SavedCommand | null>(null)
+  const keep = useCallback(() => setRemoving(null), [])
 
   const openFrom = useUiStore((s) => s.openFrom)
   const navigate = useNavigate()
@@ -89,20 +91,21 @@ export function Dashboard() {
   const saved = useMemo(() => arrange(commands, order), [commands, order])
   const lenses = useMemo(
     () =>
-      PANELS.filter(
-        (panel): panel is CommandPanel => panel.source === 'commands' && panel.id !== 'saved',
-      ).map((panel) => ({ panel, commands: panel.select(commands) })),
+      PANELS.filter((panel) => panel.id !== 'saved').map((panel) => ({
+        panel,
+        commands: panel.select(commands),
+      })),
     [commands],
   )
 
   if (status === 'unavailable') {
     return (
-      <section className="flex flex-col items-start gap-3">
-        <p className={LABEL}>
+      <section className="bg-surface flex flex-col items-start gap-3 p-3">
+        <p className="text-text-secondary">
           This browser is not letting the page store anything, so commands cannot be saved here. The
           generator itself works.
         </p>
-        <Link to="/c" className={CTA}>
+        <Link to="/c" className={BUTTON}>
           Open the generator
         </Link>
       </section>
@@ -110,43 +113,20 @@ export function Dashboard() {
   }
 
   if (status === 'idle' || status === 'loading') {
-    return <p className={LABEL}>Loading saved commands…</p>
+    return <p className="text-text-muted p-3">Loading saved commands…</p>
   }
 
-  const pinnedPanel = panelById('pinned')
   const isCollapsed = (id: PanelId) => collapsed.includes(id)
-  const linkedCount = commands.filter((c) => c.linked === true).length
 
   return (
-    <div className="flex flex-col gap-4.5 lg:h-full">
-      <div className="flex shrink-0 flex-wrap items-center gap-3">
-        <h1 className="font-title text-text-primary text-xl font-bold tracking-tight">Dashboard</h1>
-        {/* The linked count only where linking is possible; on the web it would read 0 forever. */}
-        <span className="text-text-secondary font-mono text-xs">
-          {linkable
-            ? `${commands.length} saved · ${linkedCount} linked`
-            : `${commands.length} saved`}
-        </span>
-        <span className="flex-1" />
-        {/* A plain popup: no tile to grow from, so the editor fades in and out. */}
-        <Link to="/c" className={CTA}>
-          New command
-        </Link>
-      </div>
-
-      {error && <p className={WARNING}>{error}</p>}
-
-      <PinnedPanel
-        generators={pinnedGenerators}
-        empty={pinnedPanel?.empty ?? ''}
-        collapsed={isCollapsed('pinned')}
-        onToggle={() => toggleCollapsed('pinned')}
-        onUnpin={togglePin}
-      />
-
-      <div className="flex min-h-0 flex-1 flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(85)] lg:grid-rows-[minmax(0,1fr)]">
+    <div className="flex flex-col gap-1.5 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_--spacing(85)] lg:grid-rows-[minmax(0,1fr)]">
+      <h1 className="sr-only">Dashboard</h1>
+      <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
+        {error && <p className={`${WARNING} bg-surface shrink-0 p-3`}>{error}</p>}
+        <PinnedPanel generators={pinnedGenerators} onUnpin={togglePin} />
         <SavedPanel
           commands={saved}
+          empty={PANELS.find((panel) => panel.id === 'saved')?.empty ?? ''}
           groups={groups}
           fingerprints={fingerprints}
           linkable={linkable}
@@ -164,7 +144,7 @@ export function Dashboard() {
                 search: { saved: command.id },
               })
             },
-            onRemove: (id) => void remove(id),
+            onRemove: setRemoving,
             onPin: (command) => void pin(command.id, command.pinned !== true),
             onLink: (command) => void link(command.id, command.linked !== true),
             onReorder: reorder,
@@ -173,19 +153,31 @@ export function Dashboard() {
             onAddGroup: addGroup,
           }}
         />
-        <div className="flex min-h-0 min-w-0 flex-col gap-5">
-          {lenses.map(({ panel, commands: shown }) => (
-            <ListPanel
-              key={panel.id}
-              title={panel.title}
-              empty={panel.empty}
-              commands={shown}
-              collapsed={isCollapsed(panel.id)}
-              onToggle={() => toggleCollapsed(panel.id)}
-            />
-          ))}
-        </div>
       </div>
+      <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
+        {lenses.map(({ panel, commands: shown }) => (
+          <ListPanel
+            key={panel.id}
+            title={panel.title}
+            empty={panel.empty}
+            commands={shown}
+            collapsed={isCollapsed(panel.id)}
+            onToggle={() => toggleCollapsed(panel.id)}
+          />
+        ))}
+      </div>
+      {removing && (
+        <ConfirmDialog
+          title={`Delete ${removing.name}?`}
+          body="This cannot be undone."
+          action="Delete"
+          onCancel={keep}
+          onConfirm={() => {
+            setRemoving(null)
+            void remove(removing.id)
+          }}
+        />
+      )}
     </div>
   )
 }

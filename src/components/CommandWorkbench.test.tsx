@@ -54,7 +54,7 @@ test('building an item in the editors produces the canonical command', async () 
   await user.type(screen.getByLabelText('Item'), 'netherite_sword')
 
   await pick(user, screen.getByRole('button', { name: 'Add component' }), 'Enchantments')
-  await user.click(screen.getByText('+ enchantment'))
+  await user.click(screen.getByRole('button', { name: 'Add enchantment' }))
   await user.type(screen.getByLabelText('Enchantment'), 'sharpness')
 
   const level = screen.getByLabelText('Level')
@@ -91,10 +91,22 @@ test('an item that does not exist in this version warns without blocking the out
   expect(document.querySelector('code')?.textContent).toBe('/give @p minecraft:copper_sword')
 })
 
-test('the output panel names the version it is generating for', () => {
-  renderGive()
+test('a finished saved command says how it stands', async () => {
+  const user = userEvent.setup()
+  render(
+    <CommandWorkbench
+      definition={GIVE}
+      version={v1_21_1}
+      registries={registries}
+      savedNote={(output) => `note for ${output}`}
+    />,
+  )
   const panel = screen.getByRole('region', { name: 'Output' })
-  expect(within(panel).getByText(`Java ${v1_21_1.id}`)).toBeDefined()
+  // What is still missing outranks it: an unfinished command is not worth saving yet.
+  expect(within(panel).queryByText(/note for/)).toBeNull()
+
+  await user.type(screen.getByLabelText('Item'), 'netherite_sword')
+  expect(within(panel).getByText('note for /give @p minecraft:netherite_sword')).toBeDefined()
 })
 
 test('authored presentation replaces the Brigadier argument names', () => {
@@ -286,7 +298,7 @@ test('building //generate in the editors, in a dialect nothing here knows about'
   // One combined token, not `-h -r`.
   expect(output()).toBe('//generate -hr <pattern> <expression>')
 
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 1'), 'stone')
   expect(output()).toBe('//generate -hr stone <expression>')
 
@@ -294,7 +306,7 @@ test('building //generate in the editors, in a dialect nothing here knows about'
   expect(output()).toBe('//generate -hr stone x^2+y^2+z^2 < 1')
 
   // A second block turns the chance columns on, because now there is a mix.
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 2'), 'dirt')
   await user.type(screen.getByLabelText('Chance for block 1'), '50')
   await user.type(screen.getByLabelText('Chance for block 2'), '50')
@@ -332,7 +344,7 @@ test('the expression field says what is wrong with the formula, and generates an
   const output = () => container.querySelector('code')?.textContent
   const field = screen.getByLabelText('Expression')
 
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 1'), 'stone')
 
   await user.type(field, 'sin(x')
@@ -689,7 +701,7 @@ test('the shape editor round trip writes the form as one undo step', async () =>
   const output = () => container.querySelector('code')?.textContent
   await user.type(screen.getByLabelText('Expression'), 'y<0')
 
-  await user.click(screen.getByRole('button', { name: 'Open editor' }))
+  await user.click(screen.getByRole('button', { name: 'Open shape editor' }))
   const layers = await screen.findByRole('tree', { name: 'Layers' })
   expect(within(layers).getByText('Expression')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'Add Sphere' }))
@@ -705,11 +717,18 @@ test('the shape editor round trip writes the form as one undo step', async () =>
   expect(output()).toBe('//generate <pattern> y<0')
 })
 
+test('the pinned output shares its parent with the form', () => {
+  // `sticky` holds inside the parent's box: alone in a wrapper, it scrolled away with it.
+  const { container } = renderGive()
+  const pinned = container.querySelector('.sticky.top-0')
+  expect(pinned?.parentElement?.contains(screen.getByText('targets'))).toBe(true)
+})
+
 test('the form does not undo underneath an open editor', async () => {
   const user = userEvent.setup()
   render(<CommandWorkbench definition={generate} version={v1_21_1} registries={registries} />)
   await user.type(screen.getByLabelText('Expression'), 'y<0')
-  await user.click(screen.getByRole('button', { name: 'Open editor' }))
+  await user.click(screen.getByRole('button', { name: 'Open shape editor' }))
   await screen.findByRole('tree', { name: 'Layers' })
   await user.keyboard('{Control>}z{/Control}')
   expect(useCommandStore.getState().history.past.length).toBeGreaterThan(0)

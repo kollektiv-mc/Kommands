@@ -43,7 +43,7 @@ export function Stepper({
     'text-text-muted hover:text-text-primary hover:bg-hover flex w-7 items-center justify-center transition-colors duration-fast motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40'
 
   return (
-    <div className="border-hairline border-border-hover bg-canvas hover:border-text-faint focus-within:border-accent duration-fast inline-flex h-8 items-stretch overflow-hidden rounded-md transition-colors motion-reduce:transition-none">
+    <div className="bg-canvas has-focus-visible:ring-hairline inline-flex h-8 items-stretch overflow-hidden">
       <button
         type="button"
         tabIndex={-1}

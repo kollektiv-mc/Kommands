@@ -313,8 +313,8 @@ second class of layer that the viewport can only describe rather than show.
 The prototype is the reference for building it; these are the decisions it records, so
 that they are not reopened by accident.
 
-- **Placement.** The sheet's preview of `//generate` has an Open editor button that opens
-  this editor full screen; **Done** returns to the sheet. The editor is the shape preview
+- **Placement.** The sheet's preview of `//generate` has an Open shape editor button that
+  opens this editor full screen; **Done** returns to the sheet. The editor is the shape preview
   module's `editor` (`docs/adding-a-preview.md` § A full-screen editor), so the sheet never
   names the command. Done writes the expression, the pattern and `-h` as one undo step,
   and the layers are saved inside the expression's value (`we-expression.ts`), so the

@@ -11,7 +11,7 @@
  * pinned to its current size before its insides change), and those reads have to land
  * between two specific writes. Routed through state they would land a commit later, on
  * a layout that has already moved. The host is a `div` React renders empty and never
- * touches again, the same arrangement as the dashboard's dot grid canvas.
+ * touches again, the same arrangement as the dot grid's canvas.
  *
  * Under reduced motion each command is laid out in its finished state and held, and
  * the loop does not advance.

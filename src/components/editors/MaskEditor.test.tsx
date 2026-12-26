@@ -42,9 +42,9 @@ describe('MaskEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_MASK, include: ['dirt'] })
   })
 
-  test('+ rule adds a rule', async () => {
+  test('Add rule adds a rule', async () => {
     const onChange = setup(EMPTY_MASK)
-    await userEvent.click(screen.getByRole('button', { name: '+ rule' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add rule' }))
     expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_MASK, rules: [NEW_RULE] })
   })
 

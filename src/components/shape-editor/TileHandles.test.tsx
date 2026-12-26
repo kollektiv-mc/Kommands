@@ -17,9 +17,17 @@ function drag(el: HTMLElement, dx: number, dy: number) {
 describe('the tile handles', () => {
   test('a corner resizes a tile and the command at once', () => {
     const onResize = vi.fn()
-    render(<TileHandles sizes={DEFAULT_SIZES} measure={() => measured} onResize={onResize} />)
-    drag(screen.getByRole('separator', { name: 'Resize the inspector and the command' }), -20, -36)
+    const { container } = render(
+      <TileHandles sizes={DEFAULT_SIZES} measure={() => measured} onResize={onResize} />,
+    )
+    drag(container.querySelector('[data-handle="right-bottom"]')!, -20, -36)
     expect(onResize).toHaveBeenLastCalledWith({ left: null, right: 320, command: 102 })
+  })
+
+  test('a gap tells a screen reader the size it is at', () => {
+    render(<TileHandles sizes={DEFAULT_SIZES} measure={() => measured} onResize={vi.fn()} />)
+    const gap = screen.getByRole('separator', { name: 'Resize the inspector' })
+    expect(gap.getAttribute('aria-valuenow')).toBe('300')
   })
 
   test('a double-click puts the size back', () => {

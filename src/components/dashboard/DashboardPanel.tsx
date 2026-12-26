@@ -1,65 +1,81 @@
 import type { ReactNode } from 'react'
+import { FOCUS } from '../editors/fieldStyles'
 import { Icon } from '../ui/Icon'
 
 /**
- * One organizer on the dashboard: a header band with the title, a count and the
- * panel's own controls, over a body that pages rather than scrolls.
+ * A panel's name and how much is in it. Clicking anywhere on it folds the panel.
  *
- * A `<section>` with an `<h2>`, never an `<li>`, so the tiles inside are the only list
- * items on the page. The heading wraps the toggle button, not the other way round: a
- * heading inside a button is invalid HTML. The count sits outside the button so the
- * heading's name does not change every time a command is saved.
- *
- * Collapsing unmounts the body. The dashboard does not scroll, so the space a closed
- * panel gives up goes to its neighbours, which is why `className` sizes the section
- * from outside.
+ * The heading wraps the button, not the other way round: a heading inside a button is
+ * invalid HTML. The count sits outside the button, under its stretched hit area, so the
+ * heading's name does not change every time a command is saved. The chevron shows once
+ * the pointer or the keyboard is on the title, and stays while the panel is folded.
  */
-export function DashboardPanel({
+export function PanelTitle({
   title,
   count,
   collapsed,
   onToggle,
-  controls,
-  className = '',
-  children,
+  spread = false,
 }: {
   title: string
   count: number
   collapsed: boolean
   onToggle: () => void
-  /** The pager and anything else that sits at the right of the header. */
-  controls?: ReactNode
+  /** Fill the line, with the count at its far end. */
+  spread?: boolean
+}) {
+  return (
+    <div
+      className={`group/title relative flex shrink-0 items-center gap-2 select-none ${spread ? 'h-10.5 px-3' : ''}`}
+    >
+      <h2>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          className={`${FOCUS} text-text-primary block text-sm font-semibold whitespace-nowrap after:absolute after:inset-0`}
+        >
+          {title}
+        </button>
+      </h2>
+      <span className={`text-text-muted tabular-nums ${spread ? 'order-last ml-auto' : ''}`}>
+        {count}
+      </span>
+      <Icon
+        name="chevronDown"
+        size="sm"
+        className={`text-text-muted duration-fast transition-[transform,opacity] group-focus-within/title:opacity-100 group-hover/title:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100 ${
+          collapsed ? '-rotate-90' : 'opacity-0'
+        }`}
+      />
+    </div>
+  )
+}
+
+/**
+ * One block of the dashboard: its name over a body.
+ *
+ * A `<section>` with an `<h2>`, never an `<li>`, so the tiles inside are the only list
+ * items on the page. Folding unmounts the body. The dashboard does not scroll, so the
+ * space a folded panel gives up goes to its neighbours, which is why `className` sizes
+ * the section from outside.
+ */
+export function DashboardPanel({
+  className = '',
+  children,
+  ...title
+}: {
+  title: string
+  count: number
+  collapsed: boolean
+  onToggle: () => void
   className?: string
   children: ReactNode
 }) {
   return (
-    <section
-      className={`border-hairline border-border-subtle bg-elevated rounded-panel flex min-h-0 min-w-0 flex-col overflow-hidden ${className}`}
-    >
-      <div className="bg-hover border-b-hairline border-border-subtle flex shrink-0 items-center gap-2.5 py-1.5 pr-2 pl-3">
-        <h2 className="min-w-0">
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={!collapsed}
-            className="font-title text-text-primary flex cursor-pointer items-center gap-2 text-sm font-semibold whitespace-nowrap select-none"
-          >
-            <Icon
-              name="chevronDown"
-              className={`text-text-muted duration-fast shrink-0 transition-transform ${
-                collapsed ? '-rotate-90' : ''
-              }`}
-            />
-            {title}
-          </button>
-        </h2>
-        <span className="border-hairline border-border-subtle bg-elevated text-text-secondary text-1xs rounded-sm px-1.5 py-px font-mono tabular-nums">
-          {count}
-        </span>
-        <span className="flex-1" />
-        {controls}
-      </div>
-      {!collapsed && children}
+    <section className={`bg-surface flex min-h-0 min-w-0 flex-col overflow-hidden ${className}`}>
+      <PanelTitle {...title} spread />
+      {!title.collapsed && children}
     </section>
   )
 }

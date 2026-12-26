@@ -27,6 +27,7 @@ export function CommandWorkbench({
   registries,
   catalogue = {},
   actions,
+  savedNote,
 }: {
   definition: CommandDefinition
   version: VersionDefinition
@@ -52,6 +53,8 @@ export function CommandWorkbench({
    * needs; a fixture test renders it today with no store at all.
    */
   actions?: (output: string) => ReactNode
+  /** Whether the saved command being edited is up to date, given the serialized command. */
+  savedNote?: (output: string) => string | undefined
 }) {
   const stored = useCommandStore((s) => s.value)
   const setArg = useCommandStore((s) => s.setArg)
@@ -184,18 +187,14 @@ export function CommandWorkbench({
         command is the product and the editors are how you reach it. Still ahead of
         the preview, as `.claude/rules/previews.md` requires.
       */}
-        {/* As wide as the tiles below and no wider: `w-0 min-w-full` keeps the command
-          line's own length out of the sheet's width, which the tiles decide. */}
-        <div className="w-0 min-w-full">
-          <OutputPanel
-            text={report.text}
-            segments={report.segments}
-            versionId={version.id}
-            warnings={warnings}
-            history={{ undo, redo, canUndo: canUndo(history), canRedo: canRedo(history) }}
-            actions={actions?.(report.text)}
-          />
-        </div>
+        <OutputPanel
+          text={report.text}
+          segments={report.segments}
+          saved={savedNote?.(report.text)}
+          warnings={warnings}
+          history={{ undo, redo, canUndo: canUndo(history), canRedo: canRedo(history) }}
+          actions={actions?.(report.text)}
+        />
 
         <CommandRenderer
           definition={definition}

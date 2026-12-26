@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import {
   hasWindowChrome,
   minimiseWindow,
@@ -9,6 +9,10 @@ import {
 } from '../lib/window'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
+import { PRIMARY } from './editors/fieldStyles'
+
+/** Minimise, maximise and close: as tall as the bar and as wide, like the system's own. */
+const WINDOW_CONTROL = 'titlebar-no-drag h-full! w-11.5!'
 
 /**
  * The app's own title bar: the wordmark, the settings gear, and — in the desktop
@@ -21,15 +25,15 @@ import { Icon } from './ui/Icon'
  *
  * Modelled on Konnekt's `TitleBar` deliberately and closely, because the two products
  * are one suite and a user who has both should not have to learn two window bars.
- * Same order (wordmark, gear, divider, minimise, maximise, close), same `h-9`, same
- * `danger` tone on the only irreversible control, same hairline separating the app's
- * control from the window's. What differs is written down where it differs.
+ * Same order (wordmark, main action, gear, divider, minimise, maximise, close), same
+ * height, same `danger` tone on the only irreversible control, same hairline separating
+ * the app's controls from the window's.
  *
  * The height is Konnekt's for a reason worth repeating rather than looking up: the
  * runtime arms a 6px resize border along the top of the webview and checks it before
  * anything else, so any part of a control inside that band presses the window edge
- * instead of the control. A 24px button centred in a 36px bar starts at 6px. That is
- * the reason to add height here rather than remove it if this bar is ever restyled.
+ * instead of the control. New command and the gear start at 9px and below. The window
+ * controls fill the bar's height, as the system's own do, and lose that strip.
  */
 export function TitleBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   // Read once per mount rather than per render: whether this surface has a window is
@@ -67,6 +71,9 @@ export function TitleBar({ onOpenSettings }: { onOpenSettings: () => void }) {
     }
   }, [chrome])
 
+  const matchRoute = useMatchRoute()
+  const editing = matchRoute({ to: '/c', fuzzy: true }) !== false
+
   const toggleMaximise = useCallback(() => {
     // Flip the glyph now rather than waiting on the debounced round trip: it is this
     // control's own state, and 120ms of the old icon reads as a dropped click. The
@@ -76,7 +83,7 @@ export function TitleBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   }, [])
 
   return (
-    <header className="titlebar-drag border-b-hairline border-border-subtle bg-surface flex h-9 shrink-0 items-center">
+    <header className="titlebar-drag flex h-11.5 shrink-0 items-center">
       {/*
         The drag half, and the only place the wordmark can be. `flex-1` so the empty
         space beside it drags too, and so double-click-to-maximise — which no runtime
@@ -90,17 +97,23 @@ export function TitleBar({ onOpenSettings }: { onOpenSettings: () => void }) {
       */}
       <div
         onDoubleClick={chrome ? toggleMaximise : undefined}
-        className="flex h-full min-w-0 flex-1 items-center pl-3"
+        className="flex h-full min-w-0 flex-1 items-center pl-4"
       >
         <Link
           to="/dashboard"
-          className="titlebar-no-drag text-accent font-display text-sm font-black tracking-tight"
+          className="titlebar-no-drag text-text-primary focus-visible:ring-focus text-sm font-semibold outline-none"
         >
           Kommands
         </Link>
       </div>
 
-      <div className="flex h-full items-center gap-0.5 pr-2">
+      {!editing && (
+        // A plain popup: no tile to grow from, so the editor fades in and out.
+        <Link to="/c" className={`titlebar-no-drag ${PRIMARY} mr-3 h-7!`}>
+          New command
+        </Link>
+      )}
+      <div className={`flex h-full items-center ${chrome ? '' : 'pr-3'}`}>
         <IconButton className="titlebar-no-drag" onClick={onOpenSettings} title="Settings">
           <Icon name="settings" />
         </IconButton>
@@ -111,23 +124,19 @@ export function TitleBar({ onOpenSettings }: { onOpenSettings: () => void }) {
               is the only irreversible thing in this bar, and grouping by gap alone
               leaves it four pixels from a gear that opens a dialog.
             */}
-            <div className="border-l-hairline border-border-subtle mx-1 h-4" />
-            <IconButton
-              className="titlebar-no-drag"
-              onClick={minimiseWindow}
-              title="Minimize window"
-            >
+            <div className="border-l-hairline border-border-hover ml-3 h-5" />
+            <IconButton className={WINDOW_CONTROL} onClick={minimiseWindow} title="Minimize window">
               <Icon name="minus" size="sm" />
             </IconButton>
             <IconButton
-              className="titlebar-no-drag"
+              className={WINDOW_CONTROL}
               onClick={toggleMaximise}
               title={maximised ? 'Restore window' : 'Maximize window'}
             >
               <Icon name={maximised ? 'restore' : 'square'} size="sm" />
             </IconButton>
             <IconButton
-              className="titlebar-no-drag"
+              className={WINDOW_CONTROL}
               tone="danger"
               onClick={quitWindow}
               title="Close window"

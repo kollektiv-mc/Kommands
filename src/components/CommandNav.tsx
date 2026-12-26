@@ -4,7 +4,7 @@ import type { CommandIndex, CommandIndexEntry } from '../data/loadGenerated'
 import { requiredRange } from '../data/versions'
 import { usePinnedGeneratorsStore } from '../stores/usePinnedGeneratorsStore'
 import { useVersionStore } from '../stores/useVersionStore'
-import { FIELD, FOCUS, LABEL } from './editors/fieldStyles'
+import { FIELD, FOCUS } from './editors/fieldStyles'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
 
@@ -139,10 +139,7 @@ export function CommandNav({
       aria-label="Commands"
       className={`flex max-h-96 min-h-0 flex-col ${fill ? 'w-full' : 'w-72'}`}
     >
-      <div className="flex flex-col gap-1.5 p-3">
-        <label className={LABEL} htmlFor="command-filter">
-          {`${all.length} commands`}
-        </label>
+      <div className="flex flex-col gap-2 p-3">
         <div className="relative">
           <input
             ref={search}
@@ -151,32 +148,37 @@ export function CommandNav({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Find a command"
+            aria-label="Find a command"
             aria-keyshortcuts="/"
-            className={`${FIELD} w-full pr-8 font-sans`}
+            className={`${FIELD} w-full pr-8! font-sans!`}
           />
-          <kbd
-            aria-hidden="true"
-            className="border-hairline border-border-hover text-text-faint text-1xs pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-sm px-1 font-mono"
-          >
-            /
-          </kbd>
+          {/* Not once something is typed: the field's own clear button is there then. */}
+          {filter === '' && (
+            <kbd
+              aria-hidden="true"
+              className="text-text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 px-1 font-mono text-xs"
+            >
+              /
+            </kbd>
+          )}
         </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {groups.length === 0 && (
-          <p className="text-text-muted px-2 py-3 text-xs">{`nothing matches ${filter}`}</p>
+          <p className="text-text-secondary px-2 py-3 text-xs">{`Nothing matches ${filter}`}</p>
         )}
         {groups.map((group) => (
           <section key={group.dialect}>
             {/*
-              Opaque, because it stays put while rows scroll under it: the same
-              canvas-plus-surface composition the overlay panel is painted with, so the
-              header is the panel's colour rather than a stripe of its own.
+              Opaque, because it stays put while rows scroll under it, in the colour of the
+              sheet and the popover the list is drawn on.
             */}
-            <h2 className="bg-canvas text-text-muted text-1xs sticky top-0 z-1 flex justify-between bg-[linear-gradient(var(--bg-surface),var(--bg-surface))] px-2 pt-3 pb-1.5 font-semibold tracking-wider uppercase">
+            <h2
+              className={`${fill ? 'bg-overlay' : 'bg-floating'} text-text-secondary sticky top-0 z-1 flex justify-between px-2 pt-3 pb-1.5 text-xs font-semibold`}
+            >
               {group.label}
-              <span aria-hidden="true" className="font-normal tracking-normal tabular-nums">
+              <span aria-hidden="true" className="text-text-muted font-normal tabular-nums">
                 {group.commands.length}
               </span>
             </h2>
@@ -188,8 +190,8 @@ export function CommandNav({
                   <li
                     key={command.id}
                     className={
-                      'group duration-fast ease-standard flex items-center rounded-md pr-1 transition-colors motion-reduce:transition-none ' +
-                      (command.id === activeId ? 'bg-accent/13' : 'hover:bg-hover')
+                      'group duration-fast ease-standard flex items-center pr-1 transition-colors motion-reduce:transition-none ' +
+                      (command.id === activeId ? 'bg-active-surface' : 'hover:bg-hover')
                     }
                   >
                     <Link
@@ -198,12 +200,12 @@ export function CommandNav({
                       aria-current={command.id === activeId ? 'page' : undefined}
                       onClick={onPick}
                       className={
-                        `${FOCUS} min-w-0 flex-1 truncate rounded-md px-2 py-1.5 font-mono text-xs ` +
+                        `${FOCUS} min-w-0 flex-1 truncate px-2 py-1.5 font-mono text-xs ` +
                         (command.id === activeId
-                          ? 'text-accent'
+                          ? 'text-text-primary'
                           : available
                             ? 'text-text-secondary group-hover:text-text-primary'
-                            : 'text-text-faint')
+                            : 'text-text-muted')
                       }
                     >
                       {command.label}
@@ -211,7 +213,7 @@ export function CommandNav({
                     {!available && (
                       <span
                         title={`Needs Minecraft ${requiredRange(command.versions)}`}
-                        className="text-text-faint text-1xs shrink-0 px-1.5 font-mono whitespace-nowrap"
+                        className="text-text-muted shrink-0 px-1.5 font-mono text-xs whitespace-nowrap"
                       >
                         {requiredRange(command.versions)}
                       </span>
@@ -231,14 +233,14 @@ export function CommandNav({
                       className={
                         isPinned
                           ? ''
-                          : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+                          : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100'
                       }
                     >
                       <Icon
                         name="pin"
                         size="sm"
                         filled={isPinned}
-                        className={isPinned ? 'text-accent' : ''}
+                        className={isPinned ? 'text-text-primary' : ''}
                       />
                     </IconButton>
                   </li>

@@ -14,9 +14,8 @@ page is in [`distribution.md`](distribution.md#one-install-two-surfaces).
 
 Two pages, one header: the mark and name on the left, and on the right a plain link
 (GitHub on the home page, **Open Dashboard** on the download page) beside **Download**, an
-outlined orange button. The background is the
-dashboard's own dot grid (`DotGrid`), so leaving the home for the dashboard does not
-change the ground under it.
+outlined orange button. The background is a
+dot grid (`DotGrid`).
 
 Below the fold on both pages the content uses the block design of Konnekt's website: one
 bordered block per section, a numbered band heading each. The footer reads
