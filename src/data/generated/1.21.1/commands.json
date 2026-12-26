@@ -10812,7 +10812,10 @@
           {
             "kind": "argument",
             "name": "sound",
-            "type": "resource_location"
+            "type": "resource_location",
+            "typeOptions": {
+              "registry": "minecraft:sound_event"
+            }
           },
           {
             "kind": "choice",
@@ -12773,7 +12776,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12788,7 +12794,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12803,7 +12812,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12818,7 +12830,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12833,7 +12848,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12848,7 +12866,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12863,7 +12884,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12878,7 +12902,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12893,7 +12920,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12908,7 +12938,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               },
@@ -12923,7 +12956,10 @@
                     "kind": "argument",
                     "name": "sound",
                     "optional": true,
-                    "type": "resource_location"
+                    "type": "resource_location",
+                    "typeOptions": {
+                      "registry": "minecraft:sound_event"
+                    }
                   }
                 ]
               }

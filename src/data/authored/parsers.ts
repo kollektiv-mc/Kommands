@@ -125,6 +125,18 @@ export function lookupParser(parser: string): ParserBinding {
 }
 
 /**
+ * The registry behind an argument whose parser does not name one, by command and
+ * argument name.
+ *
+ * The game completes these from a suggestion provider, which mcmeta's command tree
+ * leaves out, so a sound arrives as a bare `resource_location`.
+ */
+export const ARGUMENT_REGISTRIES: Readonly<Record<string, string>> = {
+  'playsound/sound': 'minecraft:sound_event',
+  'stopsound/sound': 'minecraft:sound_event',
+}
+
+/**
  * Deep parsers whose argument type has no editor registered yet.
  *
  * The gap the failure policy asks derivation to *record* rather than fail on. It is

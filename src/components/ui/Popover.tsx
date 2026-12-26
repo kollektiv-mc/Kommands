@@ -17,8 +17,9 @@ import { createPortal } from 'react-dom'
  * the tile and the sheet it sits in rather than being clipped by them: a tile hides
  * what overflows it, and the sheet's body scrolls. Being outside them, it follows the
  * trigger by being placed again on every scroll and resize, which is what Konnekt's
- * portalled quick-add menu lacks (its issue 139). When there is less room below the
- * trigger than above, it opens upward instead.
+ * portalled quick-add menu lacks (its issue 139). A resize of the trigger's ancestors
+ * counts: a sheet that grows for a warning moves the field under an open list. When there
+ * is less room below the trigger than above, it opens upward instead.
  */
 export function Popover({
   container,
@@ -70,8 +71,11 @@ export function Popover({
     // Capture, since a scroll does not bubble and any container around the trigger may scroll.
     window.addEventListener('scroll', later, { capture: true, passive: true })
     window.addEventListener('resize', later)
+    const moved = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(later)
+    for (let el = anchor.parentElement; el; el = el.parentElement) moved?.observe(el)
     return () => {
       cancelAnimationFrame(frame)
+      moved?.disconnect()
       window.removeEventListener('scroll', later, { capture: true })
       window.removeEventListener('resize', later)
     }

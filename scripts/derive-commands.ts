@@ -28,11 +28,17 @@ async function deriveVersion(version: (typeof VERSIONS)[number]) {
   mkdirSync(outDir, { recursive: true })
   const header = generatedHeader(mcmetaTag, GENERATOR, REGENERATE)
 
-  const [commandTree, registries, blocks] = (await Promise.all([
+  const [commandTree, registries, blocks, sounds] = (await Promise.all([
     fetchSummary(mcmetaTag, 'commands'),
     fetchSummary(mcmetaTag, 'registries'),
     fetchSummary(mcmetaTag, 'blocks'),
-  ])) as [BrigadierNode, Record<string, string[]>, Record<string, unknown>]
+    fetchSummary(mcmetaTag, 'sounds'),
+  ])) as [BrigadierNode, Record<string, string[]>, Record<string, unknown>, Record<string, unknown>]
+
+  // The game completes and plays sounds from the client's sounds.json, not from the
+  // server's registry. The two differ by a handful of ids: 1.21.1's registry lacks
+  // `block.spawner.break`, which plays, and holds `item.goat_horn.play`, which does not.
+  registries.sound_event = Object.keys(sounds).sort()
 
   const { definitions, gaps } = deriveCommands(commandTree, id)
 

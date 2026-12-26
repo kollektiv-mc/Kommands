@@ -1,4 +1,4 @@
-import { lookupParser } from '../../src/data/authored/parsers'
+import { ARGUMENT_REGISTRIES, lookupParser } from '../../src/data/authored/parsers'
 import { REF_ANY, type CommandDefinition, type Node } from '../../src/schema/types'
 
 /**
@@ -279,13 +279,14 @@ function argumentNode(name: string, node: BrigadierNode, ctx: Ctx, afterExecutab
     ctx.gaps.push({ command: ctx.command, argument: name, parser: node.parser })
   }
 
+  const registry = ARGUMENT_REGISTRIES[`${ctx.command}/${name}`]
+  const typeOptions = { ...node.properties, ...(registry ? { registry } : {}) }
+
   return {
     kind: 'argument',
     name,
     type: binding.type,
-    ...(node.properties && Object.keys(node.properties).length > 0
-      ? { typeOptions: node.properties }
-      : {}),
+    ...(Object.keys(typeOptions).length > 0 ? { typeOptions } : {}),
     ...(afterExecutable ? { optional: true } : {}),
   }
 }

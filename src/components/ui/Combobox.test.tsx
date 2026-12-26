@@ -82,4 +82,34 @@ describe('Combobox', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
     expect(outer).not.toHaveBeenCalled()
   })
+
+  test('an open list follows a field its sheet moves', async () => {
+    const observers: (() => void)[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          observers.push(callback)
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.type(input(), 's')
+    const panel = document.querySelector<HTMLElement>('.popover')!
+    expect(panel.style.top).toBe('0px')
+
+    vi.spyOn(input().parentElement!, 'getBoundingClientRect').mockReturnValue({
+      top: 60,
+      bottom: 100,
+      left: 0,
+      right: 100,
+      width: 100,
+    } as DOMRect)
+    observers.forEach((resized) => resized())
+    await vi.waitFor(() => expect(panel.style.top).toBe('100px'))
+    vi.unstubAllGlobals()
+  })
 })
