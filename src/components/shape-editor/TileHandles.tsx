@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { dragTiles, resetTiles, type Handle, type Measured, type TileSizes } from './tileSizes'
 
 /**
@@ -8,7 +8,8 @@ import { dragTiles, resetTiles, type Handle, type Measured, type TileSizes } fro
  *
  * Inside the view's opening and hung out over its gutters, so they are exactly the gaps.
  * They take the pointer there, which elsewhere in a gutter turns the camera. Focused,
- * the arrow keys move them a step at a time.
+ * the arrow keys move them a step at a time; a corner does what two of them do, so it is
+ * the pointer's alone.
  */
 
 /** How far an arrow key moves a gap: a little sideways, one command line up or down. */
@@ -63,6 +64,10 @@ export function TileHandles({
   measure: () => Measured | null
   onResize: (sizes: TileSizes) => void
 }) {
+  // Each gap's place for a screen reader: the size of the tile it moves, read once the tiles are in place.
+  const [now, setNow] = useState<Measured | null>(null)
+  useEffect(() => setNow(measure()), [measure, sizes])
+
   const start = (handle: Handle) => (event: PointerEvent<HTMLElement>) => {
     const from = measure()
     if (event.button !== 0 || from === null) return
@@ -96,19 +101,27 @@ export function TileHandles({
     onResize(dragTiles(sizes, handle, from, arrow[0] * KEY_STEP.x, arrow[1] * KEY_STEP.y))
   }
 
-  return HANDLES.map(({ handle, label, className }) => (
-    <div
-      key={handle}
-      // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a focusable splitter, which an <hr> cannot be
-      role="separator"
-      // aislop-ignore-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget (WAI-ARIA window splitter)
-      tabIndex={0}
-      aria-label={label}
-      aria-orientation={handle === 'bottom' ? 'horizontal' : 'vertical'}
-      onPointerDown={start(handle)}
-      onKeyDown={nudge(handle)}
-      onDoubleClick={() => onResize(resetTiles(sizes, handle))}
-      className={`pointer-events-auto absolute z-10 hidden touch-none outline-none focus-visible:after:opacity-100 md:block ${className} after:absolute after:transition-[opacity,border-color] motion-reduce:after:transition-none`}
-    />
-  ))
+  return HANDLES.map(({ handle, label, className }) => {
+    const corner = handle === 'left-bottom' || handle === 'right-bottom'
+    const shared = {
+      onPointerDown: start(handle),
+      onDoubleClick: () => onResize(resetTiles(sizes, handle)),
+      className: `pointer-events-auto absolute z-10 hidden touch-none outline-none focus-visible:after:opacity-100 md:block ${className} after:absolute after:transition-[opacity,border-color] motion-reduce:after:transition-none`,
+    }
+    if (corner) return <div key={handle} aria-hidden="true" data-handle={handle} {...shared} />
+    return (
+      <div
+        key={handle}
+        // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a focusable splitter, which an <hr> cannot be
+        role="separator"
+        // aislop-ignore-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget (WAI-ARIA window splitter)
+        tabIndex={0}
+        aria-label={label}
+        aria-orientation={handle === 'bottom' ? 'horizontal' : 'vertical'}
+        aria-valuenow={now?.[handle === 'bottom' ? 'command' : handle]}
+        onKeyDown={nudge(handle)}
+        {...shared}
+      />
+    )
+  })
 }

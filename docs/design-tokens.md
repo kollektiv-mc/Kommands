@@ -114,13 +114,12 @@ lives in that utility. Nothing inside the page casts one.
 
 ## The three faces
 
-`type.family` names Ranade (`--font-sans`), Excon (`--font-title`), and Satoshi
-(`--font-display`). They are Indian Type Foundry fonts under the ITF Free Font
-License, which allows using and embedding them but forbids redistributing the files,
-so **this repo does not ship them** (kollektiv-mc/Kollektiv#40). With no
-`@font-face` rule, each stack falls through to the system faces after the name: that
-is the default look, not a failure. A machine that has the faces installed still
-renders them, because the names stay first in their stacks.
+`type.family` names Schibsted Grotesk (`--font-sans`) and JetBrains Mono
+(`--font-mono`), both under the SIL Open Font License and shipped from their
+`@fontsource-variable` packages (`src/styles/index.css`). Excon (`--font-title`) and
+Satoshi (`--font-display`) forbid redistributing the files, so **this repo does not ship
+them** (kollektiv-mc/Kollektiv#40): their stacks fall through to `--font-sans` on a
+machine that does not have them.
 
 Each of the four `--font-*` properties can be overridden per person from the
 Settings dialog: `src/lib/fonts.ts` sets the chosen family in front of the token's own
@@ -131,23 +130,27 @@ the browser has it. Everywhere else the field takes a typed name.
 
 ## Component patterns
 
-| Pattern           | Shape                                                                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Panel / tile      | `bg-surface`, square, no border, `gap-1.5` to its neighbours                                                                                                |
-| Segmented control | `bg-canvas` strip, sliding `bg-active-surface` mark                                                                                                         |
-| Toggle            | `32×18px` square switch, grey in both states, lighter when on                                                                                               |
-| Selected          | `bg-active-surface`. The accent never marks a choice                                                                                                        |
-| Scrollbar         | `4px`, `--border-subtle` thumb, transparent track                                                                                                           |
-| Floating panel    | `bg-overlay` + `shadow-overlay`, square; fades in on `--duration-fast`, no exit                                                                             |
-| Option row        | `bg-hover` when highlighted, a check when chosen                                                                                                            |
-| Stepper           | Number field between `−` and `+` buttons, both out of the tab order                                                                                         |
-| Argument row      | Name and help in a `10rem` column, control beside it; stacked below a `32rem` form; `bg-hover` on hover                                                     |
-| Button            | `h-8`, `bg-hover`, `bg-active-surface` on hover, no border                                                                                                  |
-| Primary action    | One per surface: `bg-accent` with `text-canvas`, `h-8`                                                                                                      |
-| Text field        | `bg-canvas` well, no border until it has focus                                                                                                              |
-| Text that is cut  | A command or a name in a tile or a row fades with `fade-end`. A label sized by its own text keeps an ellipsis                                               |
-| Command output    | Pieces by kind: keywords `text-secondary`, values `text-primary`, defaults muted italic, gaps boxed in a dashed hairline                                    |
-| Focus             | Text fields and whole-tile targets: `ring-hairline`, inside the box. Everything else: `ring-focus`, 1px outside it. Both are outlines in `--text-secondary` |
+| Pattern                      | Shape                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel / tile                 | `bg-surface`, square, no border, `gap-1.5` to its neighbours                                                                                                |
+| Segmented control            | `bg-canvas` strip, sliding `bg-active-surface` mark                                                                                                         |
+| Toggle                       | `32×18px` square switch, grey in both states, lighter when on                                                                                               |
+| Selected                     | `bg-active-surface`. The accent never marks a choice                                                                                                        |
+| Scrollbar                    | `4px`, `--border-subtle` thumb, transparent track                                                                                                           |
+| Floating panel               | `bg-floating` + `shadow-overlay`, square, flush to its trigger and clear of the window's edge; fades in on `--duration-fast`, no exit                       |
+| Dialog                       | `bg-overlay` + `shadow-overlay` over a dimmed, `inert` page; takes the focus and gives it back (`useDialogFocus`)                                           |
+| A step that throws work away | Asks first in a `ConfirmDialog`, focus on Cancel                                                                                                            |
+| Repeating rows               | `AddButton` below them, `RemoveButton` at the row's right (`ui/RowButtons`)                                                                                 |
+| Panel over the 3D view       | `bg-surface-solid`, since the view is drawn behind it                                                                                                       |
+| Option row                   | `bg-hover` when highlighted, a check when chosen                                                                                                            |
+| Stepper                      | Number field between `−` and `+` buttons, both out of the tab order                                                                                         |
+| Argument row                 | Name and help in a `10rem` column, control beside it; stacked below a `32rem` form; `bg-hover` on hover                                                     |
+| Button                       | `h-8`, `bg-hover`, `bg-active-surface` on hover, no border                                                                                                  |
+| Primary action               | One per surface: `bg-accent` with `text-canvas`, `h-8`                                                                                                      |
+| Text field                   | `bg-canvas` well, no border until it has focus                                                                                                              |
+| Text that is cut             | A command or a name in a tile or a row fades with `fade-end`. A label sized by its own text keeps an ellipsis                                               |
+| Command output               | Pieces by kind: keywords `text-secondary`, values `text-primary`, defaults muted italic, gaps boxed in a dashed hairline                                    |
+| Focus                        | Text fields and whole-tile targets: `ring-hairline`, inside the box. Everything else: `ring-focus`, 1px outside it. Both are outlines in `--text-secondary` |
 
 **No control here is a native `<select>` or `<datalist>`.** Both are drawn by the
 platform, which no stylesheet reaches: in the desktop build's WebKitGTK view they open

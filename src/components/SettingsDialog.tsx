@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
-import { applyTheme, type Theme } from '../lib/theme'
+import { useEffect, useRef } from 'react'
+import type { Theme } from '../lib/theme'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { probedBackend } from '../storage/probe'
 import { storageKind } from '../stores/useSavedCommandsStore'
-import { readTheme, writeTheme } from '../storage/preferences'
 import { FontSettings } from './FontSettings'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
@@ -32,8 +32,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
  * that opens a page of invented preferences is worse than either. So every row below is
  * backed by code that does the work:
  *
- * - **Fonts** — the repo ships no font files, so the default is the system faces, and
- *   a person may want others. `lib/fonts.ts` applies a choice; `FontSettings` explains
+ * - **Fonts** — the repo ships the interface and code faces only, and a person may want
+ *   others. `lib/fonts.ts` applies a choice; `FontSettings` explains
  *   why each row is a free-text field with suggestions rather than a fixed list.
  * - **Theme** — `tokens.css` has defined `[data-theme='light']` since the token
  *   pipeline landed and nothing has ever set it. This is the switch that was missing,
@@ -58,6 +58,8 @@ export function SettingsDialog({
   onTheme: (theme: Theme) => void
   onClose: () => void
 }) {
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogFocus(dialog)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -72,10 +74,12 @@ export function SettingsDialog({
     <>
       <div aria-hidden="true" onClick={onClose} className="bg-scrim fixed inset-0 z-50" />
       <div
+        ref={dialog}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label="Settings"
-        className="bg-overlay shadow-overlay fixed top-1/2 left-1/2 z-50 flex max-h-full w-110 max-w-full -translate-x-1/2 -translate-y-1/2 flex-col overflow-auto"
+        className="bg-overlay shadow-overlay fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%-var(--spacing)*8)] w-110 max-w-[calc(100%-var(--spacing)*8)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-auto outline-none"
       >
         <div className="flex items-center gap-2 pt-5 pr-5 pb-2 pl-6">
           <h1 className="text-text-primary text-xl font-semibold">Settings</h1>
@@ -127,22 +131,4 @@ export function SettingsDialog({
       </div>
     </>
   )
-}
-
-/**
- * The theme to open with: what was chosen last, else dark.
- *
- * Not the OS preference. `prefers-color-scheme` would be the right default for a site
- * with no opinion, and this app has one — it is dark-first by design language, and its
- * light theme is the alternative rather than the peer. Reading the OS here would put
- * half of all first-time visitors in the mode the design was not drawn for.
- */
-export function initialTheme(): Theme {
-  return readTheme() ?? 'dark'
-}
-
-/** Set the theme and remember it. The pair is always done together; this is the pair. */
-export function chooseTheme(theme: Theme): void {
-  applyTheme(theme)
-  writeTheme(theme)
 }

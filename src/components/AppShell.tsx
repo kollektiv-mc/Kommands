@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { TitleBar } from './TitleBar'
-import { SettingsDialog, chooseTheme, initialTheme } from './SettingsDialog'
+import { SettingsDialog } from './SettingsDialog'
+import { chooseTheme, initialTheme } from '../lib/themeChoice'
 
 interface AppShellProps {
   /** Route content. The shell owns the frame; routes own everything inside it. */
@@ -38,7 +39,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <>
-      <div className="bg-canvas text-text-primary flex h-full flex-col">
+      <div className="bg-canvas text-text-primary flex h-full flex-col" inert={settingsOpen}>
         <TitleBar onOpenSettings={() => setSettingsOpen(true)} />
         <main className="min-h-0 flex-1">{children}</main>
       </div>

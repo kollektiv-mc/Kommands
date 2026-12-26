@@ -45,7 +45,7 @@ export function enumEditor(values: readonly string[], control: ChoiceControl) {
         value={value}
         options={choices}
         onChange={onChange}
-        placeholder={given ?? 'choose…'}
+        placeholder={given ?? 'Choose…'}
         aria-describedby={describedBy}
         className="w-full"
       />

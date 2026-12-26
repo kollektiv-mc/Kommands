@@ -182,7 +182,7 @@ function LadderPanel({ ladder, at }: { ladder: Ladder; at: { x: number; y: numbe
     <div
       ref={panel}
       role="presentation"
-      className="popover bg-overlay shadow-overlay pointer-events-none fixed z-70 w-33 p-1"
+      className="popover bg-floating shadow-overlay pointer-events-none fixed z-70 w-33 p-1"
     >
       {RUNGS.map((rung, i) => (
         <div

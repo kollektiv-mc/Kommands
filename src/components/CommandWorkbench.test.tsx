@@ -54,7 +54,7 @@ test('building an item in the editors produces the canonical command', async () 
   await user.type(screen.getByLabelText('Item'), 'netherite_sword')
 
   await pick(user, screen.getByRole('button', { name: 'Add component' }), 'Enchantments')
-  await user.click(screen.getByText('+ enchantment'))
+  await user.click(screen.getByRole('button', { name: 'Add enchantment' }))
   await user.type(screen.getByLabelText('Enchantment'), 'sharpness')
 
   const level = screen.getByLabelText('Level')
@@ -298,7 +298,7 @@ test('building //generate in the editors, in a dialect nothing here knows about'
   // One combined token, not `-h -r`.
   expect(output()).toBe('//generate -hr <pattern> <expression>')
 
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 1'), 'stone')
   expect(output()).toBe('//generate -hr stone <expression>')
 
@@ -306,7 +306,7 @@ test('building //generate in the editors, in a dialect nothing here knows about'
   expect(output()).toBe('//generate -hr stone x^2+y^2+z^2 < 1')
 
   // A second block turns the chance columns on, because now there is a mix.
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 2'), 'dirt')
   await user.type(screen.getByLabelText('Chance for block 1'), '50')
   await user.type(screen.getByLabelText('Chance for block 2'), '50')
@@ -344,7 +344,7 @@ test('the expression field says what is wrong with the formula, and generates an
   const output = () => container.querySelector('code')?.textContent
   const field = screen.getByLabelText('Expression')
 
-  await user.click(screen.getByText('+ block'))
+  await user.click(screen.getByRole('button', { name: 'Add block' }))
   await user.type(screen.getByLabelText('Block 1'), 'stone')
 
   await user.type(field, 'sin(x')
@@ -701,7 +701,7 @@ test('the shape editor round trip writes the form as one undo step', async () =>
   const output = () => container.querySelector('code')?.textContent
   await user.type(screen.getByLabelText('Expression'), 'y<0')
 
-  await user.click(screen.getByRole('button', { name: 'Open editor' }))
+  await user.click(screen.getByRole('button', { name: 'Open shape editor' }))
   const layers = await screen.findByRole('tree', { name: 'Layers' })
   expect(within(layers).getByText('Expression')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'Add Sphere' }))
@@ -717,11 +717,18 @@ test('the shape editor round trip writes the form as one undo step', async () =>
   expect(output()).toBe('//generate <pattern> y<0')
 })
 
+test('the pinned output shares its parent with the form', () => {
+  // `sticky` holds inside the parent's box: alone in a wrapper, it scrolled away with it.
+  const { container } = renderGive()
+  const pinned = container.querySelector('.sticky.top-0')
+  expect(pinned?.parentElement?.contains(screen.getByText('targets'))).toBe(true)
+})
+
 test('the form does not undo underneath an open editor', async () => {
   const user = userEvent.setup()
   render(<CommandWorkbench definition={generate} version={v1_21_1} registries={registries} />)
   await user.type(screen.getByLabelText('Expression'), 'y<0')
-  await user.click(screen.getByRole('button', { name: 'Open editor' }))
+  await user.click(screen.getByRole('button', { name: 'Open shape editor' }))
   await screen.findByRole('tree', { name: 'Layers' })
   await user.keyboard('{Control>}z{/Control}')
   expect(useCommandStore.getState().history.past.length).toBeGreaterThan(0)

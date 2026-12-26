@@ -13,7 +13,7 @@ import { useLit, useOutputHover } from '../../stores/useOutputHover'
 import { Collapsible } from '../ui/Collapsible'
 import { Icon } from '../ui/Icon'
 import { MenuButton, type MenuItem } from '../ui/MenuButton'
-import { BUTTON, FOCUS, HELP } from './fieldStyles'
+import { BUTTON, FOCUS } from './fieldStyles'
 
 /**
  * A Repeat, drawn as a numbered chain of steps: `/execute`'s clauses.
@@ -226,7 +226,7 @@ export default function ClauseChain({
                   // `touch-none`, or a touch drag scrolls the page instead.
                   <button
                     type="button"
-                    className={`${FOCUS} text-text-faint hover:text-text-secondary hover:bg-hover flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center`}
+                    className={`${FOCUS} text-text-muted hover:text-text-secondary hover:bg-hover flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center`}
                     aria-label={`Reorder step ${n}`}
                     title="Drag, or use the arrow keys, to reorder"
                     onPointerDown={startDrag(id)}
@@ -258,7 +258,7 @@ export default function ClauseChain({
                       aria-label={`${open ? 'Collapse' : 'Expand'} step ${n}`}
                       title={open ? 'Collapse' : 'Expand'}
                       onClick={() => toggleFold(id)}
-                      className={`${FOCUS} text-text-faint hover:text-text-primary hover:bg-hover flex h-7 w-7 items-center justify-center`}
+                      className={`${FOCUS} text-text-muted hover:text-text-primary hover:bg-hover flex h-7 w-7 items-center justify-center`}
                     >
                       <Icon
                         name="chevronDown"
@@ -279,7 +279,8 @@ export default function ClauseChain({
               >
                 <Collapsible open={open}>
                   <div className="flex flex-col gap-1 pb-2">
-                    {step.help && <p className={`${HELP} px-3`}>{step.help}</p>}
+                    {/* Read to a screen reader, never drawn: the menu that adds a step says it. */}
+                    {step.help && <p className="sr-only">{step.help}</p>}
                     {renderClause(id)}
                   </div>
                 </Collapsible>
@@ -333,7 +334,7 @@ export default function ClauseChain({
             actions={<span className="text-text-muted px-2 text-xs">Last step</span>}
           >
             <div className="flex flex-col gap-1 pb-2">
-              {tail.help && <p className={`${HELP} px-3`}>{tail.help}</p>}
+              {tail.help && <p className="sr-only">{tail.help}</p>}
               {tail.body}
             </div>
           </StepCard>
@@ -417,7 +418,7 @@ function StepCard({
         <span className="bg-hover text-text-primary shrink-0 px-2 py-0.5 font-mono text-xs font-semibold">
           {label}
         </span>
-        <code className="text-text-secondary min-w-0 flex-1 truncate font-mono text-xs">
+        <code className="text-text-secondary fade-end min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap">
           {summary}
         </code>
         <span className="ml-auto flex shrink-0 items-center gap-0.5">{actions}</span>
@@ -452,7 +453,7 @@ function StepAction({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`${FOCUS} text-text-faint hover:bg-hover duration-fast flex h-7 w-7 items-center justify-center opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 disabled:cursor-not-allowed disabled:group-hover/card:opacity-30 motion-reduce:transition-none pointer-coarse:opacity-100 ${danger ? 'hover:text-danger' : 'hover:text-text-primary'}`}
+      className={`${FOCUS} text-text-muted hover:bg-hover duration-fast flex h-7 w-7 items-center justify-center opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 disabled:cursor-not-allowed disabled:group-hover/card:opacity-30 motion-reduce:transition-none pointer-coarse:opacity-100 ${danger ? 'hover:text-danger' : 'hover:text-text-primary'}`}
     >
       <Icon name={icon} size="sm" />
     </button>

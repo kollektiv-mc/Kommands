@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import { AppShell } from './AppShell'
@@ -46,6 +46,25 @@ test('the shell owns the settings dialog, because it is what stays mounted', asy
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'Close settings' }))
   expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
+})
+
+test('settings take the keyboard, and give it back when they close', async () => {
+  const user = userEvent.setup()
+  await renderWithRouter(
+    <AppShell>
+      <p>content</p>
+    </AppShell>,
+  )
+
+  const gear = screen.getByRole('button', { name: 'Settings' })
+  await user.click(gear)
+  const dialog = screen.getByRole('dialog', { name: 'Settings' })
+  expect(dialog.contains(document.activeElement)).toBe(true)
+  // Nothing behind the dialog can be tabbed to.
+  expect(gear.closest('[inert]')).not.toBeNull()
+
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(document.activeElement).toBe(gear))
 })
 
 test('choosing a theme applies it and remembers it', async () => {

@@ -223,9 +223,23 @@ test('deleting a tile removes it from storage, not just from the screen', async 
   await renderWithRouter(<Dashboard />)
 
   await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
 
   expect(screen.queryByRole('listitem')).toBeNull()
   expect(await localStorageBackend(backing).list()).toHaveLength(0)
+})
+
+test('a delete asks first, and Cancel keeps the command', async () => {
+  const user = userEvent.setup()
+  await seed(DRAFT)
+  await renderWithRouter(<Dashboard />)
+
+  await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  expect(screen.getByRole('alertdialog', { name: 'Delete Starter kit?' })).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByRole('alertdialog')).toBeNull()
+  expect(await localStorageBackend(backing).list()).toHaveLength(1)
 })
 
 test('storage being off is a state with a way forward, not an error screen', async () => {
@@ -340,6 +354,7 @@ test('pressing a control on a tile does that control rather than opening it', as
   // The two layers must not fight. Without the row stopping propagation, deleting a
   // command would also navigate into the editor for the record just removed.
   await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
 
   expect(screen.queryByRole('listitem')).toBeNull()
   expect(useUiStore.getState().origin).toBeNull()

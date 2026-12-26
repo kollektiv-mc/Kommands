@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { storageKind, useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 import { useDashboardStore } from '../stores/useDashboardStore'
@@ -11,6 +11,8 @@ import { PANELS, arrange, type PanelId } from './dashboard/panels'
 import { loadFingerprints } from '../data/loadGenerated'
 import { VERSIONS } from '../data/versions'
 import { useVersionStore } from '../stores/useVersionStore'
+import type { SavedCommand } from '../schema/saved'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 import { BUTTON, WARNING } from './editors/fieldStyles'
 
 /**
@@ -52,6 +54,10 @@ export function Dashboard() {
 
   // Only the standalone build writes the file Konnekt reads, so only it can link.
   const linkable = storageKind() === 'file'
+
+  /** The command the delete dialog is asking about: a delete cannot be undone. */
+  const [removing, setRemoving] = useState<SavedCommand | null>(null)
+  const keep = useCallback(() => setRemoving(null), [])
 
   const openFrom = useUiStore((s) => s.openFrom)
   const navigate = useNavigate()
@@ -138,7 +144,7 @@ export function Dashboard() {
                 search: { saved: command.id },
               })
             },
-            onRemove: (id) => void remove(id),
+            onRemove: setRemoving,
             onPin: (command) => void pin(command.id, command.pinned !== true),
             onLink: (command) => void link(command.id, command.linked !== true),
             onReorder: reorder,
@@ -160,6 +166,18 @@ export function Dashboard() {
           />
         ))}
       </div>
+      {removing && (
+        <ConfirmDialog
+          title={`Delete ${removing.name}?`}
+          body="This cannot be undone."
+          action="Delete"
+          onCancel={keep}
+          onConfirm={() => {
+            setRemoving(null)
+            void remove(removing.id)
+          }}
+        />
+      )}
     </div>
   )
 }

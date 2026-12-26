@@ -134,10 +134,10 @@ function BlockMix({
     const el = panel.current
     const at = anchor.current?.getBoundingClientRect()
     if (!el || !at) return
-    const gap = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) || 0
-    const left = Math.max(gap * 2, Math.min(at.left, window.innerWidth - el.offsetWidth - gap * 2))
+    const edge = parseFloat(getComputedStyle(el).getPropertyValue('--popover-gap')) * 2 || 0
+    const left = Math.max(edge, Math.min(at.left, window.innerWidth - el.offsetWidth - edge))
     el.style.left = `${left}px`
-    el.style.bottom = `${window.innerHeight - at.top + gap}px`
+    el.style.bottom = `${window.innerHeight - at.top}px`
   }, [anchor])
 
   // The new row's block field takes the keyboard once it is drawn.
@@ -173,7 +173,7 @@ function BlockMix({
       // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a popover in the app's own stacking, as TemplatesDialog explains
       role="dialog"
       aria-label="Block mix"
-      className="popover popover-enter bg-overlay shadow-overlay fixed z-60 flex w-75 flex-col gap-1.5 p-1.5"
+      className="popover popover-enter bg-floating shadow-overlay fixed z-60 flex w-75 flex-col gap-1.5 p-1.5"
     >
       <ul className="flex max-h-65 flex-col gap-1.5 overflow-y-auto">
         {rows.map((r) => (

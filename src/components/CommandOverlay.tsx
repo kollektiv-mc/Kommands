@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useBlocker, useNavigate } from '@tanstack/react-router'
 import { flipIn, flipOut } from '../lib/flip'
 import { morphIn, morphOut } from '../lib/morph'
@@ -6,6 +14,7 @@ import { FullscreenLayer } from '../lib/fullscreenLayer'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { Icon } from './ui/Icon'
 import { IconButton } from './ui/IconButton'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { useSheetSize } from '../lib/useSheetSize'
 import { originElement, originOf, useUiStore } from '../stores/useUiStore'
 
@@ -68,6 +77,10 @@ export function CommandOverlay({
   const grew = useRef(false)
   // State rather than a ref, so the content below learns the element once it exists.
   const [layer, setLayer] = useState<HTMLDivElement | null>(null)
+  /** A full-screen editor is over the sheet. */
+  const [covered, setCovered] = useState(false)
+  const area = useMemo(() => layer && { element: layer, cover: setCovered }, [layer])
+  useDialogFocus(panel)
   const closing = useRef(false)
   /** The unsaved-changes question on screen, and what each answer does. */
   const [asking, setAsking] = useState<{ discard: () => void; keep: () => void } | null>(null)
@@ -144,7 +157,9 @@ export function CommandOverlay({
   // and the new one is placed and faded in once the sheet has resized to it.
   useBlocker({
     shouldBlockFn: async ({ current, next }) => {
-      if (closing.current || next.pathname === current.pathname) return false
+      // Compared decoded: a typed address has the id's colon as it is, a navigation has it escaped.
+      const same = decodeURIComponent(next.pathname) === decodeURIComponent(current.pathname)
+      if (closing.current || same) return false
       // Out of the editor some other way (the app header's way home): ask first too.
       if (!/^\/c(\/|$)/.test(next.pathname)) return !(await mayLeave())
       await leave()
@@ -218,13 +233,15 @@ export function CommandOverlay({
           role="dialog"
           aria-modal="true"
           aria-label={label ?? 'Command editor'}
+          tabIndex={-1}
+          inert={covered}
           /*
             Opaque, and that is the fix rather than a preference: `bg-elevated` is
             translucent on purpose, and a layer over a grid of command tiles cannot afford
             that, since their text read through it. The size is the content's, written and
             animated by `useSheetSize`.
           */
-          className="sheet pointer-events-auto relative"
+          className="sheet pointer-events-auto relative outline-none"
         >
           <div aria-hidden="true" className="bg-overlay shadow-overlay absolute inset-0" />
           <div ref={body} className="relative flex h-full flex-col">
@@ -246,7 +263,7 @@ export function CommandOverlay({
             <div className="min-h-0 flex-1 overflow-hidden">
               <div ref={frame} className="relative">
                 <div ref={content} className="sheet-content overflow-auto">
-                  <FullscreenLayer.Provider value={layer}>{children}</FullscreenLayer.Provider>
+                  <FullscreenLayer.Provider value={area}>{children}</FullscreenLayer.Provider>
                 </div>
               </div>
             </div>

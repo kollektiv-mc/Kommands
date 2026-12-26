@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TEMPLATES, type TemplateSpec } from '../../data/authored/generate'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { FOCUS } from '../editors/fieldStyles'
 import { Icon } from '../ui/Icon'
 import { PANEL_HEAD } from './styles'
@@ -20,8 +21,8 @@ export function TemplatesDialog({
 }) {
   const dialog = useRef<HTMLDivElement>(null)
   const pictures = usePictures()
+  useDialogFocus(dialog)
   useEffect(() => {
-    dialog.current?.querySelector('button')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
@@ -33,16 +34,17 @@ export function TemplatesDialog({
 
   return (
     <div
-      className="bg-canvas/60 fixed inset-0 z-70 grid place-items-center p-4"
+      className="bg-canvas/60 fixed inset-0 z-70 grid grid-cols-1 place-items-center p-4"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         ref={dialog}
         // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- showModal() would leave the app's own stacking, as SettingsDialog explains
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label="Templates"
-        className="bg-overlay shadow-overlay popover-enter flex max-h-full w-full max-w-190 flex-col overflow-hidden"
+        className="bg-overlay shadow-overlay popover-enter flex max-h-full w-full max-w-190 flex-col overflow-hidden outline-none"
       >
         <div className={`${PANEL_HEAD} justify-between`}>
           <span className="font-display text-sm font-bold">Templates</span>

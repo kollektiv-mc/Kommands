@@ -693,7 +693,7 @@ function RefView(
         <Listbox
           aria-labelledby={labelId}
           value={chosenId}
-          placeholder="choose a command"
+          placeholder="Choose a command"
           options={detach ? [{ value: NO_COMMAND, label: NO_BRANCH_LABEL }, ...commands] : commands}
           onChange={pickCommand}
           className="min-w-48"

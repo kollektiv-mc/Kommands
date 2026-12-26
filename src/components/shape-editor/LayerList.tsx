@@ -43,7 +43,7 @@ export function LayerList({
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-auto"
+      className="flex min-h-0 flex-1 flex-col overflow-auto max-md:flex-none max-md:overflow-visible"
       onContextMenu={(event) => {
         if ((event.target as Element).closest('[data-row]')) return
         event.preventDefault()
@@ -294,16 +294,10 @@ function Row({
           }}
           className={`focus-visible:before:ring-hairline flex min-w-0 flex-1 items-center gap-1.5 self-stretch text-left outline-none before:absolute before:inset-0`}
         >
-          <span
-            className={`${tagged ? 'flex-initial' : 'flex-1'} min-w-0 truncate font-medium ${layer.visible ? '' : 'opacity-40'}`}
-          >
-            {layer.name}
+          <span className="fade-end min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+            <span className={`font-medium ${layer.visible ? '' : 'opacity-40'}`}>{layer.name}</span>
+            {tagged && <span className="text-text-muted ml-1.5 text-xs">{kind}</span>}
           </span>
-          {tagged && (
-            <span className="text-text-muted mr-auto min-w-0 shrink-1000 truncate text-xs">
-              {kind}
-            </span>
-          )}
         </button>
       )}
       {idle !== undefined && (

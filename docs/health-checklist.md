@@ -409,7 +409,7 @@ belongs here.
       This is the headless half of capping the evaluated volume.
 - [x] There is an agreed production bundle budget, checked in CI. 130 KB gzip on the
       entry chunk, via `pnpm check-bundle`, run by `.github/workflows/ci.yml` on every
-      push. Currently 123.8 KB: the editor route loads on demand (#107), and React 19.3
+      push. Currently 122.9 KB: the editor route loads on demand (#107), and React 19.3
       added 8.4 KB, which is why the budget moved from 120 KB. The same script fails if the editor's own text
       reaches the entry chunk, which makes the route boundary a structural claim rather
       than a size one. Konnekt's equivalent is 165 KB. It was 550 KB
@@ -485,11 +485,21 @@ it should be stable between runs.
   cannot file it. A "Move to group" menu on the row, and arrow-key reordering on a
   focused tile, would close both.
 
-**P3: The dashboard design's tile ledge is not built**
+**P2: Dialogs, menus and lists are hand-written**
 
-- The design draws a 2px dark ledge under each tile, which is a drop shadow, and
-  this repo has none (`.claude/rules/styling.md`). If it is wanted, it needs a
-  border token rather than a shadow.
+- `.claude/rules/widgets.md` asks for the platform's control or a headless library.
+  `SettingsDialog`, `ConfirmDialog`, `TemplatesDialog`, `CommandOverlay` and the pickers in
+  `ui/` predate it and handle their own keys and focus (`lib/useDialogFocus.ts`), with
+  `inert` keeping what they cover out of reach. A native `<dialog>` draws in the top layer,
+  over the popovers portalled to the root, so moving to it means moving both.
+
+**P2: Quiet text is below WCAG AA contrast**
+
+- `--text-muted` measures 3.5:1 on the dark canvas and 3.1:1 on the light one, and the
+  light theme's `--warning`, `--danger` and `--success` 2.8 to 3.3:1, where AA asks for
+  4.5:1. The values are the suite's, so the fix is in kollektiv's `design/tokens.json`
+  ([Kollektiv#78](https://github.com/kollektiv-mc/Kollektiv/issues/78)). Until then sentences and empty states use `text-secondary` (6.2:1), and
+  muted is for labels, counts and dates.
 
 **P2 — The version-comparison guard cannot see a named constant**
 
@@ -598,7 +608,7 @@ it should be stable between runs.
 **P3 — The disabled link control states a reason but has nowhere to send anyone**
 
 - The web build now shows the `link` control on every tile, disabled, with the reason in
-  its accessible name and once in the dashboard header — which is the half of the
+  its accessible name and in the editor's More menu — which is the half of the
   distribution check that could be closed today. The other half is a _route to the
   desktop build_, and there is still no build to route to, though the reason has
   changed: [#44](https://github.com/kollektiv-mc/Kommands/issues/44)'s release and

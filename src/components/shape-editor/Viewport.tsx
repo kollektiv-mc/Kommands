@@ -76,7 +76,7 @@ export function Viewport({
   const hints = useAltHeld()
 
   return (
-    <section ref={opening} aria-label="Viewport" className="relative min-h-0">
+    <section ref={opening} aria-label="Viewport" className="relative min-h-0 max-md:order-first">
       {handles}
       {stage !== null &&
         createPortal(
@@ -154,9 +154,11 @@ export function Viewport({
         {hints ? (
           <KeyHints />
         ) : (
-          <span className="bg-overlay text-text-secondary px-2 py-1 font-mono text-xs tabular-nums">
-            {voxels.field ? `${voxels.field.count.toLocaleString('en')} blocks` : '–'}
-          </span>
+          voxels.field && (
+            <span className="bg-overlay text-text-secondary px-2 py-1 font-mono text-xs tabular-nums">
+              {`${voxels.field.count.toLocaleString('en')} blocks`}
+            </span>
+          )
         )}
         {voxels.pending && !hints && (
           <output className="bg-overlay text-text-secondary flex items-center gap-1.5 px-2 py-1 font-mono text-xs">

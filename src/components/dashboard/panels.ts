@@ -28,7 +28,7 @@ export const PANELS: readonly CommandPanel[] = [
     // Identity. The store already sorts newest-`updatedAt` first with an id tiebreak;
     // re-sorting here would be a second opinion on the same question.
     select: (commands) => commands,
-    empty: 'Nothing saved yet. Build a command and keep it here.',
+    empty: 'Nothing saved yet',
   },
   {
     id: 'recent',
@@ -41,13 +41,13 @@ export const PANELS: readonly CommandPanel[] = [
         .filter((command) => command.lastOpenedAt !== undefined)
         .toSorted((a, b) => (b.lastOpenedAt ?? '').localeCompare(a.lastOpenedAt ?? ''))
         .slice(0, RECENT_LIMIT),
-    empty: 'Commands you open will show up here.',
+    empty: 'Nothing opened yet',
   },
   {
     id: 'quick',
     title: 'Quick',
     select: (commands) => commands.filter((command) => command.pinned === true),
-    empty: 'Pin a command to keep it here.',
+    empty: 'Nothing pinned yet',
   },
   {
     id: 'linked',
@@ -56,7 +56,7 @@ export const PANELS: readonly CommandPanel[] = [
     // so on the standalone build this panel is, by construction, the list Konnekt can
     // see. Saved commands stay here; only what is linked crosses over.
     select: (commands) => commands.filter((command) => command.linked === true),
-    empty: 'Link a saved command and Konnekt can add it to its Commands tile.',
+    empty: 'Nothing linked yet',
   },
 ]
 

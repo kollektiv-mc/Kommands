@@ -51,7 +51,7 @@ export function EditorShell() {
       header={
         <>
           {name !== undefined && (
-            <h1 className="text-text-primary max-w-80 truncate pr-1 text-sm font-semibold">
+            <h1 className="text-text-primary fade-end max-w-80 overflow-hidden pr-8 text-sm font-semibold whitespace-nowrap">
               {name}
             </h1>
           )}

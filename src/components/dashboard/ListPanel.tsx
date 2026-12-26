@@ -42,7 +42,7 @@ export function ListPanel({
       className={collapsed ? 'shrink-0' : 'h-70 lg:h-auto lg:flex-1'}
     >
       {commands.length === 0 ? (
-        <p className="text-text-muted px-3 pb-3">{empty}</p>
+        <p className="text-text-secondary px-3 pb-3">{empty}</p>
       ) : (
         <div
           ref={measure}

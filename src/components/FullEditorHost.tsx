@@ -1,8 +1,17 @@
-import { Component, lazy, Suspense, type ComponentType, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { RegistryLookup } from '../data/versions/types'
 import type { EditorOrigin } from '../lib/editorMotion'
 import { useFullscreenLayer } from '../lib/fullscreenLayer'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import type { FullEditorProps, PreviewModule } from '../previews/types'
 import { BUTTON } from './editors/fieldStyles'
 
@@ -39,9 +48,20 @@ export function FullEditorHost({
   onDone: (values: Readonly<Record<string, unknown>> | null) => void
 }) {
   const layer = useFullscreenLayer()
+  const host = useRef<HTMLDivElement>(null)
+  useDialogFocus(host)
+  const cover = layer?.cover
+  useLayoutEffect(() => {
+    cover?.(true)
+    return () => cover?.(false)
+  }, [cover])
   const Editor = editorOf(load)
   const editor = (
-    <div className={`pointer-events-auto inset-0 ${layer === null ? 'fixed z-40' : 'absolute'}`}>
+    <div
+      ref={host}
+      tabIndex={-1}
+      className={`pointer-events-auto inset-0 outline-none ${layer === null ? 'fixed z-40' : 'absolute'}`}
+    >
       <EditorBoundary onClose={() => onDone(null)}>
         <Suspense fallback={null}>
           <Editor values={values} registry={registry} origin={origin} onDone={onDone} />
@@ -49,7 +69,7 @@ export function FullEditorHost({
       </EditorBoundary>
     </div>
   )
-  return layer === null ? editor : createPortal(editor, layer)
+  return layer === null ? editor : createPortal(editor, layer.element)
 }
 
 /** An editor that fails to load or throws says so and lets you back to the sheet. */

@@ -3,7 +3,7 @@ import type { SavedCommand } from '../../schema/saved'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Segmented } from '../ui/Segmented'
-import { TOGGLE } from '../editors/fieldStyles'
+import { FOCUS, TOGGLE } from '../editors/fieldStyles'
 import { BrowserRow } from './BrowserRow'
 import { UNGROUPED, allTags, matches, sections, type BrowseMode } from './browse'
 
@@ -168,7 +168,7 @@ export function SavedBrowser({
                       onClick={() =>
                         setClosed(shut ? closed.filter((k) => k !== key) : [...closed, key])
                       }
-                      className="text-text-primary flex items-center gap-2 font-semibold"
+                      className={`${FOCUS} text-text-primary flex min-h-6 items-center gap-2 font-semibold`}
                     >
                       <Icon
                         name="chevronDown"

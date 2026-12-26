@@ -79,7 +79,7 @@ export function ContextMenu({
       onContextMenu={(e) => e.preventDefault()}
       onPointerMove={(e) => light((e.target as Element).closest('button'))}
       onPointerLeave={() => light(null)}
-      className="popover popover-enter bg-overlay shadow-overlay fixed z-60 w-44 p-1 outline-none"
+      className="popover popover-enter bg-floating shadow-overlay fixed z-60 w-44 p-1 outline-none"
     >
       {actions.map((action) => (
         <button

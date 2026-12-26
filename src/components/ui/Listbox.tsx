@@ -30,7 +30,7 @@ export function Listbox<V extends string>({
   value,
   options,
   onChange,
-  placeholder = 'choose…',
+  placeholder = 'Choose…',
   className = '',
   bare = false,
   'aria-label': ariaLabel,

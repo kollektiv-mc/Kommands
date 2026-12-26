@@ -22,7 +22,7 @@ export function CommandSwitcher({
 }) {
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLDivElement>(null)
-  const label = activeId === undefined ? 'Choose a command' : commands[activeId]?.label
+  const label = (activeId && commands[activeId]?.label) ?? 'Choose a command'
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -57,7 +57,10 @@ export function CommandSwitcher({
         onClick={() => setOpen((was) => !was)}
         className={`${FOCUS} hover:bg-hover flex h-7 items-center gap-2 px-2`}
       >
-        <Swap text={label ?? ''} className="text-text-primary font-mono text-xs" />
+        <Swap
+          text={label}
+          className={`text-text-primary ${label.startsWith('/') ? 'font-mono text-xs' : 'text-base'}`}
+        />
         <Icon name="chevronDown" size="sm" className="text-text-muted" />
       </button>
       {open && (

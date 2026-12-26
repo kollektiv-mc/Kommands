@@ -87,16 +87,16 @@ export function Palette({ onAdd }: { onAdd: (layer: Layer) => void }) {
     })
 
   return (
-    <div className="flex flex-col gap-3 px-3 pb-3">
+    <div className="flex flex-col gap-1.5 px-3 pb-3">
       {SECTIONS.map(({ title, entries }) => {
         const open = !shut.has(title)
         return (
-          <section key={title} className="flex flex-col gap-1.5">
+          <section key={title} className="flex flex-col gap-0.5">
             <button
               type="button"
               aria-expanded={open}
               onClick={() => toggle(title)}
-              className={`${SECTION} hover:text-text-primary -ml-0.5 flex items-center gap-1 text-left ${FOCUS}`}
+              className={`${SECTION} hover:text-text-primary -ml-0.5 flex min-h-6 items-center gap-1 text-left ${FOCUS}`}
             >
               <Icon
                 name="chevronDown"

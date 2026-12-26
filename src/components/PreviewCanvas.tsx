@@ -72,8 +72,7 @@ export function PreviewCanvas({
         <span className={ARG_LABEL}>Preview</span>
         {status.cap !== undefined && <span className={LABEL}>{status.cap}</span>}
         <span className="flex-1" />
-        {/* Gone while the editor is open, which covers it. */}
-        {editor !== undefined && !open && (
+        {editor !== undefined && (
           <button
             type="button"
             onClick={editor.onOpen}
@@ -81,7 +80,7 @@ export function PreviewCanvas({
             onFocus={editor.warm}
             className={BUTTON}
           >
-            Open editor
+            Open shape editor
           </button>
         )}
       </div>
@@ -117,7 +116,7 @@ export function PreviewCanvas({
 /** An inline message over an empty canvas — the documented degradation, drawn. */
 function Placeholder({ children }: { children: ReactNode }) {
   return (
-    <div className="text-text-muted absolute inset-0 flex items-center justify-center p-3 text-center text-xs">
+    <div className="text-text-secondary absolute inset-0 flex items-center justify-center p-3 text-center text-xs">
       {children}
     </div>
   )

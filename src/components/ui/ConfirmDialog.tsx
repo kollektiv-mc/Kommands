@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { BUTTON, DANGER } from '../editors/fieldStyles'
 
 /**
@@ -27,8 +28,8 @@ export function ConfirmDialog({
   const cancel = useRef<HTMLButtonElement>(null)
   const confirm = useRef<HTMLButtonElement>(null)
 
+  useDialogFocus(cancel)
   useEffect(() => {
-    cancel.current?.focus({ preventScroll: true })
     // Taken before anything behind the dialog hears it: the keys are the dialog's.
     const onKey = (event: KeyboardEvent) => {
       event.stopPropagation()
@@ -47,7 +48,7 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
-      className="bg-canvas/60 fixed inset-0 z-70 grid place-items-center p-4"
+      className="bg-canvas/60 fixed inset-0 z-70 grid grid-cols-1 place-items-center p-4"
       onPointerDown={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
@@ -59,7 +60,7 @@ export function ConfirmDialog({
         className="bg-overlay shadow-overlay popover-enter flex w-96 max-w-full flex-col gap-6 p-6"
       >
         <div className="flex flex-col gap-2">
-          <h2 id={ids.title} className="text-text-primary text-xl font-semibold">
+          <h2 id={ids.title} className="text-text-primary text-xl font-semibold wrap-anywhere">
             {title}
           </h2>
           <p id={ids.body} className="text-text-secondary text-base">

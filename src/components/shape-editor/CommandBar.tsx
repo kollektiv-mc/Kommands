@@ -85,7 +85,7 @@ export function CommandBar({ command, ref }: { command: StackCommand; ref?: Ref<
             </span>
           )}
           {command.diagnostics[0] && (
-            <span className="text-warning min-w-0 flex-1 truncate">
+            <span className="text-warning fade-end min-w-0 flex-1 overflow-hidden">
               {command.diagnostics[0].message}
             </span>
           )}

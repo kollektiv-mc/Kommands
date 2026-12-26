@@ -67,18 +67,20 @@ export function BrowserRow({
         aria-label={`Copy ${saved.name}`}
         className="focus-visible:ring-hairline absolute inset-0 cursor-copy outline-none"
       />
-      <span className="pointer-events-none relative flex w-42 min-w-0 shrink-0 items-center gap-1.5">
-        <span className="text-text-primary min-w-0 truncate font-medium">{saved.name}</span>
+      <span className="pointer-events-none relative flex min-w-0 items-center gap-1.5 max-sm:flex-1 sm:w-42 sm:shrink-0">
+        <span className="text-text-primary fade-end min-w-0 flex-1 overflow-hidden font-medium whitespace-nowrap">
+          {saved.name}
+        </span>
         <StateIcons
           linked={saved.linked === true}
           pinned={saved.pinned === true}
           warning={warning}
         />
       </span>
-      <span className="text-text-secondary fade-end pointer-events-none relative min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap">
+      <span className="text-text-secondary fade-end pointer-events-none relative min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap max-sm:hidden">
         {saved.preview}
       </span>
-      <span className="relative flex shrink-0 items-center gap-1">
+      <span className="relative flex min-w-0 items-center gap-1 overflow-hidden sm:shrink-0">
         {tags.map((tag) => (
           <span
             key={tag}
@@ -126,7 +128,7 @@ export function BrowserRow({
       >
         {said ?? savedOn(saved.updatedAt)}
       </span>
-      <span className="text-text-muted pointer-events-none relative w-12 shrink-0 text-xs">
+      <span className="text-text-muted pointer-events-none relative w-12 shrink-0 text-xs max-sm:hidden">
         <span className="sr-only">Minecraft </span>
         {saved.version}
       </span>

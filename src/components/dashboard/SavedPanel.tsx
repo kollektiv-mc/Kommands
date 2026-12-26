@@ -19,7 +19,7 @@ const MAX_ROWS = 4
 
 export interface SavedActions {
   onEdit: (saved: SavedCommand, element: HTMLElement) => void
-  onRemove: (id: string) => void
+  onRemove: (saved: SavedCommand) => void
   onPin: (saved: SavedCommand) => void
   onLink: (saved: SavedCommand) => void
   onReorder: (shown: readonly string[], from: string, to: string) => void
@@ -130,6 +130,8 @@ export function SavedPanel({
             <p className="text-text-muted bg-surface h-full p-3">{empty}</p>
           ) : (
             <ul
+              // Under the browser while it is open, which covers it.
+              inert={browsing}
               // eslint-disable-next-line no-restricted-syntax -- columns and rows are measured at runtime, which no static class can carry
               style={{
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
@@ -144,7 +146,7 @@ export function SavedPanel({
                   note={warningFor(saved)}
                   linkable={linkable}
                   onEdit={(element) => actions.onEdit(saved, element)}
-                  onRemove={() => actions.onRemove(saved.id)}
+                  onRemove={() => actions.onRemove(saved)}
                   onPin={() => actions.onPin(saved)}
                   onLink={() => actions.onLink(saved)}
                   drag={{

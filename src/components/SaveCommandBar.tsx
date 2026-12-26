@@ -163,16 +163,14 @@ export function SaveCommandBar({
   const firstSave = saved ? undefined : 'Save first'
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
       {/* Said, not drawn: the output panel's status line is the one status on the page,
           and it already shows a saved command as saved. */}
       <span aria-live="polite" className="sr-only">
         {shownNote}
       </span>
       {error && (
-        <span className={`${WARNING} max-w-40 truncate`} title={error}>
-          {error}
-        </span>
+        <span className={`${WARNING} order-last max-w-60 basis-full text-right`}>{error}</span>
       )}
       <div ref={anchor} className="relative inline-flex">
         {saved ? (
@@ -316,8 +314,8 @@ function NameForm({
         value={name}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={onKeyDown}
-        placeholder="name"
-        // A field placeholdered "name" inside a form reads to a password manager as a
+        placeholder="Name"
+        // A field placeholdered "Name" inside a form reads to a password manager as a
         // person's name, and it offered a contact card. It names a saved command, so
         // autofill is turned off here and in the managers that skip `autocomplete`.
         autoComplete="off"

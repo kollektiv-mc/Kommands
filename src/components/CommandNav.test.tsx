@@ -57,7 +57,8 @@ test('the count comes from the catalogue, not from a hand-authored list', async 
 
   // The page this replaced advertised eight tiles while eighty definitions were
   // already routable. Reading the catalogue is what stops that drifting again.
-  expect(screen.getByText('3 commands')).toBeDefined()
+  const headings = screen.getAllByRole('heading').map((h) => h.textContent)
+  expect(headings).toEqual(['WorldEdit1', 'Vanilla2'])
 })
 
 test('filtering matches aliases, not only labels', async () => {
@@ -77,7 +78,7 @@ test('a filter matching nothing says so rather than showing an empty list', asyn
   await renderWithRouter(<CommandNav commands={CATALOGUE} />)
 
   await user.type(screen.getByRole('searchbox'), 'zzz')
-  expect(screen.getByText('nothing matches zzz')).toBeDefined()
+  expect(screen.getByText('Nothing matches zzz')).toBeDefined()
 })
 
 test('the command on screen is marked as the current page', async () => {

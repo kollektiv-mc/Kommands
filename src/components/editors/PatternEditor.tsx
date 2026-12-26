@@ -17,9 +17,10 @@ import { Listbox } from '../ui/Listbox'
 import { ChipField } from './ChipField'
 import { RegistryPicker } from './RegistryPicker'
 import { FIELD, SUB_LABEL, TOGGLE } from './fieldStyles'
-import { ROW_ADD, ROW_GROUP } from './rowStyles'
+import { ROW_GROUP } from './rowStyles'
 import { IconButton } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
+import { AddButton } from '../ui/RowButtons'
 
 /**
  * Backs `we_pattern`.
@@ -183,14 +184,10 @@ export function PatternEditor({ value, onChange, ctx }: PatternEditorProps) {
       })}
 
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          className={ROW_ADD}
+        <AddButton
+          label="Add block"
           onClick={() => setRows([...rows, { block: '', weight: '' }])}
-        >
-          + block
-        </button>
-        {weighted && <span className="text-text-muted text-xs">chances are relative</span>}
+        />
       </div>
     </div>
   )

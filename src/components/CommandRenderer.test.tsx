@@ -75,7 +75,7 @@ describe('the renderer walks a definition and nothing else', () => {
   test('turning the run step on with no command yet asks for one', async () => {
     renderDef(EXECUTE, { ...EMPTY_VALUE, choices: { '/2': 0 } })
     const last = await screen.findByRole('region', { name: 'Last step, run' })
-    expect(within(last).getByLabelText('Command').textContent).toContain('choose a command')
+    expect(within(last).getByLabelText('Command').textContent).toContain('Choose a command')
   })
 
   test('an embedded command renders inline, by the same walk', async () => {

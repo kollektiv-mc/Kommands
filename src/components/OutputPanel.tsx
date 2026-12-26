@@ -40,7 +40,10 @@ export function OutputPanel({
   const status = outputStatus(segments, text)
 
   return (
-    <div className="bg-overlay sticky top-0 z-10 -mt-2 pt-2 pb-1.5">
+    // As wide as the tiles below and no wider: `w-0 min-w-full` keeps the command line's own
+    // length out of the sheet's width, which the tiles decide. On the pinned element itself:
+    // in a wrapper of its own height it had nothing to stay pinned over.
+    <div className="bg-overlay sticky top-0 z-10 -mt-2 w-0 min-w-full pt-2 pb-1.5">
       <section aria-label="Output" className="flex flex-col gap-2">
         {/* Wraps rather than squeezing: on a narrow panel the buttons drop under the
             command, which keeps its full width, instead of pushing it to nothing. */}
@@ -50,7 +53,7 @@ export function OutputPanel({
           <div className="bg-surface flex max-h-26 min-h-15.5 min-w-0 flex-1 basis-60 items-center-safe overflow-y-auto px-3 py-2.5">
             <CommandLine text={text} segments={segments} />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 pt-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 pt-3.75">
             <IconButton title="Undo" onClick={history.undo} disabled={!history.canUndo}>
               <Icon name="undo" size="sm" />
             </IconButton>
@@ -142,7 +145,7 @@ function StatusLine({ status, saved }: { status: OutputStatus; saved?: string })
         <Swap text={(status.kind === 'chat' && saved) || statusMessage(status)} />
       </output>
       {'length' in status && (
-        <span className="text-text-muted tabular-nums">{`${status.length} of ${status.limit}`}</span>
+        <span className="text-text-muted tabular-nums">{`${status.length.toLocaleString('en')} of ${status.limit.toLocaleString('en')}`}</span>
       )}
     </div>
   )

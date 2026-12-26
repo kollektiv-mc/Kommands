@@ -5,8 +5,8 @@
  * paths are covered by the `no literal hex or px in components` invariant.
  */
 
-/** One of the three tiles, and the command bar. */
-export const PANEL = 'bg-surface flex min-h-0 flex-col overflow-hidden'
+/** One of the three tiles, and the command bar. Solid: the 3D view runs on underneath. */
+export const PANEL = 'bg-surface-solid flex min-h-0 flex-col overflow-hidden'
 
 export const PANEL_HEAD = 'flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-semibold'
 

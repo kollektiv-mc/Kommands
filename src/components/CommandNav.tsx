@@ -4,7 +4,7 @@ import type { CommandIndex, CommandIndexEntry } from '../data/loadGenerated'
 import { requiredRange } from '../data/versions'
 import { usePinnedGeneratorsStore } from '../stores/usePinnedGeneratorsStore'
 import { useVersionStore } from '../stores/useVersionStore'
-import { FIELD, FOCUS, LABEL } from './editors/fieldStyles'
+import { FIELD, FOCUS } from './editors/fieldStyles'
 import { IconButton } from './ui/IconButton'
 import { Icon } from './ui/Icon'
 
@@ -140,9 +140,6 @@ export function CommandNav({
       className={`flex max-h-96 min-h-0 flex-col ${fill ? 'w-full' : 'w-72'}`}
     >
       <div className="flex flex-col gap-2 p-3">
-        <label className={LABEL} htmlFor="command-filter">
-          {`${all.length} commands`}
-        </label>
         <div className="relative">
           <input
             ref={search}
@@ -151,21 +148,25 @@ export function CommandNav({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Find a command"
+            aria-label="Find a command"
             aria-keyshortcuts="/"
             className={`${FIELD} w-full pr-8! font-sans!`}
           />
-          <kbd
-            aria-hidden="true"
-            className="text-text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 px-1 font-mono text-xs"
-          >
-            /
-          </kbd>
+          {/* Not once something is typed: the field's own clear button is there then. */}
+          {filter === '' && (
+            <kbd
+              aria-hidden="true"
+              className="text-text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 px-1 font-mono text-xs"
+            >
+              /
+            </kbd>
+          )}
         </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {groups.length === 0 && (
-          <p className="text-text-muted px-2 py-3 text-xs">{`nothing matches ${filter}`}</p>
+          <p className="text-text-secondary px-2 py-3 text-xs">{`Nothing matches ${filter}`}</p>
         )}
         {groups.map((group) => (
           <section key={group.dialect}>
@@ -173,7 +174,9 @@ export function CommandNav({
               Opaque, because it stays put while rows scroll under it, in the colour of the
               sheet and the popover the list is drawn on.
             */}
-            <h2 className="bg-overlay text-text-secondary sticky top-0 z-1 flex justify-between px-2 pt-3 pb-1.5 text-xs font-semibold">
+            <h2
+              className={`${fill ? 'bg-overlay' : 'bg-floating'} text-text-secondary sticky top-0 z-1 flex justify-between px-2 pt-3 pb-1.5 text-xs font-semibold`}
+            >
               {group.label}
               <span aria-hidden="true" className="text-text-muted font-normal tabular-nums">
                 {group.commands.length}
@@ -202,7 +205,7 @@ export function CommandNav({
                           ? 'text-text-primary'
                           : available
                             ? 'text-text-secondary group-hover:text-text-primary'
-                            : 'text-text-faint')
+                            : 'text-text-muted')
                       }
                     >
                       {command.label}
@@ -230,7 +233,7 @@ export function CommandNav({
                       className={
                         isPinned
                           ? ''
-                          : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+                          : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100'
                       }
                     >
                       <Icon
