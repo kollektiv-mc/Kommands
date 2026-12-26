@@ -12,7 +12,7 @@ export const giveUi: UiMetadata = {
   summary: 'Give an item to one or more players.',
   arguments: {
     targets: { label: 'Recipients', help: 'Who receives the item.' },
-    item: { label: 'Item stack', help: 'The item, and any data components it carries.' },
-    count: { label: 'Count', help: 'How many to give. One if left empty.' },
+    item: { label: 'Item stack', help: 'The item and its components.' },
+    count: { label: 'Count', help: 'How many to give, or one if left empty.' },
   },
 }

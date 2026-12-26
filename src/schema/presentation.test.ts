@@ -6,6 +6,7 @@ import {
   chainTail,
   choiceControl,
   choiceLabel,
+  keywordHelp,
 } from './presentation'
 
 const lit = (token: string): Node => ({ kind: 'literal', token })
@@ -38,6 +39,28 @@ describe('argumentPresentation', () => {
       'Entity scale',
     )
     expect(argumentPresentation(ui, scale, ['store', 'result', 'storage'])).toBeUndefined()
+  })
+})
+
+describe('keywordHelp', () => {
+  const ui: UiMetadata = {
+    summary: 'The command.',
+    clauses: { as: { help: 'The clause.' } },
+    keywords: { 'from/block': 'The source.', block: 'The target.', loot: 'The keyword.' },
+  }
+
+  test('the keywords above one tell it apart from the same word elsewhere', () => {
+    expect(keywordHelp(ui, 'block', ['item', 'from'])).toBe('The source.')
+    expect(keywordHelp(ui, 'block', ['item', 'replace'])).toBe('The target.')
+  })
+
+  test('a command is explained by its summary, even where a keyword shares its name', () => {
+    expect(keywordHelp(ui, 'loot', [])).toBe('The command.')
+    expect(keywordHelp(ui, 'loot', ['loot', 'give'])).toBe('The keyword.')
+  })
+
+  test('a clause is explained by its own help', () => {
+    expect(keywordHelp(ui, 'as', ['execute'])).toBe('The clause.')
   })
 })
 

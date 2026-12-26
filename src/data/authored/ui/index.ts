@@ -1,7 +1,14 @@
+import { argumentNodesFor } from '../../../schema/addressing'
 import type { CommandDefinition, UiMetadata } from '../../../schema/types'
+import { dataUi } from './data'
 import { executeUi } from './execute'
+import { gameruleUi } from './gamerule'
 import { giveUi } from './give'
+import { experienceUi, playersUi } from './players'
+import { scoreboardUi } from './scoreboard'
+import { serverUi } from './server'
 import { tellrawUi } from './tellraw'
+import { worldUi } from './world'
 
 /**
  * Presentation metadata, attached to a definition on the way to the renderer.
@@ -11,8 +18,16 @@ import { tellrawUi } from './tellraw'
  * header. Writing labels into it would put hand-authored text in the one place that
  * cannot hold any.
  */
-const UI: Readonly<Record<string, UiMetadata>> = {
+const UI: Readonly<Record<string, UiMetadata | ((d: CommandDefinition) => UiMetadata)>> = {
+  ...dataUi,
+  ...gameruleUi,
+  ...playersUi,
+  ...scoreboardUi,
+  ...serverUi,
+  ...worldUi,
   'vanilla:execute': executeUi,
+  'vanilla:experience': ({ root }) =>
+    experienceUi(argumentNodesFor(root, 'targets').length > 0 ? 'targets' : 'target'),
   'vanilla:give': giveUi,
   'vanilla:tellraw': tellrawUi,
 }
@@ -28,5 +43,6 @@ const UI: Readonly<Record<string, UiMetadata>> = {
 export function withUi(definition: CommandDefinition): CommandDefinition {
   if (definition.ui) return definition
   const ui = UI[definition.id]
-  return ui ? { ...definition, ui } : definition
+  if (!ui) return definition
+  return { ...definition, ui: typeof ui === 'function' ? ui(definition) : ui }
 }

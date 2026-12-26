@@ -39,8 +39,11 @@ export const LABEL = 'text-text-secondary text-xs'
 /** A caption inside an editor: `amount` beside a modifier's amount. */
 export const SUB_LABEL = 'text-text-secondary text-xs'
 
-/** An argument's name in the form. Read first in every row, so it is the primary text. */
-export const ARG_LABEL = 'text-text-primary text-base font-semibold'
+/**
+ * An argument's name in the form. Read first in every row, so it is the primary text. A
+ * title, so it is not selected as text and keeps the ordinary pointer.
+ */
+export const ARG_LABEL = 'text-text-primary text-base font-semibold cursor-default select-none'
 
 /**
  * What an argument is for. `text-secondary` rather than muted: help is read, and the

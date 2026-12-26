@@ -264,6 +264,7 @@ export interface PreviewBinding {
 }
 
 export interface UiMetadata {
+  /** What the command does, in one sentence. The tooltip on its name. */
   summary?: string
   /**
    * Every column of the editor at twice the standard width, for a command whose tiles
@@ -277,7 +278,7 @@ export interface UiMetadata {
    *
    * Keyed by a selector, as a constraint target is (`src/schema/addressing.ts`): a
    * bare name where it names one argument, the keywords above it where it does not
-   * (`result/block/byte/scale`). A bare name was once the only form, and it could not
+   * (`result/block/byte/scale`), written first, since the first match wins. A bare name was once the only form, and it could not
    * tell apart the 36 arguments `/execute` calls `scale`.
    */
   arguments?: Record<string, { label?: string; help?: string; group?: string }>
@@ -302,6 +303,14 @@ export interface UiMetadata {
    * entries here never invalidates a saved command. See `fingerprint.ts`.
    */
   clauses?: Record<string, { label?: string; help?: string; group?: string }>
+  /**
+   * What each keyword does, in one sentence, for the tooltip on it in the command line.
+   *
+   * Keyed by a selector as `arguments` is, with the keyword as the name: `block`, or
+   * `from/block` where another `block` means something else. A clause's `help` above
+   * already covers its leading keyword.
+   */
+  keywords?: Record<string, string>
 }
 
 export interface CommandDefinition {

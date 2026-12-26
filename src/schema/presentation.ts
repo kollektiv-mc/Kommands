@@ -28,12 +28,26 @@ export function argumentPresentation(
 ): { label?: string; help?: string } | undefined {
   const entries = ui?.arguments
   if (!entries) return undefined
-  const exact = entries[node.name]
-  if (exact) return exact
   for (const [selector, entry] of Object.entries(entries)) {
     if (selectorNames(selector, node.name, literals)) return entry
   }
   return undefined
+}
+
+/**
+ * What a keyword does, found the same way as an argument's presentation. The first
+ * keyword of a command, with none above it, is the command's own name.
+ */
+export function keywordHelp(
+  ui: UiMetadata | undefined,
+  token: string,
+  literals: readonly string[],
+): string | undefined {
+  if (literals.length === 0 && ui?.summary) return ui.summary
+  for (const [selector, help] of Object.entries(ui?.keywords ?? {})) {
+    if (selectorNames(selector, token, literals)) return help
+  }
+  return ui?.clauses?.[token]?.help
 }
 
 /**
@@ -59,8 +73,21 @@ export function branchLabel(
   return `option ${index + 1}`
 }
 
+/** What each `choiceLabel` stands for, in one sentence. */
+export const CHOICE_HELP = {
+  Clause: 'What this step does.',
+  'Continue with': 'An optional part that can follow here.',
+  Form: 'Which way of writing the command to use.',
+  Command: 'Which command to write.',
+  Action: 'What the command does.',
+} as const
+
+export const FLAGS_HELP = 'Switches that change how the command works.'
+
+export const REF_HELP = 'The command to run.'
+
 /** What the label of a Choice's row says, when nothing authored says otherwise. */
-export function choiceLabel(node: ChoiceNode, inClause: boolean): string {
+export function choiceLabel(node: ChoiceNode, inClause: boolean): keyof typeof CHOICE_HELP {
   if (inClause) return 'Clause'
   if (node.optional) return 'Continue with'
   const leads = node.nodes.map((n) =>

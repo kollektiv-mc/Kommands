@@ -12,18 +12,24 @@ import { createPortal } from 'react-dom'
  * Portalled and placed `fixed` from the wrapper's box, above it, or below when there is
  * no room above, and held inside the window's sides. It fades in only, like the
  * popovers, and not at all under reduced motion.
+ *
+ * `delay="long"` is for text that is read rather than pressed: the pointer crosses it on
+ * the way elsewhere, so it is explained only once the pointer rests there.
  */
-const DELAY_MS = 450
+const DELAY_MS = { short: 450, long: 1000 }
 
 export function Tooltip({
   label,
   children,
   side = 'top',
-  className = '',
+  delay = 'short',
+  className = 'inline-flex',
 }: {
   label: ReactNode
   children: ReactNode
   side?: 'top' | 'bottom'
+  delay?: keyof typeof DELAY_MS
+  /** The wrapper's classes, its `display` among them. */
   className?: string
 }) {
   const anchor = useRef<HTMLSpanElement>(null)
@@ -33,7 +39,7 @@ export function Tooltip({
   const show = (now: boolean) => {
     window.clearTimeout(timer.current)
     if (now) setOpen(true)
-    else timer.current = window.setTimeout(() => setOpen(true), DELAY_MS)
+    else timer.current = window.setTimeout(() => setOpen(true), DELAY_MS[delay])
   }
   const hide = () => {
     window.clearTimeout(timer.current)
@@ -44,7 +50,7 @@ export function Tooltip({
   return (
     <span
       ref={anchor}
-      className={`inline-flex ${className}`}
+      className={className}
       onPointerEnter={(e) => e.pointerType === 'mouse' && show(false)}
       onPointerLeave={hide}
       onPointerDown={hide}
@@ -89,7 +95,7 @@ function Tip({
     <div
       ref={tip}
       aria-hidden="true"
-      className="popover tooltip-enter bg-floating shadow-overlay text-text-secondary pointer-events-none fixed z-60 max-w-60 px-3 py-2 text-xs"
+      className="popover tooltip-enter bg-floating shadow-overlay text-text-secondary pointer-events-none fixed z-60 max-w-60 px-3 py-2 text-xs text-pretty"
     >
       {label}
     </div>,

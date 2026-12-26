@@ -12,7 +12,8 @@ import {
   type Path,
   type RepeatInstances,
 } from './paths'
-import { REF_ANY, type CommandDefinition, type Node } from './types'
+import { argumentPresentation, FLAGS_HELP, keywordHelp, REF_HELP } from './presentation'
+import { REF_ANY, type CommandDefinition, type Node, type UiMetadata } from './types'
 
 /** Everything the user has entered for one command. Keyed by path — see paths.ts. */
 export interface CommandValue {
@@ -98,6 +99,8 @@ export interface Segment {
    * `placeholder` is a gap still to fill.
    */
   kind: 'keyword' | 'value' | 'default' | 'placeholder'
+  /** What the piece is, in one sentence, from the authored `ui` of its command. */
+  help?: string
 }
 
 export interface SerializeReport {
@@ -123,7 +126,14 @@ export function serializeWithReport(
 ): SerializeReport {
   const forced = new Map<Path, ForcedSlot>()
   const depth = options.maxDepth ?? DEFAULT_MAX_DEPTH
-  const body = serializeNode(definition.root, ROOT, value, ctx, { ...options, forced }, depth)
+  const body = serializeNode(
+    definition.root,
+    ROOT,
+    value,
+    ctx,
+    { ...options, forced, ui: definition.ui },
+    depth,
+  )
   const [first, ...rest] = body
   // The dialect's slash belongs to the first piece, the command's name, so hovering the
   // name lights the whole of `/give` rather than leaving a stray slash.
@@ -152,6 +162,10 @@ interface WalkOptions extends SerializeOptions {
   forced?: Map<Path, ForcedSlot>
   /** The Choice whose branch is being walked, which a keyword in it belongs to. */
   owner?: Path
+  /** The presentation of the command being walked, which an embedded one replaces. */
+  ui?: UiMetadata
+  /** The keywords above the node, which the selectors in `ui` match against. */
+  literals?: readonly string[]
 }
 
 /**
@@ -191,20 +205,30 @@ function serializeNode(
   depth: number,
 ): Segment[] {
   if (depth <= 0) return []
+  const { ui, literals = [] } = options
 
   switch (node.kind) {
     case 'literal':
-      return [{ text: node.token, path, field: options.owner, kind: 'keyword' }]
+      return [
+        {
+          text: node.token,
+          path,
+          field: options.owner,
+          kind: 'keyword',
+          help: keywordHelp(ui, node.token, literals),
+        },
+      ]
 
     case 'argument': {
       const type = lookupArgumentType(node.type)
+      const help = argumentPresentation(ui, node, literals)?.help
       // Fall back to the type's default, exactly as ArgumentView does when it decides
       // what to display. Reading the raw value alone meant an untouched field showed
       // '@p' while the output said '/give' — the form and the command disagreeing
       // about what the command is, which is the one thing this panel must not do.
       const raw = value.args[path] ?? type.defaultValue(argumentOptions(node))
       const text = type.serialize(raw, ctx)
-      if (text !== '') return [{ text, path, field: path, kind: 'value' }]
+      if (text !== '') return [{ text, path, field: path, kind: 'value', help }]
       // An unfilled *required* argument becomes a visible placeholder rather than an
       // empty string. Empty was the one shape that could not be shown honestly: at the
       // end of a command it vanished, so `/tellraw @p` looked like a finished command
@@ -213,7 +237,7 @@ function serializeNode(
       // Brigadier's own usage-string convention, so the gap reads as a gap.
       return node.optional
         ? []
-        : [{ text: `<${node.name}>`, path, field: path, kind: 'placeholder' }]
+        : [{ text: `<${node.name}>`, path, field: path, kind: 'placeholder', help }]
     }
 
     case 'sequence': {
@@ -230,9 +254,20 @@ function serializeNode(
       // says anything is written as the game's own default for it, or as its `<name>`
       // placeholder when the game documents none. A keyword-led part (an unselected
       // clause, an empty repeat, no flags) is still dropped: it has no position to hold.
-      const parts = node.nodes.map((n, i) =>
-        serializeNode(n, child(path, i), value, ctx, options, depth),
-      )
+      const above: (readonly string[])[] = []
+      let chain = literals
+      const parts = node.nodes.map((n, i) => {
+        above.push(chain)
+        if (n.kind === 'literal') chain = [...chain, n.token]
+        return serializeNode(
+          n,
+          child(path, i),
+          value,
+          ctx,
+          { ...options, literals: above[i] },
+          depth,
+        )
+      })
       let last = -1
       parts.forEach((part, i) => {
         if (part.length > 0) last = i
@@ -243,7 +278,8 @@ function serializeNode(
         const at = child(path, i)
         const slot = forcedSlot(n, ctx)
         options.forced?.set(at, slot)
-        return [{ text: slot.text, path: at, field: at, kind: slot.how }]
+        const help = argumentPresentation(ui, n, above[i]!)?.help
+        return [{ text: slot.text, path: at, field: at, kind: slot.how, help }]
       })
     }
 
@@ -276,7 +312,7 @@ function serializeNode(
       // One combined token: -hro, never -h -r -o.
       const chars = node.flags.filter((f) => value.flags[`${path}/${f.name}`]).map((f) => f.char)
       return chars.length > 0
-        ? [{ text: `-${chars.join('')}`, path, field: path, kind: 'value' }]
+        ? [{ text: `-${chars.join('')}`, path, field: path, kind: 'value', help: FLAGS_HELP }]
         : []
     }
 
@@ -287,11 +323,19 @@ function serializeNode(
       // introduces it. So an unpicked one is a visible gap rather than nothing, for the
       // same reason an unfilled required argument is: `/execute as @a run` reads as a
       // finished command and is not one.
-      if (!target) return [{ text: '<command>', path, field: path, kind: 'placeholder' }]
+      if (!target)
+        return [{ text: '<command>', path, field: path, kind: 'placeholder', help: REF_HELP }]
       // Depth decrements only here. A Ref is the only node that can reach a
       // definition again, so it is the only place a cycle can be spent. The embedded
       // command's own name belongs to the row that picked it.
-      return serializeNode(target.root, path, value, ctx, { ...options, owner: path }, depth - 1)
+      return serializeNode(
+        target.root,
+        path,
+        value,
+        ctx,
+        { ...options, owner: path, ui: target.ui, literals: [] },
+        depth - 1,
+      )
     }
   }
 }

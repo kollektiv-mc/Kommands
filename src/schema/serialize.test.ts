@@ -532,6 +532,32 @@ describe('a later argument keeps its slot when an earlier optional one is empty'
 })
 
 describe('segments: the command as pieces, each knowing its row', () => {
+  test('an embedded command explains its own pieces', () => {
+    const inner: CommandDefinition = {
+      ...GIVE,
+      ui: { summary: 'Inner.', arguments: { item: { help: 'Item.' } } },
+    }
+    const outer: CommandDefinition = {
+      ...GIVE,
+      id: 'vanilla:outer',
+      ui: { summary: 'Outer.' },
+      root: {
+        kind: 'sequence',
+        nodes: [
+          { kind: 'literal', token: 'outer' },
+          { kind: 'ref', definitionId: GIVE.id },
+        ],
+      },
+    }
+    const report = serializeWithReport(outer, value(), ctx, { resolve: () => inner })
+    expect(report.segments.map(({ text, help }) => [text, help])).toEqual([
+      ['/outer', 'Outer.'],
+      ['give', 'Inner.'],
+      ['@p', undefined],
+      ['<item>', 'Item.'],
+    ])
+  })
+
   const commands = (commandsPayload as unknown as { commands: Record<string, CommandDefinition> })
     .commands
 
