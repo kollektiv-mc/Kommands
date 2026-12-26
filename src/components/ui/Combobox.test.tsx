@@ -8,11 +8,9 @@ const toOptions = (ids: string[]) => ids.map((id) => ({ value: id, label: id }))
 const ITEMS = ['stone', 'netherite_sword', 'diamond_sword', 'torch'].map((id) => `minecraft:${id}`)
 
 function Harness({
-  limit,
   items = ITEMS,
   onChange = () => {},
 }: {
-  limit?: number
   items?: string[]
   onChange?: (v: string) => void
 }) {
@@ -22,7 +20,6 @@ function Harness({
       aria-label="Item"
       value={value}
       options={toOptions(items)}
-      limit={limit}
       onChange={(v) => {
         setValue(v)
         onChange(v)
@@ -63,11 +60,11 @@ describe('Combobox', () => {
 
   test('a long list is capped, and the footer says by how much', async () => {
     const user = userEvent.setup()
-    render(<Harness limit={2} />)
+    render(<Harness items={Array.from({ length: 60 }, (_, i) => `minecraft:item_${i}`)} />)
     await user.click(screen.getByRole('button', { name: 'Item: show suggestions' }))
     // Base UI opens from the button on the next frame.
-    expect(within(await screen.findByRole('listbox')).getAllByRole('option')).toHaveLength(2)
-    expect(screen.getByText(/Showing 2 of 4. Keep typing to narrow it./)).toBeDefined()
+    expect(within(await screen.findByRole('listbox')).getAllByRole('option')).toHaveLength(50)
+    expect(screen.getByText(/Showing 50 of 60. Keep typing to narrow it./)).toBeDefined()
   })
 
   test('Escape closes the list and nothing above it', async () => {
@@ -89,16 +86,25 @@ describe('Combobox', () => {
     const user = userEvent.setup()
     render(
       <Harness
-        limit={2}
-        items={['ambient.cave', 'ambient.nether.loop', 'ambient.nether.mood']}
+        items={[
+          'ambient.cave',
+          'ambient.nether.loop',
+          'ambient.nether.mood',
+          ...Array.from({ length: 50 }, (_, i) => `block.stone.step_${i}`),
+        ]}
         onChange={onChange}
       />,
     )
     await user.click(input())
     const names = () => screen.getAllByRole('option').map((o) => o.getAttribute('aria-label'))
-    expect(names()).toEqual(['ambient, closed group'])
+    expect(names()).toEqual(['ambient, closed group', 'block, closed group'])
     await user.keyboard('{ArrowDown}{Enter}')
-    expect(names()).toEqual(['ambient, open group', 'ambient.cave', 'nether, closed group'])
+    expect(names()).toEqual([
+      'ambient, open group',
+      'ambient.cave',
+      'nether, closed group',
+      'block, closed group',
+    ])
     expect(onChange).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('option', { name: 'nether, closed group' }))

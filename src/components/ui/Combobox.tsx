@@ -2,9 +2,13 @@ import { Autocomplete } from '@base-ui/react/autocomplete'
 import { Collapsible } from '@base-ui/react/collapsible'
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { filterOptions, groupOptions, type ListOption, type OptionNode } from '../../lib/listbox'
+import { reducedMotion } from '../../lib/useMotion'
 import { useSlidingMark } from '../../lib/useSlidingMark'
 import { FIELD } from '../editors/fieldStyles'
 import { Icon } from './Icon'
+
+/** The most options shown at once, and the length past which dotted ids are grouped. */
+const LIMIT = 50
 
 /**
  * A text field completed from a list: the replacement for `<input list>` and a
@@ -18,7 +22,7 @@ import { Icon } from './Icon'
  *
  * Opens on typing, on ArrowDown, or on a pointer press, and not on focus, so tabbing
  * through a form does not throw a list open over every field it passes. The list is
- * capped at `limit` options, and the footer says how many matched, so a registry of
+ * capped at `LIMIT` options, and the footer says how many matched, so a registry of
  * 1333 items does not put 1333 options in the document on every keystroke. A longer list
  * whose ids are dotted paths, as the sounds are, opens as nested groups instead.
  */
@@ -28,7 +32,6 @@ export function Combobox({
   options,
   onChange,
   onCommit,
-  limit = 50,
   placeholder,
   invalid,
   className = 'w-full',
@@ -46,7 +49,6 @@ export function Combobox({
    * keystroke reaching `onChange` cannot be read as a choice.
    */
   onCommit?: (value: string) => void
-  limit?: number
   placeholder?: string
   invalid?: boolean
   className?: string
@@ -64,13 +66,13 @@ export function Combobox({
   const matches = useMemo(() => filterOptions(options, query), [options, query])
   const groups = useMemo(
     () =>
-      options.length > limit && options.some((option) => option.label.includes('.'))
+      options.length > LIMIT && options.some((option) => option.label.includes('.'))
         ? groupOptions(options)
         : undefined,
-    [options, limit],
+    [options],
   )
   const nested = groups !== undefined && query.trim() === ''
-  const shown = useMemo(() => matches.slice(0, limit), [matches, limit])
+  const shown = useMemo(() => matches.slice(0, LIMIT), [matches])
 
   const { container: list, mark } = useSlidingMark<HTMLDivElement, HTMLSpanElement>(
     '[data-highlighted]',
@@ -142,9 +144,10 @@ export function Combobox({
       <Autocomplete.Portal container={document.getElementById('root') ?? document.body}>
         <Autocomplete.Positioner align="start" className="z-50">
           <Autocomplete.Popup
-            // One width for the groups, or the list would jump wider as each one opens. One
-            // height with or without the footer, or typing would flip it over the field.
-            className={`popover popover-enter bg-floating shadow-overlay flex max-h-[min(16rem,var(--available-height))] max-w-(--available-width) min-w-(--anchor-width) flex-col p-1 ${nested ? 'w-80' : ''}`}
+            // One width for a grouped list, set by the longest sound id, or it would jump
+            // wider as a group opens and with each key. One height with or without the
+            // footer, or typing would flip it over the field.
+            className={`popover popover-enter bg-floating shadow-overlay flex max-h-[min(16rem,var(--available-height))] max-w-(--available-width) min-w-(--anchor-width) flex-col p-1 ${groups ? 'w-104' : ''}`}
           >
             <Autocomplete.List
               ref={list}
@@ -160,7 +163,7 @@ export function Combobox({
             </Autocomplete.List>
             <Autocomplete.Status className="text-text-muted text-xs">
               {matches.length === 0 && (
-                <p className="px-2 py-1.5">Nothing matches. What you typed is used as it is.</p>
+                <p className="px-3 py-1.5">Nothing matches. What you typed is used as it is.</p>
               )}
               {!nested && matches.length > shown.length && (
                 <p className="px-3 pt-2 pb-1.5">
@@ -286,7 +289,7 @@ function Group({
         <Icon
           name="chevronDown"
           size="sm"
-          className={`text-text-muted duration-fast transition-transform motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
+          className={`text-text-muted duration-panel ease-standard transition-transform motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
         />
         <span className="min-w-0 truncate">{group.label}</span>
       </Autocomplete.Item>
@@ -296,8 +299,10 @@ function Group({
         onTransitionEnd={(event) => {
           if (event.target !== event.currentTarget || !open) return
           // A group opened at the foot of the list has its options out of view.
-          const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          box.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+          box.current?.scrollIntoView({
+            block: 'nearest',
+            behavior: reducedMotion() ? 'auto' : 'smooth',
+          })
         }}
       >
         {group.children.map((node) => (
