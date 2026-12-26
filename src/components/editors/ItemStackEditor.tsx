@@ -15,7 +15,8 @@ import { RegistryPicker } from './RegistryPicker'
 import { MenuButton } from '../ui/MenuButton'
 import { TextComponentFields } from './TextComponentEditor'
 import { SUB_LABEL } from './fieldStyles'
-import { ROW, ROW_ADD, ROW_GROUP, ROW_REMOVE } from './rowStyles'
+import { ROW_GROUP } from './rowStyles'
+import { AddButton, RemoveButton } from '../ui/RowButtons'
 
 /**
  * Backs `item_stack` — an item, and the data components it carries.
@@ -55,16 +56,9 @@ export function ItemStackEditor({ value, onChange, ctx }: EditorProps<ItemStackV
         if (!spec) return null
         return (
           <div key={id} className={ROW_GROUP}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between">
               <span className={SUB_LABEL}>{spec.label}</span>
-              <button
-                type="button"
-                className={ROW_REMOVE}
-                aria-label={`Remove ${spec.label}`}
-                onClick={() => removeComponent(id)}
-              >
-                − remove
-              </button>
+              <RemoveButton name={`Remove ${spec.label}`} onClick={() => removeComponent(id)} />
             </div>
             <ComponentValue
               spec={spec}
@@ -169,30 +163,22 @@ function TextComponentList({
   return (
     <div className="flex flex-col gap-2">
       {value.map((line, index) => (
-        <div key={index} className={ROW}>
-          <TextComponentFields
-            value={line}
-            ariaPrefix={`${label} line ${index + 1}`}
-            ctx={ctx}
-            onChange={(next) => onChange(value.map((l, i) => (i === index ? next : l)))}
-          />
-          <button
-            type="button"
-            className={ROW_REMOVE}
-            aria-label={`Remove ${label} line ${index + 1}`}
+        <div key={index} className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <TextComponentFields
+              value={line}
+              ariaPrefix={`${label} line ${index + 1}`}
+              ctx={ctx}
+              onChange={(next) => onChange(value.map((l, i) => (i === index ? next : l)))}
+            />
+          </div>
+          <RemoveButton
+            name={`Remove ${label} line ${index + 1}`}
             onClick={() => onChange(value.filter((_, i) => i !== index))}
-          >
-            − remove
-          </button>
+          />
         </div>
       ))}
-      <button
-        type="button"
-        className={ROW_ADD}
-        onClick={() => onChange([...value, emptyTextComponent()])}
-      >
-        + line
-      </button>
+      <AddButton label="Add line" onClick={() => onChange([...value, emptyTextComponent()])} />
     </div>
   )
 }

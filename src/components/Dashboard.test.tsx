@@ -90,16 +90,13 @@ test('with nothing saved, the organizers are still there rather than replaced by
   // whenever nothing was saved. It hid the dashboard's whole shape from exactly the
   // person who had never seen it, so the organizers were a thing you discovered by
   // saving something first.
-  expect(await screen.findByRole('heading', { name: 'Pinned generators' })).toBeDefined()
-  expect(screen.getByRole('heading', { name: 'Saved commands' })).toBeDefined()
+  expect(await screen.findByRole('heading', { name: 'Saved commands' })).toBeDefined()
   expect(screen.getByRole('heading', { name: 'Recent' })).toBeDefined()
   expect(screen.getByRole('heading', { name: 'Quick' })).toBeDefined()
   expect(screen.getByRole('heading', { name: 'Linked to Konnekt' })).toBeDefined()
 
   // Each still says what would fill it, in one sentence and nothing else.
   expect(screen.getByText(/Nothing saved yet/)).toBeDefined()
-  // And the way forward is where it now always is, rather than only on this screen.
-  expect(screen.getByRole('link', { name: 'New command' }).getAttribute('href')).toBe('/c')
 })
 
 test('an empty panel draws nothing but its sentence', async () => {
@@ -179,7 +176,7 @@ test('a pinned generator is not the same thing as a pinned command', async () =>
   await renderWithRouter(<Dashboard />)
 
   const quick = (await screen.findByRole('heading', { name: 'Quick' })).closest('section')!
-  const generators = screen.getByRole('heading', { name: 'Pinned generators' }).closest('section')!
+  const generators = screen.getByRole('list', { name: 'Pinned generators' })
 
   expect(within(generators).getAllByRole('listitem')).toHaveLength(1)
   expect(within(quick).queryAllByRole('listitem')).toHaveLength(0)
@@ -226,9 +223,23 @@ test('deleting a tile removes it from storage, not just from the screen', async 
   await renderWithRouter(<Dashboard />)
 
   await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
 
   expect(screen.queryByRole('listitem')).toBeNull()
   expect(await localStorageBackend(backing).list()).toHaveLength(0)
+})
+
+test('a delete asks first, and Cancel keeps the command', async () => {
+  const user = userEvent.setup()
+  await seed(DRAFT)
+  await renderWithRouter(<Dashboard />)
+
+  await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  expect(screen.getByRole('alertdialog', { name: 'Delete Starter kit?' })).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByRole('alertdialog')).toBeNull()
+  expect(await localStorageBackend(backing).list()).toHaveLength(1)
 })
 
 test('storage being off is a state with a way forward, not an error screen', async () => {
@@ -257,7 +268,6 @@ test('the web build says what it cannot do rather than hiding the control', asyn
     name: /Link Starter kit into Konnekt: needs the desktop build/,
   })
   expect(link.hasAttribute('disabled')).toBe(true)
-  expect(screen.getByText('1 saved')).toBeDefined()
 })
 
 test('the standalone build offers the same control live', async () => {
@@ -287,7 +297,6 @@ test('linking a saved command is what puts it in the Linked panel, and saving is
     'section',
   )!
   expect(within(linked).queryAllByRole('listitem')).toHaveLength(0)
-  expect(screen.getByText('1 saved · 0 linked')).toBeDefined()
 
   await user.click(screen.getByRole('button', { name: 'Link Starter kit into Konnekt' }))
 
@@ -296,7 +305,6 @@ test('linking a saved command is what puts it in the Linked panel, and saving is
   const [stored] = await file.list()
   expect(stored!.linked).toBe(true)
   expect(within(linked).getAllByRole('listitem')).toHaveLength(1)
-  expect(screen.getByText('1 saved · 1 linked')).toBeDefined()
 
   // One glyph, two states: the control now says what is true and offers the way back.
   const toggle = screen.getAllByRole('button', { name: 'Unlink Starter kit from Konnekt' })[0]!
@@ -346,6 +354,7 @@ test('pressing a control on a tile does that control rather than opening it', as
   // The two layers must not fight. Without the row stopping propagation, deleting a
   // command would also navigate into the editor for the record just removed.
   await user.click(await screen.findByRole('button', { name: 'Delete Starter kit' }))
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
 
   expect(screen.queryByRole('listitem')).toBeNull()
   expect(useUiStore.getState().origin).toBeNull()
@@ -384,9 +393,9 @@ test('the browser searches, filters by tag, and files a command under a group', 
   const browser = screen.getByRole('region', { name: 'Saved commands browser' })
   expect(within(browser).getByText('2 of 2')).toBeDefined()
 
-  await user.type(within(browser).getByRole('textbox', { name: 'Search saved commands' }), 'time')
+  await user.type(screen.getByRole('searchbox', { name: 'Search saved commands' }), 'time')
   expect(within(browser).getByText('1 of 2')).toBeDefined()
-  await user.clear(within(browser).getByRole('textbox', { name: 'Search saved commands' }))
+  await user.clear(screen.getByRole('searchbox', { name: 'Search saved commands' }))
 
   // Tag one, then the chip filters on it.
   await user.click(within(browser).getByRole('button', { name: 'Tag Starter kit' }))

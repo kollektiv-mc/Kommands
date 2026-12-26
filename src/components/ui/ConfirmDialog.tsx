@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { FOCUS } from '../editors/fieldStyles'
+import { useDialogFocus } from '../../lib/useDialogFocus'
+import { BUTTON, DANGER } from '../editors/fieldStyles'
 
 /**
  * Asks before a step that throws work away.
  *
- * Konnekt's confirm dialog: a hairline card over a dimmed window, a quiet Cancel and a
+ * Konnekt's confirm dialog: a raised card over a dimmed window, a quiet Cancel and a
  * danger action. Cancel holds the focus when it opens, so Enter alone never confirms;
  * Tab moves between the two, and Escape or a press outside the card cancels.
  */
@@ -27,8 +28,8 @@ export function ConfirmDialog({
   const cancel = useRef<HTMLButtonElement>(null)
   const confirm = useRef<HTMLButtonElement>(null)
 
+  useDialogFocus(cancel)
   useEffect(() => {
-    cancel.current?.focus({ preventScroll: true })
     // Taken before anything behind the dialog hears it: the keys are the dialog's.
     const onKey = (event: KeyboardEvent) => {
       event.stopPropagation()
@@ -47,7 +48,7 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
-      className="bg-canvas/60 fixed inset-0 z-70 grid place-items-center p-4"
+      className="bg-canvas/60 fixed inset-0 z-70 grid grid-cols-1 place-items-center p-4"
       onPointerDown={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
@@ -56,31 +57,21 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={ids.title}
         aria-describedby={ids.body}
-        className="border-hairline border-border-hover bg-canvas popover-enter flex w-80 max-w-full flex-col gap-4 rounded-xl p-5"
+        className="bg-overlay shadow-overlay popover-enter flex w-96 max-w-full flex-col gap-6 p-6"
       >
-        <div className="flex flex-col gap-1">
-          <h2 id={ids.title} className="text-text-primary text-sm font-semibold">
+        <div className="flex flex-col gap-2">
+          <h2 id={ids.title} className="text-text-primary text-xl font-semibold wrap-anywhere">
             {title}
           </h2>
-          <p id={ids.body} className="text-text-secondary text-xs">
+          <p id={ids.body} className="text-text-secondary text-base">
             {body}
           </p>
         </div>
         <div className="flex justify-end gap-2">
-          <button
-            ref={cancel}
-            type="button"
-            onClick={onCancel}
-            className={`text-text-muted hover:text-text-primary rounded-sm px-3 py-1.5 text-xs font-medium ${FOCUS}`}
-          >
+          <button ref={cancel} type="button" onClick={onCancel} className={BUTTON}>
             Cancel
           </button>
-          <button
-            ref={confirm}
-            type="button"
-            onClick={onConfirm}
-            className={`border-hairline border-danger/30 bg-danger/10 text-danger hover:bg-danger/20 rounded-sm px-3 py-1.5 text-xs font-medium ${FOCUS}`}
-          >
+          <button ref={confirm} type="button" onClick={onConfirm} className={DANGER}>
             {action}
           </button>
         </div>

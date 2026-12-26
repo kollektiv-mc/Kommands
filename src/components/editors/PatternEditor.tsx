@@ -16,10 +16,11 @@ import { Combobox } from '../ui/Combobox'
 import { Listbox } from '../ui/Listbox'
 import { ChipField } from './ChipField'
 import { RegistryPicker } from './RegistryPicker'
-import { FIELD, FOCUS, SUB_LABEL } from './fieldStyles'
-import { ROW_ADD, ROW_GROUP } from './rowStyles'
+import { FIELD, SUB_LABEL, TOGGLE } from './fieldStyles'
+import { ROW_GROUP } from './rowStyles'
 import { IconButton } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
+import { AddButton } from '../ui/RowButtons'
 
 /**
  * Backs `we_pattern`.
@@ -81,7 +82,7 @@ export function PatternEditor({ value, onChange, ctx }: PatternEditorProps) {
               {weighted && (
                 <input
                   type="number"
-                  className={`${FIELD} w-12 px-1.5`}
+                  className={`${FIELD} w-12 px-1.5!`}
                   min={0}
                   placeholder="1"
                   value={row.weight}
@@ -108,7 +109,7 @@ export function PatternEditor({ value, onChange, ctx }: PatternEditorProps) {
                 }
               />
               {weighted && (
-                <span className="text-text-secondary text-1xs w-8 text-right tabular-nums">
+                <span className="text-text-secondary w-8 text-right text-xs tabular-nums">
                   {`${Math.round(share)}%`}
                 </span>
               )}
@@ -153,12 +154,7 @@ export function PatternEditor({ value, onChange, ctx }: PatternEditorProps) {
                   type="button"
                   aria-pressed={row.anyState === true}
                   onClick={() => replace(index, { ...row, anyState: !row.anyState })}
-                  className={
-                    `${FOCUS} border-hairline duration-fast min-h-8 shrink-0 rounded-md px-2 text-xs whitespace-nowrap transition-colors motion-reduce:transition-none ` +
-                    (row.anyState
-                      ? 'border-accent bg-accent/13 text-accent'
-                      : 'border-border-hover text-text-secondary hover:text-text-primary')
-                  }
+                  className={TOGGLE}
                 >
                   Any state
                 </button>
@@ -188,14 +184,10 @@ export function PatternEditor({ value, onChange, ctx }: PatternEditorProps) {
       })}
 
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          className={ROW_ADD}
+        <AddButton
+          label="Add block"
           onClick={() => setRows([...rows, { block: '', weight: '' }])}
-        >
-          + block
-        </button>
-        {weighted && <span className="text-text-muted text-1xs">chances are relative</span>}
+        />
       </div>
     </div>
   )

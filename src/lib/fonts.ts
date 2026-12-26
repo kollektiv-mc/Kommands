@@ -2,8 +2,7 @@
  * Per-person font overrides, and where the list of installed fonts comes from.
  *
  * The default look is the token stacks as generated: the suite's named faces first,
- * then the system faces. This repo ships no font files (docs/design-tokens.md § The
- * three faces), so on most machines the default *is* the system faces. A chosen
+ * then the system faces (docs/design-tokens.md § The three faces). A chosen
  * family is written in front of its token's own stack on `<html>`, the same inline
  * override `lib/theme.ts` uses for the accent, so a name that turns out not to be
  * installed falls through to exactly what the person saw before choosing it.

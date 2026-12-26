@@ -17,7 +17,7 @@ import {
 import { useShapeEditorStore } from '../../stores/useShapeEditorStore'
 import { canRedo, canUndo } from '../../stores/commandHistory'
 import { stackCommand, type StackCommand } from '../../worldedit/stack/command'
-import { FOCUS } from '../editors/fieldStyles'
+import { FOCUS, PRIMARY } from '../editors/fieldStyles'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { Icon } from '../ui/Icon'
 import { Tooltip } from '../ui/Tooltip'
@@ -27,7 +27,7 @@ import { Inspector } from './Inspector'
 import { LayerList } from './LayerList'
 import { LayerMenu } from './LayerMenu'
 import { Palette } from './Palette'
-import { BUTTON, PANEL, PANEL_HEAD, PRIMARY } from './styles'
+import { BUTTON, PANEL, PANEL_HEAD } from './styles'
 import { TemplatesDialog } from './TemplatesDialog'
 import { TileHandles } from './TileHandles'
 import { DEFAULT_SIZES, type Measured, type TileSizes } from './tileSizes'
@@ -128,13 +128,16 @@ export function ShapeEditor({
       />
       {/* Over the view and letting it through: only the header and the tiles take the
         pointer, so the gutters between them orbit the camera too. */}
-      <div className="pointer-events-none absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-2.5 pb-2.5">
+      <div
+        inert={templates}
+        className="pointer-events-none absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-1.5 pb-1.5"
+      >
         <header
           ref={parts.header}
-          className="border-b-hairline border-border-subtle bg-surface pointer-events-auto flex min-w-0 flex-wrap items-center gap-3.5 px-3 py-2"
+          className="bg-surface-solid pointer-events-auto mx-1.5 flex min-w-0 flex-wrap items-center gap-3.5 px-3 py-2"
         >
           {/* The command alone: the app bar above already names the product. */}
-          <h1 className="font-mono text-lg font-medium">//generate</h1>
+          <h1 className="font-mono text-sm font-semibold">//generate</h1>
           <span className="flex-1" />
           <div className="flex items-center gap-1.5">
             <Tooltip label="Undo (Ctrl+Z)" side="bottom">
@@ -143,7 +146,7 @@ export function ShapeEditor({
                 aria-label="Undo"
                 disabled={!canUndo(history)}
                 onClick={undo}
-                className={`${BUTTON} w-7.5 px-0 ${FOCUS}`}
+                className={`${BUTTON} w-7.5 px-0! ${FOCUS}`}
               >
                 <Icon name="undo" size="sm" />
               </button>
@@ -154,24 +157,26 @@ export function ShapeEditor({
                 aria-label="Redo"
                 disabled={!canRedo(history)}
                 onClick={redo}
-                className={`${BUTTON} w-7.5 px-0 ${FOCUS}`}
+                className={`${BUTTON} w-7.5 px-0! ${FOCUS}`}
               >
                 <Icon name="redo" size="sm" />
               </button>
             </Tooltip>
-            <button type="button" onClick={done} className={`${PRIMARY} ${FOCUS}`}>
+            <button type="button" onClick={done} className={`${PRIMARY} h-7.5!`}>
               Done
             </button>
           </div>
         </header>
 
-        <main className="mx-2.5 grid min-h-0 grid-cols-1 gap-2.5 md:grid-cols-[var(--tile-left,calc(var(--spacing)*53))_minmax(0,1fr)_var(--tile-right,calc(var(--spacing)*61))] xl:grid-cols-[var(--tile-left,calc(var(--spacing)*59))_minmax(0,1fr)_var(--tile-right,calc(var(--spacing)*75))]">
-          <aside ref={parts.left} aria-label="Shapes" className={`${PANEL} pointer-events-auto`}>
+        <div className="mx-1.5 grid min-h-0 grid-cols-1 grid-rows-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)] gap-1.5 md:grid-cols-[var(--tile-left,calc(var(--spacing)*53))_minmax(0,1fr)_var(--tile-right,calc(var(--spacing)*61))] md:grid-rows-1 xl:grid-cols-[var(--tile-left,calc(var(--spacing)*59))_minmax(0,1fr)_var(--tile-right,calc(var(--spacing)*75))]">
+          <aside
+            ref={parts.left}
+            aria-label="Shapes"
+            className={`${PANEL} pointer-events-auto max-md:overflow-y-auto`}
+          >
             <div className={PANEL_HEAD}>
               Shapes
-              <span className="bg-canvas text-text-muted text-2xs rounded-sm px-1.5 font-mono">
-                {shapeCount}
-              </span>
+              <span className="text-text-muted text-xs font-normal tabular-nums">{shapeCount}</span>
             </div>
             <Palette onAdd={add} />
             <LayerList onMenu={openLayerMenu} onListMenu={setListMenu} />
@@ -190,7 +195,7 @@ export function ShapeEditor({
           >
             <Inspector />
           </aside>
-        </main>
+        </div>
 
         <CommandBar ref={parts.bottom} command={command} />
       </div>

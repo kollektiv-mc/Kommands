@@ -8,18 +8,14 @@ const ALPHA = 0.035
 const FPS = 30
 
 /**
- * The dashboard's background: a faint dot grid whose dots swell and settle in slow,
+ * The site pages' background: a faint dot grid whose dots swell and settle in slow,
  * uneven waves driven by Perlin noise.
  *
  * Drawn on a canvas in the primary text colour, read from the element's own `color`, so
  * it follows the theme. Still under reduced motion, and paused while the tab is hidden,
  * since `requestAnimationFrame` does not run then.
- *
- * Also paused while something covers the dashboard (`paused`): redrawing the whole
- * window thirty times a second under the editor's dim is invisible, and measured as a
- * large share of each frame the editor's own motion needed.
  */
-export function DotGrid({ paused = false }: { paused?: boolean }) {
+export function DotGrid() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -29,8 +25,7 @@ export function DotGrid({ paused = false }: { paused?: boolean }) {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
     let width = 0
     let height = 0
-    // Now, not zero, so the frame drawn on pausing is the one the animation had reached.
-    let seconds = performance.now() / 1000
+    let seconds = 0
     let frame = 0
     let last = 0
 
@@ -84,12 +79,12 @@ export function DotGrid({ paused = false }: { paused?: boolean }) {
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
     resize()
-    if (!still && !paused) frame = requestAnimationFrame(tick)
+    if (!still) frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [paused])
+  }, [])
 
   return (
     <canvas

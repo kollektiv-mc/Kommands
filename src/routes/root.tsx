@@ -1,4 +1,5 @@
 import { createRootRoute } from '@tanstack/react-router'
+import { NotFound } from '../components/NotFound'
 
 /**
  * The root renders nothing of its own, only its matched child.
@@ -8,4 +9,4 @@ import { createRootRoute } from '@tanstack/react-router'
  * the web build's front door and carry their own header, so the frame moved down a
  * level into `appRoute` (routes/app.tsx), and the site's pages sit beside it here.
  */
-export const rootRoute = createRootRoute()
+export const rootRoute = createRootRoute({ notFoundComponent: NotFound })

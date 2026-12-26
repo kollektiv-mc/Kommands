@@ -153,19 +153,14 @@ function copyOf(tile: HTMLElement, panel: HTMLElement) {
 }
 
 /**
- * Sets the sheet up to be scaled from its corner, clipped to its own box with its
- * surface's corners, or puts it back. Clipped so the counter-scaled body, at its full
+ * Sets the sheet up to be scaled from its corner, clipped to its own box, or puts it
+ * back. Clipped so the counter-scaled body, at its full
  * size inside a sheet the size of the tile, shows only as much as the tile's box.
  */
 function stage({ panel, body }: Parts, on: boolean) {
-  const radius = on
-    ? (panel.firstElementChild && getComputedStyle(panel.firstElementChild).borderTopLeftRadius) ||
-      ''
-    : ''
   Object.assign(panel.style, {
     transformOrigin: on ? '0 0' : '',
     overflow: on ? 'hidden' : '',
-    borderRadius: radius,
   })
   body.style.transformOrigin = on ? '0 0' : ''
 }

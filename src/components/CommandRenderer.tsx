@@ -284,7 +284,7 @@ type ChoiceNode = Extract<Node, { kind: 'choice' }>
 
 /** One row of the form: the name column and the control column. */
 const ROW =
-  'arg-row rounded-lg px-3 py-2 transition-colors duration-fast ease-standard hover:bg-hover motion-reduce:transition-none'
+  'arg-row px-3 py-2 transition-colors duration-fast ease-standard hover:bg-hover motion-reduce:transition-none'
 
 /**
  * A row, tied to the pieces of the output it produced.
@@ -693,7 +693,7 @@ function RefView(
         <Listbox
           aria-labelledby={labelId}
           value={chosenId}
-          placeholder="choose a command"
+          placeholder="Choose a command"
           options={detach ? [{ value: NO_COMMAND, label: NO_BRANCH_LABEL }, ...commands] : commands}
           onChange={pickCommand}
           className="min-w-48"
@@ -912,5 +912,4 @@ function ArgumentView({
 }
 
 /** The "optional" mark after an argument's name. A mark, so the muted step is enough. */
-const OPTIONAL =
-  'border-hairline border-border-hover text-text-muted rounded-pill px-1.5 text-1xs font-normal'
+const OPTIONAL = 'text-text-muted text-xs font-normal ml-auto'

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { dragTiles, resetTiles, type Handle, type Measured, type TileSizes } from './tileSizes'
 
 /**
@@ -8,7 +8,8 @@ import { dragTiles, resetTiles, type Handle, type Measured, type TileSizes } fro
  *
  * Inside the view's opening and hung out over its gutters, so they are exactly the gaps.
  * They take the pointer there, which elsewhere in a gutter turns the camera. Focused,
- * the arrow keys move them a step at a time.
+ * the arrow keys move them a step at a time; a corner does what two of them do, so it is
+ * the pointer's alone.
  */
 
 /** How far an arrow key moves a gap: a little sideways, one command line up or down. */
@@ -21,7 +22,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 }
 /** A gap shows a line on hover; a corner is a bracket hugging the tile's corner. */
 const GAP =
-  'after:bg-border-hover after:rounded-full after:opacity-0 hover:after:opacity-100 data-on:after:opacity-100'
+  'after:bg-border-hover after:opacity-0 hover:after:opacity-100 data-on:after:opacity-100'
 const CORNER =
   'after:size-3.5 after:border-border-hover hover:after:border-text-secondary data-on:after:border-text-secondary'
 
@@ -44,12 +45,12 @@ const HANDLES: readonly { handle: Handle; label: string; className: string }[] =
   {
     handle: 'left-bottom',
     label: 'Resize the Shapes tile and the command',
-    className: `-bottom-2.5 -left-7.5 size-7.5 cursor-nwse-resize after:top-0 after:left-0 after:rounded-br-sm after:border-r-2 after:border-b-2 ${CORNER}`,
+    className: `-bottom-2.5 -left-7.5 size-7.5 cursor-nwse-resize after:top-0 after:left-0 after:border-r-2 after:border-b-2 ${CORNER}`,
   },
   {
     handle: 'right-bottom',
     label: 'Resize the inspector and the command',
-    className: `-right-7.5 -bottom-2.5 size-7.5 cursor-nesw-resize after:top-0 after:right-0 after:rounded-bl-sm after:border-b-2 after:border-l-2 ${CORNER}`,
+    className: `-right-7.5 -bottom-2.5 size-7.5 cursor-nesw-resize after:top-0 after:right-0 after:border-b-2 after:border-l-2 ${CORNER}`,
   },
 ]
 
@@ -63,6 +64,10 @@ export function TileHandles({
   measure: () => Measured | null
   onResize: (sizes: TileSizes) => void
 }) {
+  // Each gap's place for a screen reader: the size of the tile it moves, read once the tiles are in place.
+  const [now, setNow] = useState<Measured | null>(null)
+  useEffect(() => setNow(measure()), [measure, sizes])
+
   const start = (handle: Handle) => (event: PointerEvent<HTMLElement>) => {
     const from = measure()
     if (event.button !== 0 || from === null) return
@@ -96,19 +101,27 @@ export function TileHandles({
     onResize(dragTiles(sizes, handle, from, arrow[0] * KEY_STEP.x, arrow[1] * KEY_STEP.y))
   }
 
-  return HANDLES.map(({ handle, label, className }) => (
-    <div
-      key={handle}
-      // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a focusable splitter, which an <hr> cannot be
-      role="separator"
-      // aislop-ignore-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget (WAI-ARIA window splitter)
-      tabIndex={0}
-      aria-label={label}
-      aria-orientation={handle === 'bottom' ? 'horizontal' : 'vertical'}
-      onPointerDown={start(handle)}
-      onKeyDown={nudge(handle)}
-      onDoubleClick={() => onResize(resetTiles(sizes, handle))}
-      className={`pointer-events-auto absolute z-10 hidden touch-none outline-none focus-visible:after:opacity-100 md:block ${className} after:absolute after:transition-[opacity,border-color] motion-reduce:after:transition-none`}
-    />
-  ))
+  return HANDLES.map(({ handle, label, className }) => {
+    const corner = handle === 'left-bottom' || handle === 'right-bottom'
+    const shared = {
+      onPointerDown: start(handle),
+      onDoubleClick: () => onResize(resetTiles(sizes, handle)),
+      className: `pointer-events-auto absolute z-10 hidden touch-none outline-none focus-visible:after:opacity-100 md:block ${className} after:absolute after:transition-[opacity,border-color] motion-reduce:after:transition-none`,
+    }
+    if (corner) return <div key={handle} aria-hidden="true" data-handle={handle} {...shared} />
+    return (
+      <div
+        key={handle}
+        // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- a focusable splitter, which an <hr> cannot be
+        role="separator"
+        // aislop-ignore-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget (WAI-ARIA window splitter)
+        tabIndex={0}
+        aria-label={label}
+        aria-orientation={handle === 'bottom' ? 'horizontal' : 'vertical'}
+        aria-valuenow={now?.[handle === 'bottom' ? 'command' : handle]}
+        onKeyDown={nudge(handle)}
+        {...shared}
+      />
+    )
+  })
 }

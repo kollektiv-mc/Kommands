@@ -61,7 +61,7 @@ export function NumberField({
         <span
           aria-hidden="true"
           onPointerDown={scrub}
-          className={`${AXIS_TONE[axis]} text-2xs w-3.5 shrink-0 cursor-ew-resize text-center font-mono font-semibold select-none`}
+          className={`${AXIS_TONE[axis]} text-1xs w-3.5 shrink-0 cursor-ew-resize text-center font-mono font-semibold select-none`}
         >
           {axis}
         </span>
@@ -182,13 +182,13 @@ function LadderPanel({ ladder, at }: { ladder: Ladder; at: { x: number; y: numbe
     <div
       ref={panel}
       role="presentation"
-      className="popover border-hairline border-border-hover bg-overlay pointer-events-none fixed z-70 w-33 rounded-lg p-1"
+      className="popover bg-floating shadow-overlay pointer-events-none fixed z-70 w-33 p-1"
     >
       {RUNGS.map((rung, i) => (
         <div
           key={rung}
           data-on={i === ladder.rung || undefined}
-          className="text-text-muted data-on:bg-accent/15 data-on:text-accent flex h-7 items-center justify-between rounded-md px-2 font-mono text-xs"
+          className="text-text-muted data-on:bg-active-surface data-on:text-text-primary flex h-7 items-center justify-between px-2 font-mono text-xs"
         >
           <span>{rung}</span>
           {i === ladder.rung && <output className="text-text-primary">{ladder.value}</output>}

@@ -13,7 +13,7 @@ import { useLit, useOutputHover } from '../../stores/useOutputHover'
 import { Collapsible } from '../ui/Collapsible'
 import { Icon } from '../ui/Icon'
 import { MenuButton, type MenuItem } from '../ui/MenuButton'
-import { FOCUS, HELP } from './fieldStyles'
+import { BUTTON, FOCUS } from './fieldStyles'
 
 /**
  * A Repeat, drawn as a numbered chain of steps: `/execute`'s clauses.
@@ -226,7 +226,7 @@ export default function ClauseChain({
                   // `touch-none`, or a touch drag scrolls the page instead.
                   <button
                     type="button"
-                    className={`${FOCUS} text-text-faint hover:text-text-secondary hover:bg-hover flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded`}
+                    className={`${FOCUS} text-text-muted hover:text-text-secondary hover:bg-hover flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center`}
                     aria-label={`Reorder step ${n}`}
                     title="Drag, or use the arrow keys, to reorder"
                     onPointerDown={startDrag(id)}
@@ -258,7 +258,7 @@ export default function ClauseChain({
                       aria-label={`${open ? 'Collapse' : 'Expand'} step ${n}`}
                       title={open ? 'Collapse' : 'Expand'}
                       onClick={() => toggleFold(id)}
-                      className={`${FOCUS} text-text-faint hover:text-text-primary hover:bg-hover flex h-7 w-7 items-center justify-center rounded`}
+                      className={`${FOCUS} text-text-muted hover:text-text-primary hover:bg-hover flex h-7 w-7 items-center justify-center`}
                     >
                       <Icon
                         name="chevronDown"
@@ -279,7 +279,8 @@ export default function ClauseChain({
               >
                 <Collapsible open={open}>
                   <div className="flex flex-col gap-1 pb-2">
-                    {step.help && <p className={`${HELP} px-3`}>{step.help}</p>}
+                    {/* Read to a screen reader, never drawn: the menu that adds a step says it. */}
+                    {step.help && <p className="sr-only">{step.help}</p>}
                     {renderClause(id)}
                   </div>
                 </Collapsible>
@@ -311,11 +312,7 @@ export default function ClauseChain({
             {kinds.length > 0 ? (
               <MenuButton label="Add a step" icon="plus" keywords items={addItems(count)} />
             ) : (
-              <button
-                type="button"
-                onClick={() => add(count)}
-                className={`${FOCUS} text-accent hover:bg-accent/10 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium`}
-              >
+              <button type="button" onClick={() => add(count)} className={BUTTON}>
                 <Icon name="plus" size="sm" />
                 Add a step
               </button>
@@ -334,10 +331,10 @@ export default function ClauseChain({
             summary={tail.summary}
             field={tail.field}
             emphasis={false}
-            actions={<span className="text-text-muted text-1xs px-2">Last step</span>}
+            actions={<span className="text-text-muted px-2 text-xs">Last step</span>}
           >
             <div className="flex flex-col gap-1 pb-2">
-              {tail.help && <p className={`${HELP} px-3`}>{tail.help}</p>}
+              {tail.help && <p className="sr-only">{tail.help}</p>}
               {tail.body}
             </div>
           </StepCard>
@@ -348,8 +345,7 @@ export default function ClauseChain({
 }
 
 /**
- * The number beside a step, on the line that joins it to the next. The line is a
- * hairline, the width every other rule here is drawn at.
+ * The number beside a step, on the hairline that joins it to the next.
  */
 function Rail({
   children,
@@ -361,14 +357,14 @@ function Rail({
   last?: boolean
 }) {
   const tone = last
-    ? 'bg-accent/15 text-accent border-accent/45'
+    ? 'bg-active-surface text-text-primary'
     : dashed
-      ? 'bg-canvas text-text-muted border-border-hover border-dashed'
-      : 'bg-elevated text-text-secondary border-border-hover group-hover/step:text-text-primary group-hover/step:border-text-faint'
+      ? 'bg-canvas text-text-muted'
+      : 'bg-hover text-text-secondary group-hover/step:text-text-primary'
   return (
     <div aria-hidden="true" className="flex flex-col items-center">
       <span
-        className={`border-hairline text-1xs duration-fast mt-2 flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full font-mono font-semibold tabular-nums transition-colors motion-reduce:transition-none ${tone}`}
+        className={`duration-fast mt-2 flex h-6.5 w-6.5 shrink-0 items-center justify-center font-mono text-xs font-semibold tabular-nums transition-colors motion-reduce:transition-none ${tone}`}
       >
         {children}
       </span>
@@ -383,7 +379,7 @@ function Rail({
  * A step's card: its keyword, what it writes, its controls, and its form.
  *
  * Hovering the header lights the step's keyword in the output, and hovering that
- * keyword outlines this card, through the same store the form's rows use.
+ * keyword lights this card, through the same store the form's rows use.
  */
 function StepCard({
   label,
@@ -407,11 +403,11 @@ function StepCard({
 }) {
   const lit = useLit(field)
   const hover = useOutputHover((s) => s.hover)
-  const border = emphasis ? 'border-accent' : lit ? 'border-accent/60' : 'border-border-subtle'
+  const surface = emphasis ? 'bg-active-surface' : lit ? 'bg-hover' : 'bg-surface'
   return (
     <section
       aria-label={name}
-      className={`group/card border-hairline bg-elevated rounded-panel duration-fast hover:border-text-faint min-w-0 transition-colors motion-reduce:transition-none ${border}`}
+      className={`group/card duration-fast min-w-0 transition-colors motion-reduce:transition-none ${surface}`}
     >
       <div
         className="flex min-h-11 items-center gap-2 py-1.5 pr-1.5 pl-1"
@@ -419,10 +415,10 @@ function StepCard({
         onPointerLeave={() => hover(null)}
       >
         {handle}
-        <span className="text-accent bg-accent/15 shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold">
+        <span className="bg-hover text-text-primary shrink-0 px-2 py-0.5 font-mono text-xs font-semibold">
           {label}
         </span>
-        <code className="text-text-secondary min-w-0 flex-1 truncate font-mono text-xs">
+        <code className="text-text-secondary fade-end min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap">
           {summary}
         </code>
         <span className="ml-auto flex shrink-0 items-center gap-0.5">{actions}</span>
@@ -457,7 +453,7 @@ function StepAction({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`${FOCUS} text-text-faint hover:bg-hover duration-fast flex h-7 w-7 items-center justify-center rounded opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 disabled:cursor-not-allowed disabled:group-hover/card:opacity-30 motion-reduce:transition-none pointer-coarse:opacity-100 ${danger ? 'hover:text-danger' : 'hover:text-text-primary'}`}
+      className={`${FOCUS} text-text-muted hover:bg-hover duration-fast flex h-7 w-7 items-center justify-center opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 disabled:cursor-not-allowed disabled:group-hover/card:opacity-30 motion-reduce:transition-none pointer-coarse:opacity-100 ${danger ? 'hover:text-danger' : 'hover:text-text-primary'}`}
     >
       <Icon name={icon} size="sm" />
     </button>

@@ -1,9 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useBlocker, useNavigate } from '@tanstack/react-router'
 import { flipIn, flipOut } from '../lib/flip'
 import { morphIn, morphOut } from '../lib/morph'
 import { FullscreenLayer } from '../lib/fullscreenLayer'
 import { ConfirmDialog } from './ui/ConfirmDialog'
+import { Icon } from './ui/Icon'
+import { IconButton } from './ui/IconButton'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { useSheetSize } from '../lib/useSheetSize'
 import { originElement, originOf, useUiStore } from '../stores/useUiStore'
 
@@ -42,7 +53,7 @@ export function CommandOverlay({
   saved?: boolean
   /** Names the dialog for a screen reader. The command's label, when there is one. */
   label?: string
-  /** The header band's own content, beside the Editor mark: the command switcher. */
+  /** The header band's own content: what is open, and the version it is built for. */
   header?: ReactNode
   /** What is shown: a change of it is a change of the whole content, not of a part. */
   contentKey?: string
@@ -66,6 +77,10 @@ export function CommandOverlay({
   const grew = useRef(false)
   // State rather than a ref, so the content below learns the element once it exists.
   const [layer, setLayer] = useState<HTMLDivElement | null>(null)
+  /** A full-screen editor is over the sheet. */
+  const [covered, setCovered] = useState(false)
+  const area = useMemo(() => layer && { element: layer, cover: setCovered }, [layer])
+  useDialogFocus(panel)
   const closing = useRef(false)
   /** The unsaved-changes question on screen, and what each answer does. */
   const [asking, setAsking] = useState<{ discard: () => void; keep: () => void } | null>(null)
@@ -142,7 +157,9 @@ export function CommandOverlay({
   // and the new one is placed and faded in once the sheet has resized to it.
   useBlocker({
     shouldBlockFn: async ({ current, next }) => {
-      if (closing.current || next.pathname === current.pathname) return false
+      // Compared decoded: a typed address has the id's colon as it is, a navigation has it escaped.
+      const same = decodeURIComponent(next.pathname) === decodeURIComponent(current.pathname)
+      if (closing.current || same) return false
       // Out of the editor some other way (the app header's way home): ask first too.
       if (!/^\/c(\/|$)/.test(next.pathname)) return !(await mayLeave())
       await leave()
@@ -197,12 +214,11 @@ export function CommandOverlay({
   return (
     <>
       {/*
-        The dim. `bg-overlay/70` is a semantic token with an opacity modifier, not a
-        literal — the hex grep stays silent and a theme change still reaches it.
+        The dim: the canvas at half strength, so a theme change still reaches it.
         `aria-hidden` because the dashboard beneath is already `inert`; this element is
         a surface, not content.
       */}
-      <div ref={backdrop} aria-hidden="true" className="bg-overlay/70 absolute inset-0" />
+      <div ref={backdrop} aria-hidden="true" className="bg-scrim absolute inset-0" />
       {/*
         The stage centres the sheet and lets presses through to the dim around it, which
         takes them and does nothing with them.
@@ -217,61 +233,37 @@ export function CommandOverlay({
           role="dialog"
           aria-modal="true"
           aria-label={label ?? 'Command editor'}
+          tabIndex={-1}
+          inert={covered}
           /*
             Opaque, and that is the fix rather than a preference: `bg-elevated` is
             translucent on purpose, and a layer over a grid of command tiles cannot afford
-            that, since their text read through it. `bg-canvas` under a `bg-surface`
-            layer is Konnekt's maximized `TileWrapper` recipe, so the two products'
-            panels are the same surface. The size is the content's, written and
+            that, since their text read through it. The size is the content's, written and
             animated by `useSheetSize`.
           */
-          className="sheet pointer-events-auto relative"
+          className="sheet pointer-events-auto relative outline-none"
         >
-          <div
-            aria-hidden="true"
-            className="border-hairline border-border-subtle bg-canvas rounded-panel absolute inset-0 bg-[linear-gradient(var(--bg-surface),var(--bg-surface))]"
-          />
+          <div aria-hidden="true" className="bg-overlay shadow-overlay absolute inset-0" />
           <div ref={body} className="relative flex h-full flex-col">
             {/*
-              The band that says where you are: the editor, not the dashboard. The
-              accent wash and the Editor mark are what the dashboard's panels do not
-              have. Laid out at the sheet's width, so it resizes with the sheet.
+              Laid out at the sheet's width, so it resizes with the sheet.
             */}
-            <div
-              ref={band}
-              className="border-b-hairline border-accent/30 bg-accent/10 rounded-t-panel flex shrink-0 items-center gap-3 px-3 py-2"
-            >
-              <span className="bg-accent text-canvas text-2xs rounded-sm px-1.5 py-0.5 font-bold tracking-wider uppercase">
-                Editor
-              </span>
+            <div ref={band} className="flex shrink-0 items-center gap-2 pt-3 pr-3 pb-1 pl-4">
               {header}
               <span className="flex-1" />
-              <kbd
-                aria-hidden="true"
-                className="border-hairline border-border-hover text-text-faint text-1xs hidden rounded-sm px-1 font-mono sm:inline"
-              >
-                Esc
-              </kbd>
-              <button
-                type="button"
-                onClick={close}
-                aria-label="close editor"
-                className="text-text-faint hover:text-text-primary hover:bg-hover flex h-6 w-6 items-center justify-center rounded"
-              >
-                {/* A glyph, not an icon component: U+00D7, which renders as a cross
-                    rather than as emoji. */}
-                <span aria-hidden="true">×</span>
-              </button>
+              <IconButton onClick={close} title="Close editor">
+                <Icon name="close" size="sm" />
+              </IconButton>
             </div>
             {/*
               The content at its own size in a frame of fixed size, clipped by the
               sheet while the sheet is smaller than it: nothing in here is laid out
               again while the sheet resizes around it.
             */}
-            <div className="rounded-b-panel min-h-0 flex-1 overflow-hidden">
+            <div className="min-h-0 flex-1 overflow-hidden">
               <div ref={frame} className="relative">
                 <div ref={content} className="sheet-content overflow-auto">
-                  <FullscreenLayer.Provider value={layer}>{children}</FullscreenLayer.Provider>
+                  <FullscreenLayer.Provider value={area}>{children}</FullscreenLayer.Provider>
                 </div>
               </div>
             </div>

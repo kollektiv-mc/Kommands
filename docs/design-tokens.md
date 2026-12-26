@@ -1,9 +1,9 @@
 # Design tokens
 
 The visual language is the suite's shared one, defined in
-`kollektiv/design/tokens.json`. Its character: **dense, dark-first,
-hairline-bordered, shadowless.** Depth comes from `0.5px` borders over translucent
-surfaces, never from drop shadows.
+`kollektiv/design/tokens.json`. Its character: **dense, dark-first, square blocks
+without borders.** A block is `bg-surface` on `bg-canvas`, `6px` from the next one, and
+the gap is what separates them. Konnekt draws its app the same way.
 
 ---
 
@@ -101,26 +101,25 @@ box-shadow: 0 0 20px 4px rgb(var(--accent-rgb) / 0.2);
 Light mode darkens success, warning, and danger for contrast against a light
 canvas; accent is user-configurable.
 
-**This is a dense UI** — the body size is 12px, not 16px. Space is on a 4px grid and
-tight by default: `8px` gaps and `px-2`/`px-3` padding dominate, and anything above
+**This is a dense UI** — the body size is 13px, not 16px. Space is on a 4px grid and
+tight by default: `6px` gaps between blocks and `px-2`/`px-3` padding dominate, and anything above
 `24px` is rare and usually wrong at this density.
 
-**There are no shadow tokens, deliberately.** Elevation is communicated by
-translucent surfaces plus hairline borders. The only permitted `box-shadow` is an
-accent-tinted glow inside a keyframe animation, as above. If a design seems to need
-a drop shadow, it needs a different surface or border instead.
+**Only what floats over the page has a shadow.** The editor sheet, dialogs, popovers and
+tooltips wear `shadow-overlay` (`src/styles/index.css`), since they have no border and lie
+on blocks of nearly their own colour. The token schema has no shadow type, so the value
+lives in that utility. Nothing inside the page casts one.
 
 ---
 
 ## The three faces
 
-`type.family` names Ranade (`--font-sans`), Excon (`--font-title`), and Satoshi
-(`--font-display`). They are Indian Type Foundry fonts under the ITF Free Font
-License, which allows using and embedding them but forbids redistributing the files,
-so **this repo does not ship them** (kollektiv-mc/Kollektiv#40). With no
-`@font-face` rule, each stack falls through to the system faces after the name: that
-is the default look, not a failure. A machine that has the faces installed still
-renders them, because the names stay first in their stacks.
+`type.family` names Schibsted Grotesk (`--font-sans`) and JetBrains Mono
+(`--font-mono`), both under the SIL Open Font License and shipped from their
+`@fontsource-variable` packages (`src/styles/index.css`). Excon (`--font-title`) and
+Satoshi (`--font-display`) forbid redistributing the files, so **this repo does not ship
+them** (kollektiv-mc/Kollektiv#40): their stacks fall through to `--font-sans` on a
+machine that does not have them.
 
 Each of the four `--font-*` properties can be overridden per person from the
 Settings dialog: `src/lib/fonts.ts` sets the chosen family in front of the token's own
@@ -131,21 +130,27 @@ the browser has it. Everywhere else the field takes a typed name.
 
 ## Component patterns
 
-| Pattern           | Shape                                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Panel / tile      | `rounded-panel` + `border-hairline` over `bg-surface`                                                                          |
-| Segmented control | Pill container, sliding accent indicator at `--radius-lg` minus 1px                                                            |
-| Toggle            | `20×36px` pill, `16px` knob, accent when on, `--border-hover` when off                                                         |
-| Row divider       | `border-bottom: var(--border-hairline) solid var(--border-subtle)`                                                             |
-| Scrollbar         | `4px`, `--border-subtle` thumb, transparent track                                                                              |
-| Value text        | Monospace, `text-xs`, `text-text-secondary`                                                                                    |
-| Floating panel    | `bg-overlay` + `border-hairline border-border-hover`, `rounded-lg`, no shadow; fades in on `--duration-fast`, no exit          |
-| Option row        | `rounded-md`, `bg-hover` when highlighted, accent text and a check when chosen                                                 |
-| Stepper           | Number field between `−` and `+` buttons, both out of the tab order                                                            |
-| Argument row      | Name and help in a `10rem` column, control beside it; stacked below a `32rem` form; `bg-hover` on hover                        |
-| Primary action    | One per surface: `bg-accent` with `text-canvas`, `h-8`. Everything beside it is a hairline button                              |
-| Command output    | Pieces by kind: keywords `text-secondary`, values `text-primary`, defaults muted italic, gaps boxed in a dashed hairline       |
-| Focus             | Text fields: an `--accent` border. Everything else: a 1px `--accent` outline offset 2px, never a `ring`, which is a box-shadow |
+| Pattern                      | Shape                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel / tile                 | `bg-surface`, square, no border, `gap-1.5` to its neighbours                                                                                                |
+| Segmented control            | `bg-canvas` strip, sliding `bg-active-surface` mark                                                                                                         |
+| Toggle                       | `32×18px` square switch, grey in both states, lighter when on                                                                                               |
+| Selected                     | `bg-active-surface`. The accent never marks a choice                                                                                                        |
+| Scrollbar                    | `4px`, `--border-subtle` thumb, transparent track                                                                                                           |
+| Floating panel               | `bg-floating` + `shadow-overlay`, square, flush to its trigger and clear of the window's edge; fades in on `--duration-fast`, no exit                       |
+| Dialog                       | `bg-overlay` + `shadow-overlay` over a dimmed, `inert` page; takes the focus and gives it back (`useDialogFocus`)                                           |
+| A step that throws work away | Asks first in a `ConfirmDialog`, focus on Cancel                                                                                                            |
+| Repeating rows               | `AddButton` below them, `RemoveButton` at the row's right (`ui/RowButtons`)                                                                                 |
+| Panel over the 3D view       | `bg-surface-solid`, since the view is drawn behind it                                                                                                       |
+| Option row                   | `bg-hover` when highlighted, a check when chosen                                                                                                            |
+| Stepper                      | Number field between `−` and `+` buttons, both out of the tab order                                                                                         |
+| Argument row                 | Name and help in a `10rem` column, control beside it; stacked below a `32rem` form; `bg-hover` on hover                                                     |
+| Button                       | `h-8`, `bg-hover`, `bg-active-surface` on hover, no border                                                                                                  |
+| Primary action               | One per surface: `bg-accent` with `text-canvas`, `h-8`                                                                                                      |
+| Text field                   | `bg-canvas` well, no border until it has focus                                                                                                              |
+| Text that is cut             | A command or a name in a tile or a row fades with `fade-end`. A label sized by its own text keeps an ellipsis                                               |
+| Command output               | Pieces by kind: keywords `text-secondary`, values `text-primary`, defaults muted italic, gaps boxed in a dashed hairline                                    |
+| Focus                        | Text fields and whole-tile targets: `ring-hairline`, inside the box. Everything else: `ring-focus`, 1px outside it. Both are outlines in `--text-secondary` |
 
 **No control here is a native `<select>` or `<datalist>`.** Both are drawn by the
 platform, which no stylesheet reaches: in the desktop build's WebKitGTK view they open
@@ -159,8 +164,7 @@ is in the entry chunk and a font name is typed rather than picked.
 The scrollbar thumb rests at `--border-subtle` rather than `--border-hover`, which is
 Konnekt's correction rather than this repo's choice: at `--border-hover`'s alpha a 4px
 bar is the loudest thing in a column, because alpha is not weight — the value that
-suits a 1.5px icon stroke is too much spread over a bar. Resting, the thumb is the same
-value as the hairline borders it runs alongside.
+suits a 1.5px icon stroke is too much spread over a bar.
 
 **`::-webkit-scrollbar` and `scrollbar-width` are an either/or, not a pair.** Chromium
 stops applying `::-webkit-scrollbar` to any element whose `scrollbar-width` or
@@ -178,11 +182,8 @@ and a styled `::-webkit-scrollbar` is always classic, so there is nothing to flo
 with. A 4px bar at 6% alpha over a transparent track is most of what "floating" was
 after anyway.
 
-The sliding-indicator radius is `--radius-lg` minus 1px so it sits concentrically
-inside the container border. Concentric radii matter at hairline weights —
-mismatched values rasterise unevenly and read as a rendering bug.
-
-Monospace is used heavily for generated command text and any Minecraft identifier.
+Monospace is for generated command text and Minecraft identifiers. Names, counts, dates
+and labels are in the body face.
 
 ---
 

@@ -28,13 +28,11 @@ export function KeyHints() {
   return (
     <ul
       aria-label="Keys"
-      className="bg-canvas/80 text-text-secondary text-1xs flex flex-wrap gap-x-3 gap-y-1 rounded-sm px-2 py-1 font-mono"
+      className="bg-overlay text-text-secondary flex flex-wrap gap-x-3 gap-y-1 px-2 py-1 text-xs"
     >
       {HINTS.map(([keys, what]) => (
         <li key={`${keys} ${what}`} className="whitespace-nowrap">
-          <kbd className="border-hairline border-border-hover text-text-primary text-2xs mr-1 rounded-sm px-1 font-mono">
-            {keys}
-          </kbd>
+          <kbd className="bg-hover text-text-primary text-1xs mr-1 px-1 font-mono">{keys}</kbd>
           {what}
         </li>
       ))}

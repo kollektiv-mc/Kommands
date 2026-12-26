@@ -20,7 +20,7 @@ import { Listbox } from '../ui/Listbox'
 import { Segmented } from '../ui/Segmented'
 import { FieldRow, NumberField } from './NumberField'
 import { useScrub } from './scrub'
-import { BUTTON, EYEBROW, OP_GLYPH, OP_LABEL, OP_TONE, PANEL_HEAD } from './styles'
+import { BUTTON, SECTION, OP_GLYPH, OP_LABEL, OP_TONE, PANEL_HEAD } from './styles'
 
 /**
  * The selected layer's fields.
@@ -86,7 +86,7 @@ export function Inspector() {
             <Section>
               <NameField layer={layer} />
               {(layer.type === 'shape' || layer.type === 'group') && <OpChoice layer={layer} />}
-              {idle !== undefined && <p className="text-warning text-1xs">{idle}</p>}
+              {idle !== undefined && <p className="text-warning text-xs">{idle}</p>}
             </Section>
             {layer.type === 'shape' && <ShapeFields layer={layer} />}
             {layer.type === 'modifier' && <ModifierFields layer={layer} />}
@@ -113,7 +113,7 @@ function Section({
     <section className="flex flex-col gap-2">
       {title !== undefined && (
         <div className="flex items-center justify-between">
-          <span className={EYEBROW}>{title}</span>
+          <span className={SECTION}>{title}</span>
           {aside}
         </div>
       )}
@@ -144,7 +144,7 @@ function NameField({ layer }: { layer: Layer }) {
         e.stopPropagation()
         if (e.key === 'Enter') e.currentTarget.blur()
       }}
-      className={`${FIELD} h-8 text-sm font-semibold`}
+      className={`${FIELD} font-sans! text-sm! font-semibold`}
     />
   )
 }
@@ -152,17 +152,14 @@ function NameField({ layer }: { layer: Layer }) {
 function OpChoice({ layer }: { layer: Extract<Layer, { op: Op }> }) {
   const change = useShapeEditorStore((s) => s.change)
   return (
-    <fieldset
-      aria-label="Operation"
-      className="border-hairline border-border-subtle bg-canvas grid min-w-0 grid-cols-3 gap-0.5 rounded-md p-0.5"
-    >
+    <fieldset aria-label="Operation" className="bg-canvas grid min-w-0 grid-cols-3 gap-0.5 p-0.5">
       {(['add', 'cut', 'overlap'] as const).map((op) => (
         <button
           key={op}
           type="button"
           aria-pressed={layer.op === op}
           onClick={() => change(layer.id, (l) => ('op' in l ? { ...l, op } : l))}
-          className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-sm text-xs font-semibold ${
+          className={`inline-flex h-7 items-center justify-center gap-1.5 text-xs font-semibold ${
             layer.op === op ? OP_TONE[op] : 'text-text-secondary hover:text-text-primary'
           } ${FOCUS}`}
         >
@@ -357,7 +354,7 @@ function PlacementFields({ layer }: { layer: Exclude<Layer, ModifierLayer> }) {
               (l) => ({ ...l, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1] }) as Layer,
             )
           }
-          className={`text-text-muted hover:text-text-primary text-1xs ${FOCUS}`}
+          className={`text-text-muted hover:text-text-primary text-xs ${FOCUS}`}
         >
           Reset
         </button>
@@ -391,7 +388,7 @@ function PlacementFields({ layer }: { layer: Exclude<Layer, ModifierLayer> }) {
             type="button"
             aria-pressed={uniform}
             onClick={() => setUniform((u) => !u)}
-            className={`text-text-muted hover:text-text-primary aria-pressed:text-accent text-1xs inline-flex items-center gap-1 ${FOCUS}`}
+            className={`text-text-muted hover:text-text-primary aria-pressed:text-text-primary inline-flex items-center gap-1 text-xs ${FOCUS}`}
           >
             <Icon name="link" size="xs" />
             Uniform
@@ -622,7 +619,7 @@ function Actions({ layer }: { layer: Layer }) {
       )}
       <button
         type="button"
-        className={`${BUTTON} hover:text-danger hover:border-danger/50 flex-1 ${FOCUS}`}
+        className={`${BUTTON} hover:text-danger flex-1 ${FOCUS}`}
         onClick={() => store.removeLayer(layer.id)}
       >
         <Icon name="trash" size="sm" />

@@ -89,7 +89,7 @@ function Tip({
     <div
       ref={tip}
       aria-hidden="true"
-      className="popover tooltip-enter border-hairline border-border-hover bg-overlay text-text-secondary text-1xs pointer-events-none fixed z-60 max-w-60 rounded-lg px-2.5 py-1.5 font-medium"
+      className="popover tooltip-enter bg-floating shadow-overlay text-text-secondary pointer-events-none fixed z-60 max-w-60 px-3 py-2 text-xs"
     >
       {label}
     </div>,
