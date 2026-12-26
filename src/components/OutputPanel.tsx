@@ -5,6 +5,7 @@ import { useLit, useOutputHover } from '../stores/useOutputHover'
 import { Icon } from './ui/Icon'
 import { IconButton } from './ui/IconButton'
 import { Swap } from './ui/Swap'
+import { Tooltip } from './ui/Tooltip'
 import { PRIMARY, WARNING } from './editors/fieldStyles'
 
 /**
@@ -83,8 +84,8 @@ export function OutputPanel({
  * alone. The class goes on after the first paint, so opening a command does not flash
  * every piece at once.
  *
- * The spaces between pieces are text nodes, so selecting the line and copying it by
- * hand gives exactly the text the Copy button writes.
+ * Read and pointed at, never selected: the Copy button takes the text, and resting on a
+ * piece says what it is.
  */
 function CommandLine({ text, segments }: { text: string; segments: readonly Segment[] }) {
   const code = useRef<HTMLElement>(null)
@@ -93,14 +94,20 @@ function CommandLine({ text, segments }: { text: string; segments: readonly Segm
   }, [])
 
   return (
-    <code ref={code} className="min-w-0 font-mono text-base leading-relaxed wrap-anywhere">
+    <code
+      ref={code}
+      className="min-w-0 cursor-default font-mono text-base leading-relaxed wrap-anywhere select-none"
+    >
       {text === '' ? (
         <span className="text-text-muted">Nothing yet</span>
       ) : (
         segments.map((segment, i) => (
           <span key={`${segment.path}\u0000${segment.text}`}>
             {i > 0 && ' '}
-            <SegmentView segment={segment} />
+            {/* `inline`, so a long piece still wraps with the line. */}
+            <Tooltip label={segment.help ?? ''} delay="long" className="inline">
+              <SegmentView segment={segment} />
+            </Tooltip>
           </span>
         ))
       )}

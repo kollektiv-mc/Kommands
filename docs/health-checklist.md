@@ -485,6 +485,12 @@ it should be stable between runs.
   cannot file it. A "Move to group" menu on the row, and arrow-key reordering on a
   focused tile, would close both.
 
+**P3: The hover sentences have no keyboard path**
+
+- Resting the pointer, or holding a finger, on a title or a piece of the command shows
+  what it is. Neither takes focus, so a keyboard user without a screen reader cannot
+  reach the sentence. A field's sentence is its accessible description already.
+
 **P2: Dialogs, menus and lists are hand-written**
 
 - `.claude/rules/widgets.md` asks for the platform's control or a headless library.

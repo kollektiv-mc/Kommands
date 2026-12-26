@@ -12,6 +12,7 @@ import { useReorderFlip } from '../../lib/useReorderFlip'
 import { useLit, useOutputHover } from '../../stores/useOutputHover'
 import { Collapsible } from '../ui/Collapsible'
 import { Icon } from '../ui/Icon'
+import { Tooltip } from '../ui/Tooltip'
 import { MenuButton, type MenuItem } from '../ui/MenuButton'
 import { BUTTON, FOCUS } from './fieldStyles'
 
@@ -217,6 +218,7 @@ export default function ClauseChain({
               <StepCard
                 label={step.label}
                 name={`Step ${n}, ${step.label}`}
+                help={step.help}
                 summary={step.summary}
                 field={step.field}
                 emphasis={marked === id || dragging === id}
@@ -279,7 +281,7 @@ export default function ClauseChain({
               >
                 <Collapsible open={open}>
                   <div className="flex flex-col gap-1 pb-2">
-                    {/* Read to a screen reader, never drawn: the menu that adds a step says it. */}
+                    {/* Read to a screen reader; drawn as the tooltip on the step's keyword. */}
                     {step.help && <p className="sr-only">{step.help}</p>}
                     {renderClause(id)}
                   </div>
@@ -328,6 +330,7 @@ export default function ClauseChain({
           <StepCard
             label={tail.label}
             name={`Last step, ${tail.label}`}
+            help={tail.help}
             summary={tail.summary}
             field={tail.field}
             emphasis={false}
@@ -384,6 +387,7 @@ function Rail({
 function StepCard({
   label,
   name,
+  help,
   summary,
   field,
   emphasis,
@@ -394,6 +398,8 @@ function StepCard({
   label: string
   /** The card's accessible name, which says "step" as the visible numbering does. */
   name: string
+  /** What the step does, in one sentence. */
+  help?: string
   summary: string
   field: Path
   emphasis: boolean
@@ -415,9 +421,11 @@ function StepCard({
         onPointerLeave={() => hover(null)}
       >
         {handle}
-        <span className="bg-hover text-text-primary shrink-0 px-2 py-0.5 font-mono text-xs font-semibold">
-          {label}
-        </span>
+        <Tooltip label={help ?? ''} delay="long">
+          <span className="bg-hover text-text-primary shrink-0 cursor-default px-2 py-0.5 font-mono text-xs font-semibold select-none">
+            {label}
+          </span>
+        </Tooltip>
         <code className="text-text-secondary fade-end min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap">
           {summary}
         </code>

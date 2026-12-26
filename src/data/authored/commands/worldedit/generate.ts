@@ -77,17 +77,15 @@ export const generate: CommandDefinition = {
     // The pattern's rows and the expression need more than a standard column, and the
     // preview reads better large.
     width: 'wide',
-    summary:
-      'Fills the selection with a shape, placing a block wherever the expression is true. ' +
-      'x, y and z run from -1 to 1 across the selection unless an origin mode says otherwise.',
+    summary: 'Fill the selection with a shape described by an expression.',
     arguments: {
       pattern: {
         label: 'Blocks',
-        help: 'What to place. Several blocks share the shape by relative chance.',
+        help: 'The blocks to build the shape from.',
       },
       expression: {
         label: 'Expression',
-        help: 'Truthy places a block. A sphere is x^2+y^2+z^2 < 1.',
+        help: 'The formula that decides where a block is placed.',
       },
     },
   },

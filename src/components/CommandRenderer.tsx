@@ -15,6 +15,7 @@ import {
   child,
   choiceSelection,
   instance,
+  literalChains,
   NO_BRANCH,
   repeatInstances,
   type InstanceId,
@@ -35,13 +36,18 @@ import { TileGrid } from './TileGrid'
 import { AnimatedHeight } from './ui/AnimatedHeight'
 import { Segmented } from './ui/Segmented'
 import { Switch } from './ui/Switch'
+import { Tooltip } from './ui/Tooltip'
 import {
   argumentPresentation,
   branchLabel,
   chainTail,
   choiceControl,
   choiceLabel,
+  CHOICE_HELP,
+  FLAGS_HELP,
+  keywordHelp,
   NO_BRANCH_LABEL,
+  REF_HELP,
 } from '../schema/presentation'
 import { Listbox } from './ui/Listbox'
 // Type-only, so it is erased and the chain's chunk stays lazy.
@@ -385,17 +391,6 @@ function SequenceView(props: NodeViewProps & { node: Extract<Node, { kind: 'sequ
   )
 }
 
-/** The keywords above each child of a sequence: the chain so far, plus every keyword before it. */
-function literalChains(nodes: readonly Node[], start: readonly string[]): (readonly string[])[] {
-  const chains: (readonly string[])[] = []
-  let chain = start
-  for (const n of nodes) {
-    chains.push(chain)
-    if (n.kind === 'literal') chain = [...chain, n.token]
-  }
-  return chains
-}
-
 /**
  * A Choice: a row that picks the branch, and the chosen branch's rows under it.
  *
@@ -454,11 +449,14 @@ function ChoicePicker(props: NodeViewProps & { node: Extract<Node, { kind: 'choi
   const options = branchOptions(node, scope.ui, literals)
   const pick = (next: string) => actions.setChoice(path, Number(next))
   const control = choiceControl(options.map((o) => o.label))
+  const label = choiceLabel(node, inClause === true)
   return (
     <Row field={path}>
       <div className="pt-1.5">
         <span id={labelId} className={ARG_LABEL}>
-          {choiceLabel(node, inClause === true)}
+          <Tooltip label={CHOICE_HELP[label]} delay="long">
+            {label}
+          </Tooltip>
         </span>
       </div>
       <div className="flex min-w-0 items-start">
@@ -588,7 +586,7 @@ function chainEnding(
   const common = { ...props, literals: [...props.literals, label], nested: false, tail: undefined }
   return {
     label,
-    help: scope.ui?.clauses?.[label]?.help,
+    help: keywordHelp(scope.ui, label, props.literals),
     summary: pieces
       .slice(1)
       .map((p) => p.text)
@@ -614,7 +612,9 @@ function FlagsView({
     <Row field={path}>
       <div className="pt-1.5">
         <span id={labelId} className={ARG_LABEL}>
-          Flags
+          <Tooltip label={FLAGS_HELP} delay="long">
+            Flags
+          </Tooltip>
         </span>
       </div>
       <fieldset aria-labelledby={labelId} className="flex min-w-0 flex-wrap gap-x-5 gap-y-2 pt-1.5">
@@ -686,7 +686,9 @@ function RefView(
     <Row field={path}>
       <div className="pt-1.5">
         <span id={labelId} className={ARG_LABEL}>
-          Command
+          <Tooltip label={REF_HELP} delay="long">
+            Command
+          </Tooltip>
         </span>
       </div>
       <div className="flex min-w-0 items-start">
@@ -840,7 +842,9 @@ function ArgumentView({
   const group = type.labelling === 'group'
   const labelText = (
     <>
-      {presentation?.label ?? node.name}
+      <Tooltip label={presentation?.help ?? ''} delay="long">
+        {presentation?.label ?? node.name}
+      </Tooltip>
       {/* An optional argument a later value makes the output write is required now. */}
       {node.optional && (
         <span className={OPTIONAL}>{forced === undefined ? 'optional' : 'required'}</span>
@@ -875,8 +879,8 @@ function ArgumentView({
             {labelText}
           </label>
         )}
-        {/* Read to a screen reader as the field's description, never drawn: the editor
-            carries no help text, and what a field means belongs in the docs. */}
+        {/* Read to a screen reader as the field's description, and drawn only as the
+            tooltip on its name: the editor carries no other help text. */}
         {presentation?.help && (
           <span id={helpId} className="sr-only">
             {presentation.help}

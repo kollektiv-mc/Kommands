@@ -739,7 +739,9 @@ body {
   }
 }
 
+/* One line where the window has room for it, and never wider than the window. */
 .tooltip-enter {
+  max-width: min(var(--spacing) * 96, 100vw - var(--popover-gap) * 2);
   animation: tooltip-in var(--duration-fast) var(--ease-standard);
 }
 

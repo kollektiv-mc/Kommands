@@ -122,7 +122,7 @@ export function Palette({ onAdd }: { onAdd: (layer: Layer) => void }) {
                   return (
                     <div key={entry.key} className={entry.wide ? 'col-span-2 flex' : 'flex'}>
                       {entry.tip ? (
-                        <Tooltip label={entry.tip} className="w-full">
+                        <Tooltip label={entry.tip} className="inline-flex w-full">
                           {button}
                         </Tooltip>
                       ) : (

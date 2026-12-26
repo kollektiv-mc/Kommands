@@ -36,9 +36,11 @@ Find the entry in `src/data/generated/<version>/commands.json` and read its node
 met a parser with no authored editor. Either accept the text field for now, or add
 the editor (below).
 
-**3. Add presentation metadata** in `src/data/authored/ui/<command>.ts` — labels,
-argument grouping, help text. Derivation cannot produce these; Brigadier has no
-human-facing strings.
+**3. Add presentation metadata** in `src/data/authored/ui/` — labels, argument
+grouping, help text. Derivation cannot produce these; Brigadier has no human-facing
+strings. The command, each argument and each keyword needs one neutral sentence, shown
+when the pointer rests on it in the command line or on its title in the form.
+`ui.test.ts` lists every part without one.
 
 **4. Check the route.** There is nothing to add: `/c/$commandId` resolves any
 definition in the generated set, so `/c/vanilla:give` works the moment the skeleton
@@ -101,7 +103,9 @@ dialects. A new type is only warranted for genuinely new input semantics.
 
 **5. Register the definition** in the authored index.
 
-**6. Add tests and run `/suite-kit:health`.**
+**6. Add presentation metadata** in the definition's `ui`, as in step 3 of path A.
+
+**7. Add tests and run `/suite-kit:health`.**
 
 ---
 

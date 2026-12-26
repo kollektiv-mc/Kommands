@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { CommandWorkbench } from './CommandWorkbench'
@@ -159,6 +159,37 @@ test('hovering a piece of the output lights the row that set it, and the other w
 
   await user.hover(row)
   expect(piece.classList.contains('segment-lit')).toBe(true)
+})
+
+test('resting on a command piece or a title explains it', () => {
+  vi.useFakeTimers()
+  try {
+    render(<CommandWorkbench definition={withUi(GIVE)} version={v1_21_1} registries={registries} />)
+    const tooltip = () => document.querySelector('.tooltip-enter')?.textContent
+    const code = document.querySelector('code')!
+
+    for (const [target, help] of [
+      [within(code).getByText('/give'), 'Give an item to one or more players.'],
+      [within(code).getByText('@p'), 'Who receives the item.'],
+      [screen.getByText('Recipients'), 'Who receives the item.'],
+    ] as const) {
+      fireEvent.pointerOver(target, { pointerType: 'mouse' })
+      act(() => void vi.advanceTimersByTime(900))
+      expect(tooltip()).toBeUndefined()
+      act(() => void vi.advanceTimersByTime(100))
+      expect(tooltip()).toBe(help)
+      fireEvent.pointerOut(target, { pointerType: 'mouse' })
+      expect(tooltip()).toBeUndefined()
+
+      fireEvent.pointerDown(target, { pointerType: 'touch' })
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(tooltip()).toBe(help)
+      fireEvent.pointerOut(target, { pointerType: 'touch' })
+      expect(tooltip()).toBeUndefined()
+    }
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('switching to another command does not carry the previous values over', async () => {
