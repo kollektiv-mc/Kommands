@@ -65,7 +65,8 @@ describe('Combobox', () => {
     const user = userEvent.setup()
     render(<Harness limit={2} />)
     await user.click(screen.getByRole('button', { name: 'Item: show suggestions' }))
-    expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(2)
+    // Base UI opens from the button on the next frame.
+    expect(within(await screen.findByRole('listbox')).getAllByRole('option')).toHaveLength(2)
     expect(screen.getByText(/Showing 2 of 4. Keep typing to narrow it./)).toBeDefined()
   })
 
