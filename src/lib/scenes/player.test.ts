@@ -45,16 +45,16 @@ test('reduced motion shows the Konnekt scene finished and holds it', async () =>
   expect(started).toEqual([0])
   const v = KONNEKT_VARIANTS[0]
   const pick = SCENE_COMMANDS[v.pick]
-  expect(text('.kn-cmd.linked b')).toContain(pick.name)
-  expect(text('.kn-console div').slice(-2)).toEqual([`> ${pick.command.slice(1)}`, pick.response])
-  expect(host.querySelector('.kn-cmd.linked')?.closest('.sc-win')?.className).toContain('front')
+  expect(text('.kn-cmds .kn-row span')).toContain(pick.name)
+  expect(text('.kn-console span').slice(-2)).toEqual([`> ${pick.command.slice(1)}`, pick.response])
+  expect(host.querySelector('.kn-cmds')?.closest('.sc-win')?.className).toContain('front')
 })
 
 test('the linked command joins Linked to Konnekt in Kommands', async () => {
   await play()
   const linked = host.querySelector('.sc-linked')
   expect(linked?.querySelector('.sc-count')?.textContent).toBe('2')
-  expect(linked?.querySelector('.sc-row b')?.textContent).toBe(
+  expect(linked?.querySelector('.sc-row span')?.textContent).toBe(
     SCENE_COMMANDS[KONNEKT_VARIANTS[0].pick].name,
   )
 })
@@ -65,10 +65,10 @@ test('the saved command lands first, then is grouped and tagged', async () => {
   await settle()
   expect(started).toEqual([0, 1])
   expect(host.querySelector('.sc-tile')?.textContent).toContain('Welcome')
-  expect(host.querySelector('.sc-km-total')?.textContent).toBe('6 saved')
+  expect(host.querySelector('.sc-saved-bar .sc-count')?.textContent).toBe('6')
   const events = host.querySelector('[data-group="Events"]')
   expect(events?.querySelector('.sc-count')?.textContent).toBe('2')
-  expect(events?.nextElementSibling?.textContent).toContain('#join')
+  expect(events?.nextElementSibling?.textContent).toContain('join')
   expect(host.querySelector('[data-group="Ungrouped"]')).toBeNull()
 })
 
@@ -78,10 +78,9 @@ test('a tab replays its scene with the next variant', async () => {
     p.jump(0)
     await settle()
   }
-  // The last variant runs the command from a Scheduler graph instead.
-  const sched = host.querySelector('.kn-sched')
-  expect(sched?.className).toContain('armed')
-  expect(sched?.querySelector('.kn-field')?.textContent).toBe(
+  // The last variant runs the command from a schedule instead.
+  expect(host.querySelector('.kn-switch')?.textContent).toBe('On')
+  expect(host.querySelector('.kn-field')?.textContent).toBe(
     SCENE_COMMANDS[KONNEKT_VARIANTS[4].pick].name,
   )
   expect(host.querySelectorAll('.sc-win')).toHaveLength(2)

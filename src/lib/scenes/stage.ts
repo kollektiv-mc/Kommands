@@ -1,16 +1,24 @@
 /**
- * A scene's stage: a fixed 960 × 600 desktop, scaled to its box, where app windows
+ * A scene's stage: a fixed 800 × 500 desktop, scaled to its box, where app windows
  * open and close and a cursor moves between them.
  *
- * Every position here is in that logical space, so a scene is written once in the
- * prototype's coordinates and plays the same at any width. A scene drives it through
- * `Stage`: move the cursor to an element or a point, click, type into an element,
- * open a window, bring one forward.
+ * Every position here is in that logical space, so a scene is written once and plays the
+ * same at any width. A scene drives it through `Stage`: move the cursor to an element or
+ * a point, click, type into an element, open a window, bring one forward.
  */
-import { cursorIcon, el, findAll, type Clock } from '../hero/dom'
+import {
+  EASE,
+  cursorIcon,
+  el,
+  fadeIn,
+  fastMs,
+  findAll,
+  flipMove,
+  panelMs,
+  type Clock,
+} from '../hero/dom'
 
-export const STAGE_W = 960
-export const STAGE_H = 600
+export const STAGE_W = 800
 
 export type Point = [number, number]
 
@@ -23,7 +31,8 @@ export interface Box {
 }
 
 /** The cursor starts, and returns at each scene, at the stage's lower right. */
-const CURSOR_HOME: Point = [900, 560]
+const CURSOR_HOME: Point = [740, 460]
+const TYPE_MS = 28
 
 export interface Stage {
   root: HTMLElement
@@ -33,11 +42,14 @@ export interface Stage {
   centre: (target: Element) => Point
   /** Replace the stage's windows; those not marked `opening` open at once. */
   mount: (...windows: HTMLElement[]) => void
-  to: (target: Element | Point, ms?: number) => Promise<void>
+  /** Move the cursor; what it lands on shows its hover state, as it would in the app. */
+  to: (target: Element | Point) => Promise<void>
   click: () => Promise<void>
-  type: (target: HTMLElement, text: string, ms?: number) => Promise<void>
+  type: (target: HTMLElement, text: string) => Promise<void>
   open: (win: HTMLElement) => Promise<void>
-  raise: (front: HTMLElement, back: HTMLElement) => void
+  raise: (front: HTMLElement, back: HTMLElement) => Promise<void>
+  /** Change the page and slide `els` from where they were. */
+  slide: (els: HTMLElement[], mutate: () => void) => void
 }
 
 /** A window on the stage, placed at `box`; `opening` holds it closed until `open`. */
@@ -52,9 +64,10 @@ export function stageWindow(box: Box, className: string, content: HTMLElement): 
 
 export function stage(root: HTMLElement, c: Clock): Stage {
   const cursor = el('div', 'sc-cursor', cursorIcon())
-  let pos: Point = CURSOR_HOME
-  const place = () => {
-    cursor.style.transform = `translate(${pos[0] - 3}px, ${pos[1] - 2}px)`
+  let under: Element | null = null
+  const place = ([x, y]: Point, ms: number) => {
+    cursor.style.transition = `transform ${c.fast ? 0 : ms}ms ${EASE}, opacity ${fastMs()}ms`
+    cursor.style.transform = `translate(${x - 3}px, ${y - 2}px)`
   }
   const scale = () => root.getBoundingClientRect().width / STAGE_W || 1
 
@@ -72,9 +85,7 @@ export function stage(root: HTMLElement, c: Clock): Stage {
     centre,
     mount(...windows) {
       root.replaceChildren(...windows, cursor)
-      cursor.style.transitionDuration = '0ms'
-      pos = CURSOR_HOME
-      place()
+      place(CURSOR_HOME, 0)
       if (c.fast) {
         windows.forEach((w) => w.classList.remove('opening'))
         return
@@ -83,54 +94,62 @@ export function stage(root: HTMLElement, c: Clock): Stage {
       open.forEach((w) => w.classList.add('opening'))
       void root.offsetWidth
       open.forEach((w) => w.classList.remove('opening'))
+      fadeIn(cursor)
     },
-    async to(target, ms = 650) {
-      pos = Array.isArray(target) ? target : centre(target)
-      cursor.style.transitionDuration = c.fast ? '0ms' : `${ms}ms`
-      place()
-      await c.wait(ms)
+    async to(target) {
+      const ms = 1.4 * panelMs()
+      place(Array.isArray(target) ? target : centre(target), ms)
+      // The curve is most of the way there by now, so the pointer is over it.
+      await c.wait(0.4 * ms)
+      under?.classList.remove('hover')
+      under = Array.isArray(target) ? null : target.closest('.sc-hot')
+      under?.classList.add('hover')
+      await c.wait(0.6 * ms)
     },
     async click() {
+      const pressed = under
       cursor.classList.add('down')
-      if (!c.fast) {
-        const ripple = el('div', 'sc-ripple')
-        ripple.style.left = `${pos[0]}px`
-        ripple.style.top = `${pos[1]}px`
-        root.append(ripple)
-        ripple.addEventListener('animationend', () => ripple.remove())
-      }
-      await c.wait(140)
+      pressed?.classList.add('press')
+      await c.wait(90)
       cursor.classList.remove('down')
-      await c.wait(80)
+      pressed?.classList.remove('press')
+      await c.wait(60)
     },
-    async type(target, text, ms = 38) {
-      if (c.fast) {
-        target.textContent = text
-        return
-      }
-      for (let i = 1; i <= text.length; i++) {
-        target.textContent = text.slice(0, i)
-        await c.wait(ms)
-      }
-    },
+    type: (target, text) =>
+      c.tween(text.length * TYPE_MS, (t) => {
+        target.textContent = text.slice(0, Math.ceil(t * text.length))
+      }),
     async open(win) {
-      if (c.fast) return win.classList.remove('opening')
-      await c.wait(550)
+      if (!c.fast) await c.wait(0.5 * panelMs())
       win.classList.remove('opening')
-      await c.wait(850)
+      await c.wait(panelMs())
     },
-    raise(front, back) {
+    async raise(front, back) {
+      // A picture of it fades in over the other window, and it changes places behind
+      // that. The two would otherwise swap in one frame where they overlap.
+      const rising = front.cloneNode(true) as HTMLElement
+      rising.classList.replace('back', 'rising')
+      if (!c.fast) {
+        cursor.before(rising)
+        fadeIn(rising)
+      }
       back.classList.replace('front', 'back')
+      await c.wait(fastMs())
+      front.style.transition = 'none'
       front.classList.replace('back', 'front')
+      void front.offsetWidth
+      front.style.transition = ''
+      rising.remove()
     },
+    slide: (els, mutate) => flipMove(els, mutate, c.fast, scale()),
   }
 }
 
 /** Every window leaves before the next scene's arrive. */
-export async function closeAll(root: HTMLElement, c: Clock, ms: number) {
+export async function closeAll(root: HTMLElement, c: Clock) {
   const windows = findAll(root, '.sc-win')
   if (c.fast || windows.length === 0) return
   windows.forEach((w) => w.classList.add('closing'))
   findAll(root, '.sc-cursor').forEach((k) => k.classList.add('gone'))
-  await c.wait(ms)
+  await c.wait(fastMs())
 }

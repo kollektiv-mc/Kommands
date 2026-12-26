@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { createEvent, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '../../test-router'
 import { DownloadPage } from './DownloadPage'
@@ -47,6 +47,15 @@ test('Linux opens in place into its two builds', async () => {
   expect(linux.getAttribute('aria-expanded')).toBe('true')
   expect(binary?.hasAttribute('tabindex')).toBe(false)
   expect(binary?.getAttribute('href')).toBe(`${SNAPSHOT}/download/snapshot/kommands-linux-amd64`)
+})
+
+test('a double click on Linux does not follow the build under it', async () => {
+  await renderWithRouter(<DownloadPage />, '/download')
+  const rpm = screen.getByText('Linux RPM').closest('a')
+  if (!rpm) throw new Error('no RPM link')
+  const second = createEvent.click(rpm, { detail: 2 })
+  fireEvent(rpm, second)
+  expect(second.defaultPrevented).toBe(true)
 })
 
 test('the header leads back to the dashboard', async () => {

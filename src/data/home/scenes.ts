@@ -89,6 +89,9 @@ const COMMANDS = {
   },
 } satisfies Record<string, SceneCommand>
 
+/** The version every tile in the pictured dashboards shows. */
+export const SCENE_VERSION = '1.21.1'
+
 export type SceneCommandKey = keyof typeof COMMANDS
 
 export const SCENE_COMMANDS: Record<SceneCommandKey, SceneCommand> = COMMANDS
@@ -117,27 +120,25 @@ export const CONSOLE_LOG: ConsoleLine[] = [
   ['', '<frogipogi> the nether portal at spawn is broken again'],
 ]
 
-export const PLAYERS = ['Snadrochka', 'crocodealer420', 'frogipogi', 'ceramichello']
+/** Who is on, and for how long. */
+export const PLAYERS: [string, string][] = [
+  ['Snadrochka', '3 h 10 min'],
+  ['crocodealer420', '3 h 8 min'],
+  ['frogipogi', '52 min'],
+  ['ceramichello', '16 min'],
+]
 
 export const SERVERS = ['Survival', 'Creative', 'Event']
 
-/** Konnekt's tiles in the sidebar list, and the buttons its Commands tile starts with. */
-export const KONNEKT_TILES = [
-  'Console',
-  'Overview',
-  'Players',
-  'Commands',
-  'Performance',
-  'Scheduler',
-  'Worlds',
-  'Backups',
+/** What Konnekt's Commands tile and its Scheduler offer before anything is linked. */
+export const KONNEKT_COMMANDS: [string, string][] = [
+  ['Save All', 'save-all'],
+  ['TPS', 'tps'],
 ]
-export const KONNEKT_BUTTONS = ['Start', 'Stop', 'Restart', 'Force Stop', 'Save All', 'TPS']
-export const SCHEDULER_COMMANDS = ['Start Server', 'Stop Server', 'Save All', 'Set Day']
 
 /**
  * Konnekt's tile layouts, as grid areas: `con` console, `cmd` commands, `pl` players,
- * `ov` overview, `pf` performance, `sch` scheduler.
+ * `ov` overview, `pf` performance, `sch` a schedule.
  */
 export type KonnektLayout = 'console' | 'overview' | 'split' | 'scheduler'
 
@@ -204,9 +205,8 @@ export const SAVED_VARIANTS: SavedVariant[] = [
     base: ['kit', 'nightVision', 'dome', 'clear', 'keep'],
     generator: '/tellraw',
     fields: [
-      ['targets', '@a'],
-      ['message', 'Welcome back'],
-      ['color', 'gold'],
+      ['Recipients', '@a'],
+      ['Message', 'Welcome back'],
     ],
     group: 'Events',
     tag: 'join',
@@ -218,7 +218,7 @@ export const SAVED_VARIANTS: SavedVariant[] = [
     fields: [
       ['as', '@a'],
       ['at', '@s'],
-      ['run', 'particle flame ~ ~1 ~'],
+      ['run', 'particle flame ~ ~1 ~ 0.3 0.3 0.3 0.01 10'],
     ],
     group: 'Effects',
     tag: 'particles',
@@ -228,8 +228,8 @@ export const SAVED_VARIANTS: SavedVariant[] = [
     base: ['dome', 'clear', 'pyramid', 'keep', 'kit'],
     generator: '//generate',
     fields: [
-      ['pattern', 'oak_planks'],
-      ['expression', 'sqrt(x^2+z^2)<(1-y)/2'],
+      ['Blocks', 'oak_planks'],
+      ['Expression', 'sqrt(x^2+z^2)<(1-y)/2'],
     ],
     group: 'Builds',
     tag: 'castle',
@@ -239,23 +239,19 @@ export const SAVED_VARIANTS: SavedVariant[] = [
     base: ['welcome', 'nightVision', 'ring', 'morning', 'flame'],
     generator: '/give',
     fields: [
-      ['targets', '@p'],
-      ['item', 'diamond_sword'],
-      ['enchantments', 'sharpness 5'],
-      ['count', '1'],
+      ['Recipients', '@p'],
+      ['Item stack', 'diamond_sword'],
+      ['Count', '1'],
     ],
     group: 'Kits',
     tag: 'spawn',
   },
 ]
 
-/** The date a command saved during a scene carries. */
-export const SAVED_TODAY = '14 Nov 2026'
-
 /** Each scene's tab label and how long it plays before the next. */
 export const SCENES = [
-  { id: 'konnekt', label: 'Konnekt', ms: 11500 },
-  { id: 'saved', label: 'Saved commands', ms: 13000 },
+  { id: 'konnekt', label: 'Konnekt', ms: 7000 },
+  { id: 'saved', label: 'Saved commands', ms: 9000 },
 ] as const
 
 export type SceneId = (typeof SCENES)[number]['id']

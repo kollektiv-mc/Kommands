@@ -1,5 +1,4 @@
 import type {
-  ArgColour,
   ExprPiece,
   Handle,
   HeroArg,
@@ -22,43 +21,30 @@ import { BLOCK_COLOURS } from '../authored/block-colours'
 const drags = (...each: [string, number, Handle][]): HeroShape['drags'] => each
 
 /** An argument picked from a list, typed into a field, or stepped. */
-const pick = (
-  colour: ArgColour,
-  label: string,
-  value: string,
-  more?: Partial<HeroArg>,
-): HeroArg => ({
+const pick = (label: string, value: string, more?: Partial<HeroArg>): HeroArg => ({
   kind: 'arg',
-  colour,
   label,
   value,
   dropdown: true,
   ...more,
 })
-const field = (
-  colour: ArgColour,
-  label: string,
-  value: string,
-  more?: Partial<HeroArg>,
-): HeroArg => ({ kind: 'arg', colour, label, value, ...more })
-const step = (colour: ArgColour, label: string, value: string): HeroArg => ({
+const field = (label: string, value: string, more?: Partial<HeroArg>): HeroArg => ({
   kind: 'arg',
-  colour,
+  label,
+  value,
+  ...more,
+})
+const step = (label: string, value: string): HeroArg => ({
+  kind: 'arg',
   label,
   value,
   stepper: true,
 })
-/** A step of `/execute`: typed as `keyword value`, shown as a tile beside the command. */
-const link = (
-  colour: ArgColour,
-  keyword: string,
-  value: string,
-  more?: Partial<HeroArg>,
-): HeroArg => ({
+/** A step of `/execute`: typed as `keyword value`, and one row of its steps. */
+const link = (keyword: string, value: string, more?: Partial<HeroArg>): HeroArg => ({
   kind: 'arg',
-  colour,
-  value: `${keyword} ${value}`,
-  step: { keyword, value, run: keyword === 'run' },
+  keyword,
+  value,
   ...more,
 })
 const literal = (text: string) => ({ kind: 'literal', text }) as const
@@ -286,12 +272,11 @@ export const HERO_SHAPES: readonly HeroShape[] = RESIZE.flatMap((v, i) => {
   return cut ? [v, cut] : [v]
 })
 
-/** A command that grows into tiles. */
-const tiles = (...parts: HeroPart[]): HeroCommand => ({ tiles: true, parts })
-/** An `/execute` chain, its steps laid out beside it. */
+/** A command whose arguments become tiles. */
+const tiles = (...parts: HeroPart[]): HeroCommand => ({ layout: 'tiles', parts })
+/** An `/execute` chain, its steps one under another. */
 const chain = (...steps: HeroArg[]): HeroCommand => ({
-  tiles: false,
-  viz: 'chain',
+  layout: 'steps',
   parts: [literal('/execute'), ...steps],
 })
 
@@ -300,18 +285,18 @@ const give = (to: HeroArg, item: string, raw: string, chips: HeroChip[], count =
   tiles(
     literal('/give'),
     to,
-    pick(2, 'Item stack', item, { raw, chips, add: '+ Add component' }),
-    step(4, 'Count', count),
+    pick('Item stack', item, { raw, chips, add: 'Add component' }),
+    step('Count', count),
   )
 
 // Item components in 1.21.1's shape: `enchantments` keeps its `levels` wrapper and a
 // `custom_name` is a JSON string (docs/minecraft-versions.md, both changed in 1.21.5).
 const GIVE: HeroSlot = [
-  give(pick(1, 'Recipients', '@p'), 'diamond_sword', '[enchantments={levels:{sharpness:5}}]', [
+  give(pick('Recipients', '@p'), 'diamond_sword', '[enchantments={levels:{sharpness:5}}]', [
     { name: 'enchantments', value: 'sharpness 5' },
   ]),
   give(
-    field(1, 'Recipients', '@a', {
+    field('Recipients', '@a', {
       raw: '[team=blue]',
       chips: [{ name: 'team', value: 'blue', dropdown: true }],
     }),
@@ -323,14 +308,14 @@ const GIVE: HeroSlot = [
     ],
   ),
   give(
-    field(1, 'Recipients', 'Snadrochka'),
+    field('Recipients', 'Snadrochka'),
     'potion',
     '[potion_contents={potion:"minecraft:strong_swiftness"}]',
     [{ name: 'potion_contents', value: 'strong_swiftness', dropdown: true }],
     '3',
   ),
   give(
-    pick(1, 'Recipients', '@p'),
+    pick('Recipients', '@p'),
     'trident',
     `[custom_name='"Stormcaller"',enchantments={levels:{loyalty:3,channeling:1}}]`,
     [
@@ -342,74 +327,71 @@ const GIVE: HeroSlot = [
 
 const GENERATE: HeroSlot = [
   {
-    tiles: true,
-    viz: 'shape',
+    layout: 'shape',
     parts: [
       literal('//generate'),
-      { kind: 'arg', colour: 1, label: 'Blocks', value: '', swatch: 'block' },
-      field(2, 'Expression', ''),
+      { kind: 'arg', label: 'Blocks', value: '', swatch: 'block' },
+      field('Expression', ''),
     ],
   },
 ]
 
 const EXECUTE: HeroSlot = [
   chain(
-    link(1, 'as', '@a', { append: '[team=red]' }),
-    link(2, 'at', '@s'),
-    link(3, 'if', 'block ~ ~-1 ~ magma_block'),
-    link(1, 'unless', 'entity @s[gamemode=creative]', { late: true }),
-    link(4, 'run', 'effect give @s fire_resistance 5'),
+    link('as', '@a', { append: '[team=red]' }),
+    link('at', '@s'),
+    link('if', 'block ~ ~-1 ~ magma_block'),
+    link('unless', 'entity @s[gamemode=creative]', { late: true }),
+    link('run', 'effect give @s fire_resistance 5'),
   ),
   chain(
-    link(1, 'as', '@a', { append: '[tag=builder]' }),
-    link(2, 'store', 'result score @s height'),
-    link(3, 'if', 'dimension minecraft:overworld', { late: true }),
-    link(4, 'run', 'data get entity @s Pos[1]'),
+    link('as', '@a', { append: '[tag=builder]' }),
+    link('store', 'result score @s height'),
+    link('if', 'dimension minecraft:overworld', { late: true }),
+    link('run', 'data get entity @s Pos[1]'),
   ),
   chain(
-    link(1, 'as', '@a', { append: '[gamemode=survival]' }),
-    link(2, 'at', '@s'),
-    link(3, 'if', 'items entity @s weapon.mainhand torch'),
-    link(1, 'positioned', 'over motion_blocking_no_leaves', { late: true }),
-    link(4, 'run', 'setblock ~ ~ ~ torch'),
+    link('as', '@a', { append: '[gamemode=survival]' }),
+    link('at', '@s'),
+    link('if', 'items entity @s weapon.mainhand torch'),
+    link('positioned', 'over motion_blocking_no_leaves', { late: true }),
+    link('run', 'setblock ~ ~ ~ torch'),
   ),
 ]
 
 const EFFECT: HeroSlot = [
   tiles(
     literal('/effect give'),
-    pick(1, 'Targets', '@a'),
+    pick('Targets', '@a'),
     // The swatch is the effect's particle colour in 1.21.1 (MobEffects.SPEED, 0x33ebff).
-    pick(2, 'Effect', 'speed', { swatch: '#33ebff' }),
-    step(3, 'Seconds', '30'),
-    step(4, 'Amplifier', '1'),
-    pick(1, 'Hide particles', 'true'),
+    pick('Effect', 'speed', { swatch: '#33ebff' }),
+    step('Seconds', '30'),
+    step('Amplifier', '1'),
+    pick('Hide particles', 'true'),
   ),
 ]
 
 const PLAYSOUND: HeroSlot = [
   tiles(
     literal('/playsound'),
-    pick(1, 'Sound', 'block.note_block.bell'),
-    pick(2, 'Source', 'master'),
-    pick(3, 'Targets', '@a'),
-    field(4, 'Position', '~ ~ ~'),
-    step(1, 'Volume', '1'),
-    step(2, 'Pitch', '2'),
-    step(3, 'Min volume', '0.5'),
+    pick('Sound', 'block.note_block.bell'),
+    pick('Source', 'master'),
+    pick('Targets', '@a'),
+    field('Position', '~ ~ ~'),
+    step('Volume', '1'),
+    step('Pitch', '2'),
+    step('Min volume', '0.5'),
   ),
 ]
 
 /** An NBT compound shown as its tags, one dropdown each. */
-const nbt = (colour: ArgColour, label: string, raw: string, tags: [string, string][]): HeroArg => ({
+const nbt = (label: string, raw: string, tags: [string, string][]): HeroArg => ({
   kind: 'arg',
-  colour,
   label,
   value: '',
   raw,
-  chipsOnly: true,
   chips: tags.map(([name, value]) => ({ name, value, dropdown: true })),
-  add: '+ Add tag',
+  add: 'Add tag',
 })
 
 // `/data`'s NBT as a list of tags, and a selector's filters as dropdowns under it, are
@@ -418,24 +400,24 @@ const nbt = (colour: ArgColour, label: string, raw: string, tags: [string, strin
 const DATA: HeroSlot = [
   tiles(
     literal('/data merge'),
-    pick(1, 'Target type', 'entity'),
-    field(2, 'Target', '@n', {
+    pick('Target type', 'entity'),
+    field('Target', '@n', {
       raw: '[type=zombie]',
       chips: [{ name: 'type', value: 'zombie', dropdown: true }],
     }),
-    nbt(3, 'NBT', '{NoAI:1b,Silent:1b}', [
+    nbt('NBT', '{NoAI:1b,Silent:1b}', [
       ['NoAI', 'true'],
       ['Silent', 'true'],
     ]),
   ),
   tiles(
     literal('/data modify'),
-    pick(1, 'Target type', 'block'),
-    field(2, 'Position', '~ ~-1 ~'),
-    field(3, 'Path', 'Items'),
-    pick(4, 'Mode', 'append'),
-    pick(1, 'Source', 'value'),
-    nbt(2, 'Value', '{Slot:4b,id:"minecraft:diamond",count:3}', [
+    pick('Target type', 'block'),
+    field('Position', '~ ~-1 ~'),
+    field('Path', 'Items'),
+    pick('Mode', 'append'),
+    pick('Source', 'value'),
+    nbt('Value', '{Slot:4b,id:"minecraft:diamond",count:3}', [
       ['Slot', '4'],
       ['id', 'diamond'],
       ['count', '3'],
@@ -443,51 +425,47 @@ const DATA: HeroSlot = [
   ),
   tiles(
     literal('/data modify'),
-    pick(1, 'Target type', 'storage'),
-    field(2, 'Target', 'kommands:shop'),
-    field(3, 'Path', 'stock'),
-    pick(4, 'Mode', 'append'),
-    pick(1, 'Source', 'from'),
-    pick(2, 'Source type', 'entity'),
-    field(3, 'Entity', 'crocodealer420'),
-    field(4, 'Source path', 'SelectedItem'),
+    pick('Target type', 'storage'),
+    field('Target', 'kommands:shop'),
+    field('Path', 'stock'),
+    pick('Mode', 'append'),
+    pick('Source', 'from'),
+    pick('Source type', 'entity'),
+    field('Entity', 'crocodealer420'),
+    field('Source path', 'SelectedItem'),
   ),
 ]
 
 const PARTICLE: HeroSlot = [
   tiles(
     literal('/particle'),
-    pick(1, 'Particle', 'flame'),
-    field(2, 'Position', '~ ~1 ~'),
-    field(3, 'Delta', '0.3 0.5 0.3'),
-    step(4, 'Speed', '0.02'),
-    step(1, 'Count', '40'),
-    pick(2, 'Mode', 'force'),
-    pick(3, 'Viewers', '@a'),
+    pick('Particle', 'flame'),
+    field('Position', '~ ~1 ~'),
+    field('Delta', '0.3 0.5 0.3'),
+    step('Speed', '0.02'),
+    step('Count', '40'),
+    pick('Mode', 'force'),
+    pick('Viewers', '@a'),
   ),
 ]
 
 /** A mask as the Palette Editor shows it: its include, exclude and chance as chips. */
 const mask = (raw: string, chips: HeroChip[]): HeroArg => ({
   kind: 'arg',
-  colour: 2,
   label: 'Blocks to touch',
   value: '',
   raw,
-  chipsOnly: true,
   chips,
-  add: '+ rule',
+  add: 'Add rule',
 })
 /** A pattern as its blocks, each with its relative chance: typed `3%stone,1%dirt`. */
-const place = (colour: ArgColour, ...blocks: [number, string][]): HeroArg => ({
+const place = (...blocks: [number, string][]): HeroArg => ({
   kind: 'arg',
-  colour,
   label: 'Place',
   value: '',
   raw: blocks.map(([weight, block]) => `${weight}%${block}`).join(','),
-  chipsOnly: true,
   chips: blocks.map(([weight, block]) => ({ name: block, value: String(weight) })),
-  add: '+ block',
+  add: 'Add block',
 })
 
 // The Palette Editor (src/data/authored/commands/worldedit/palette.ts): one sheet for
@@ -496,27 +474,27 @@ const place = (colour: ArgColour, ...blocks: [number, string][]): HeroArg => ({
 // holds them to it. `//set` takes no mask.
 const PALETTE: HeroSlot = [
   tiles(
-    pick(1, 'Command', '//replace'),
+    pick('Command', '//replace'),
     mask('"stone,andesite %40"', [
       { name: 'include', value: 'stone, andesite' },
       { name: 'chance', value: '40%' },
     ]),
-    place(3, [3, 'cobblestone'], [2, 'mossy_cobblestone'], [1, 'gravel']),
+    place([3, 'cobblestone'], [2, 'mossy_cobblestone'], [1, 'gravel']),
   ),
   tiles(
-    pick(1, 'Command', '/brush'),
-    pick(2, 'Brush', 'sphere'),
-    field(3, 'Hollow', '-h'),
-    place(4, [3, 'glass'], [1, 'tinted_glass']),
-    step(1, 'Radius', '6'),
+    pick('Command', '/brush'),
+    pick('Brush', 'sphere'),
+    field('Hollow', '-h'),
+    place([3, 'glass'], [1, 'tinted_glass']),
+    step('Radius', '6'),
   ),
   tiles(
-    pick(1, 'Command', '//set'),
-    place(2, [4, 'stone_bricks'], [2, 'mossy_stone_bricks'], [1, 'cracked_stone_bricks']),
+    pick('Command', '//set'),
+    place([4, 'stone_bricks'], [2, 'mossy_stone_bricks'], [1, 'cracked_stone_bricks']),
   ),
   tiles(
-    pick(1, 'Command', '//smooth'),
-    step(3, 'Passes', '4'),
+    pick('Command', '//smooth'),
+    step('Passes', '4'),
     mask('"##dirt !podzol"', [
       { name: 'include', value: '#dirt' },
       { name: 'exclude', value: 'podzol' },
