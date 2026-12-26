@@ -1,7 +1,6 @@
 /**
  * An on/off switch: a native checkbox with `role="switch"`, drawn by `.switch` in
- * `styles/index.css` to docs/design-tokens.md's toggle pattern (a 20 by 36 pill, a
- * 16px knob, accent when on, `--border-hover` when off).
+ * `styles/index.css` to docs/design-tokens.md's toggle pattern.
  *
  * The checkbox stays a checkbox underneath, so Space toggles it, a wrapping label
  * clicks it, and a form or test that reads `checked` keeps working.

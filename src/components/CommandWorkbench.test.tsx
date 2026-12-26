@@ -91,10 +91,22 @@ test('an item that does not exist in this version warns without blocking the out
   expect(document.querySelector('code')?.textContent).toBe('/give @p minecraft:copper_sword')
 })
 
-test('the output panel names the version it is generating for', () => {
-  renderGive()
+test('a finished saved command says how it stands', async () => {
+  const user = userEvent.setup()
+  render(
+    <CommandWorkbench
+      definition={GIVE}
+      version={v1_21_1}
+      registries={registries}
+      savedNote={(output) => `note for ${output}`}
+    />,
+  )
   const panel = screen.getByRole('region', { name: 'Output' })
-  expect(within(panel).getByText(`Java ${v1_21_1.id}`)).toBeDefined()
+  // What is still missing outranks it: an unfinished command is not worth saving yet.
+  expect(within(panel).queryByText(/note for/)).toBeNull()
+
+  await user.type(screen.getByLabelText('Item'), 'netherite_sword')
+  expect(within(panel).getByText('note for /give @p minecraft:netherite_sword')).toBeDefined()
 })
 
 test('authored presentation replaces the Brigadier argument names', () => {

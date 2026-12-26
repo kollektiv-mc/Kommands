@@ -18,7 +18,7 @@ element out of theming, and the breakage only appears in a non-default theme.
 Use `var(--token)` or a semantic Tailwind utility.
 
 ```tsx
-<div className="text-2xs border-hairline border-border-subtle" />   // right
+<div className="bg-surface text-text-secondary text-xs" />         // right
 <div className="text-[10px] border-[0.5px] border-white/6" />       // wrong
 <div style={{ color: '#4ade80' }} />                                // wrong
 ```
@@ -41,18 +41,14 @@ approximate with a nearby token. Adding a token is a normal, expected change; se
 `--bg-elevated`, not `--grey-800`. Appearance-named tokens become lies the moment
 a theme changes them.
 
-## There are no shadows
+## Blocks, not boxes
 
-Elevation comes from translucent surfaces plus hairline borders. The design language
-uses **zero** drop shadows, and there are no shadow tokens.
+A panel is a square `bg-surface` block on `bg-canvas` with `gap-1.5` to the next one. No
+borders, no rounded corners, no shadows inside the page. `shadow-overlay` is for what
+floats over the page: the editor sheet, dialogs, popovers and tooltips.
 
-The single permitted `box-shadow` is an accent-tinted glow inside a keyframe:
-
-```css
-box-shadow: 0 0 20px 4px rgb(var(--accent-rgb) / 0.2);
-```
-
-If a component seems to need a drop shadow, it needs a different surface or border.
+The accent is on the one main action of a surface. A choice or a pressed button is
+`bg-active-surface`. The full pattern list is in `docs/design-tokens.md`.
 
 ## Alpha composes from channel triplets
 

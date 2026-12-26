@@ -165,19 +165,19 @@ function LayerNode({
       role="treeitem"
       aria-selected={selected}
       aria-expanded={layer.open}
-      className={`border-hairline bg-surface flex flex-col gap-px rounded-md ${selected ? 'border-accent/40' : 'border-border-subtle'}`}
+      className={`bg-surface flex flex-col gap-px`}
     >
       {row}
       {layer.open && (
         <ul
           // aislop-ignore-next-line jsx-a11y/prefer-tag-over-role -- the tree pattern: a treeitem's children are a group, and a fieldset would end the tree
           role="group"
-          className={`border-l-hairline mr-1 mb-1 ml-3.5 flex flex-col gap-px pl-1.5 ${selected ? 'border-accent/50' : 'border-border-hover'}`}
+          className={`border-l-hairline border-border-hover mb-1 ml-3.5 flex flex-col gap-px pl-1.5`}
         >
           {layer.children.length === 0 ? (
             // aislop-ignore-next-line jsx-a11y/no-noninteractive-element-interactions -- a drop target for a pointer drag; Group in the inspector is the keyboard's way in
             <li
-              className="text-text-faint text-1xs flex h-7.5 items-center pl-3.5"
+              className="text-text-muted flex h-7.5 items-center pl-3.5 text-xs"
               onDragOver={(e) => drag.over(layer.id, true, e)}
               onDrop={drag.drop}
             >
@@ -237,11 +237,11 @@ function Row({
         store.select(layer.id)
         onMenu(layer.id, e.clientX, e.clientY)
       }}
-      className={`group/row relative flex h-7.5 items-center gap-1.5 rounded-md border pr-1.5 pl-1 select-none ${
+      className={`group/row relative flex h-7.5 items-center gap-1.5 pr-1.5 pl-1 select-none ${
         selected
-          ? 'border-accent/40 bg-accent/10 text-text-primary'
-          : 'text-text-secondary hover:bg-hover hover:text-text-primary border-transparent'
-      } ${out ? 'opacity-35' : ''} ${target === 'into' ? 'border-accent border-dashed' : ''} ${drag.dragging === layer.id ? 'opacity-50' : ''}`}
+          ? 'bg-active-surface text-text-primary'
+          : 'text-text-secondary hover:bg-hover hover:text-text-primary'
+      } ${out ? 'opacity-35' : ''} ${target === 'into' ? 'ring-hairline' : ''} ${drag.dragging === layer.id ? 'opacity-50' : ''}`}
     >
       {target === 'before' && <DropLine edge="top" />}
       {target === 'after' && <DropLine edge="bottom" />}
@@ -268,7 +268,7 @@ function Row({
       <Glyph
         name={layer.type === 'group' || layer.type === 'reference' ? layer.type : layer.kind}
         size="sm"
-        className={`${selected ? 'text-accent' : 'text-text-muted'} ${layer.visible ? '' : 'opacity-40'}`}
+        className={`${selected ? 'text-text-primary' : 'text-text-muted'} ${layer.visible ? '' : 'opacity-40'}`}
       />
       {renaming ? (
         <RenameField
@@ -292,7 +292,7 @@ function Row({
             e.stopPropagation()
             setRenaming(true)
           }}
-          className={`focus-visible:before:outline-accent flex min-w-0 flex-1 items-center gap-1.5 self-stretch text-left outline-none before:absolute before:inset-0 before:rounded-md focus-visible:before:outline-1`}
+          className={`focus-visible:before:ring-hairline flex min-w-0 flex-1 items-center gap-1.5 self-stretch text-left outline-none before:absolute before:inset-0`}
         >
           <span
             className={`${tagged ? 'flex-initial' : 'flex-1'} min-w-0 truncate font-medium ${layer.visible ? '' : 'opacity-40'}`}
@@ -300,7 +300,7 @@ function Row({
             {layer.name}
           </span>
           {tagged && (
-            <span className="text-text-faint text-3xs mr-auto min-w-0 shrink-1000 truncate font-bold tracking-widest uppercase">
+            <span className="text-text-muted mr-auto min-w-0 shrink-1000 truncate text-xs">
               {kind}
             </span>
           )}
@@ -309,7 +309,7 @@ function Row({
       {idle !== undefined && (
         <Tooltip label={idle}>
           <span className="relative size-1.5 shrink-0">
-            <span aria-hidden="true" className="bg-warning absolute inset-0 rounded-full" />
+            <span aria-hidden="true" className="bg-warning absolute inset-0" />
             <span className="sr-only">{idle}</span>
           </span>
         </Tooltip>
@@ -322,7 +322,7 @@ function Row({
           e.stopPropagation()
           store.toggleVisible(layer.id)
         }}
-        className={`text-text-muted hover:text-text-primary hover:bg-hover relative grid size-5 shrink-0 place-items-center rounded-sm ${
+        className={`text-text-muted hover:text-text-primary hover:bg-hover relative grid size-5 shrink-0 place-items-center ${
           selected || !layer.visible
             ? ''
             : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'
@@ -336,7 +336,7 @@ function Row({
 
 /** The op badge: a button that cycles Add, Cut, Overlap, or a modifier's or reference's mark. */
 function Badge({ layer }: { layer: Layer }) {
-  const BOX = 'grid h-4.5 w-5 shrink-0 place-items-center rounded-sm font-mono text-xs font-bold'
+  const BOX = 'grid h-4.5 w-5 shrink-0 place-items-center font-mono text-xs font-bold'
   if (layer.type === 'modifier' || layer.type === 'reference') {
     return (
       <span aria-hidden="true" className={`${BOX} bg-hover text-text-secondary`}>
@@ -366,7 +366,7 @@ function DropLine({ edge }: { edge: 'top' | 'bottom' }) {
   return (
     <span
       aria-hidden="true"
-      className={`bg-accent pointer-events-none absolute inset-x-1.5 h-0.5 rounded-full ${edge === 'top' ? '-top-0.5' : '-bottom-0.5'}`}
+      className={`bg-text-secondary pointer-events-none absolute inset-x-1.5 h-0.5 ${edge === 'top' ? '-top-0.5' : '-bottom-0.5'}`}
     />
   )
 }
@@ -394,7 +394,7 @@ function RenameField({ name, onDone }: { name: string; onDone: (name: string | n
       onKeyDown={onKeyDown}
       onBlur={(e) => finish(e.currentTarget.value)}
       onClick={(e) => e.stopPropagation()}
-      className="border-hairline border-accent bg-canvas min-w-0 flex-1 rounded-sm px-1 py-px text-xs outline-none"
+      className="bg-canvas ring-hairline min-w-0 flex-1 px-1 py-px text-xs outline-none"
     />
   )
 }

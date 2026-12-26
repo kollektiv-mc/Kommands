@@ -4,10 +4,9 @@ import { createPortal } from 'react-dom'
 /**
  * The floating panel under a listbox, a combobox or a menu.
  *
- * `bg-overlay` with a hairline and no shadow, which is what `design/README.md` in
- * kollektiv names as the surface of a floating layer: the translucent `bg-elevated`
- * would let the form show through a list, and the suite draws depth with borders
- * rather than drop shadows.
+ * `bg-overlay`, which is what `design/README.md` in kollektiv names as the surface of a
+ * floating layer (the translucent `bg-elevated` would let the form show through a list),
+ * raised off the page by the overlay shadow.
  *
  * Mounted only while open. A panel that stayed mounted and faded out would keep its
  * options in the accessibility tree and in every `getByRole` query while invisible, and
@@ -88,7 +87,7 @@ export function Popover({
     <div
       ref={panel}
       data-side="bottom"
-      className={`popover popover-enter border-hairline border-border-hover bg-overlay fixed z-50 rounded-lg p-1 ${className}`}
+      className={`popover popover-enter bg-overlay shadow-overlay fixed z-50 p-1 ${className}`}
     >
       {children}
     </div>,

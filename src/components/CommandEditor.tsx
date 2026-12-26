@@ -3,7 +3,8 @@ import { getRouteApi } from '@tanstack/react-router'
 import { CommandWorkbench } from './CommandWorkbench'
 import { SaveCommandBar } from './SaveCommandBar'
 import { findVersion, requiredRange } from '../data/versions'
-import { canResume, resumability, structureState } from '../schema/saved'
+import { fingerprintOf } from '../schema/fingerprint'
+import { canResume, changeNote, resumability, structureState } from '../schema/saved'
 import { useCommandStore } from '../stores/useCommandStore'
 import { useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 import { WARNING } from './editors/fieldStyles'
@@ -111,14 +112,14 @@ export function CommandEditor() {
   return (
     <div className="flex flex-col gap-4">
       {saved && !resumes && (
-        <section className="border-hairline border-border-hover bg-surface rounded-panel flex flex-col gap-1 p-3">
+        <section className="bg-surface flex flex-col gap-1 p-3">
           <span className={WARNING}>{REFUSAL[structure]}</span>
           {/*
             The degraded state persistence.md describes: still readable, still copyable,
             still sendable to Konnekt. What is not offered is a way to load the tree
             anyway — that is the partial restore, wearing a button.
           */}
-          <code className="text-text-secondary text-1xs font-mono break-all">{saved.preview}</code>
+          <code className="text-text-secondary font-mono text-xs break-all">{saved.preview}</code>
         </section>
       )}
       {retraited && (
@@ -131,6 +132,16 @@ export function CommandEditor() {
         version={version}
         registries={registries}
         catalogue={catalogue}
+        savedNote={(output) =>
+          saved && resumes
+            ? changeNote(saved, {
+                value,
+                preview: output,
+                fingerprint: fingerprintOf(definition),
+                version: version.id,
+              })
+            : undefined
+        }
         actions={(output) => (
           <SaveCommandBar
             definition={definition}

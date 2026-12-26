@@ -140,7 +140,7 @@ export function Combobox({
           if (!open) openList('')
         }}
         onKeyDown={onKeyDown}
-        className={`${FIELD} w-full pr-7`}
+        className={`${FIELD} w-full pr-7!`}
       />
       <button
         type="button"
@@ -178,7 +178,7 @@ export function Combobox({
             </p>
           )}
           {matches.length > shown.length && (
-            <p className="border-t-hairline border-border-subtle text-text-muted text-1xs mt-1 px-2 pt-1.5 pb-0.5">
+            <p className="text-text-muted px-3 pt-2 pb-1.5 text-xs">
               {`Showing ${shown.length} of ${matches.length}. Keep typing to narrow it.`}
             </p>
           )}

@@ -53,7 +53,7 @@ export function BrowserRow({
         onDragStart()
       }}
       onDragEnd={onDragEnd}
-      className={`group hover:bg-surface border-b-hairline border-border-subtle relative flex h-8.5 items-center gap-3 pr-1.5 pl-3 select-none ${
+      className={`group hover:bg-hover relative flex h-9 items-center gap-3 pr-1.5 pl-3 select-none ${
         dragging ? 'opacity-40' : ''
       }`}
     >
@@ -65,33 +65,31 @@ export function BrowserRow({
         }}
         onDoubleClick={() => row.current && onEdit(row.current)}
         aria-label={`Copy ${saved.name}`}
-        className="absolute inset-0 cursor-copy"
+        className="focus-visible:ring-hairline absolute inset-0 cursor-copy outline-none"
       />
       <span className="pointer-events-none relative flex w-42 min-w-0 shrink-0 items-center gap-1.5">
-        <span className="font-title text-text-primary min-w-0 truncate text-xs font-semibold">
-          {saved.name}
-        </span>
+        <span className="text-text-primary min-w-0 truncate font-medium">{saved.name}</span>
         <StateIcons
           linked={saved.linked === true}
           pinned={saved.pinned === true}
           warning={warning}
         />
       </span>
-      <span className="text-text-secondary text-1xs pointer-events-none relative min-w-0 flex-1 overflow-hidden mask-r-from-80% font-mono whitespace-nowrap">
+      <span className="text-text-secondary fade-end pointer-events-none relative min-w-0 flex-1 overflow-hidden font-mono text-xs whitespace-nowrap">
         {saved.preview}
       </span>
       <span className="relative flex shrink-0 items-center gap-1">
         {tags.map((tag) => (
           <span
             key={tag}
-            className="bg-hover text-text-secondary text-2xs flex h-4.5 items-center gap-0.5 rounded-full pr-1 pl-1.5 font-mono"
+            className="bg-hover text-text-secondary flex h-5 items-center gap-0.5 pr-1 pl-1.5 text-xs"
           >
             {tag}
             <button
               type="button"
               onClick={() => onTags(tags.filter((t) => t !== tag))}
               aria-label={`Remove tag ${tag} from ${saved.name}`}
-              className="hover:text-danger flex size-3 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              className="hover:text-danger flex size-3 items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Icon name="close" size="xs" />
             </button>
@@ -118,29 +116,25 @@ export function BrowserRow({
                   setDraft(null)
                 }
               }}
-              className="border-hairline border-accent text-text-primary text-2xs h-5 w-22 rounded-full bg-transparent px-1.5 font-mono outline-none"
+              className="bg-canvas text-text-primary focus-visible:ring-hairline h-6 w-22 px-1.5 text-xs outline-none"
             />
           </form>
         )}
       </span>
       <span
-        className={`text-1xs pointer-events-none relative w-24 shrink-0 truncate font-mono ${said ? 'text-accent' : 'text-text-secondary'}`}
+        className={`pointer-events-none relative w-24 shrink-0 truncate text-xs ${said ? 'text-text-primary' : 'text-text-muted'}`}
       >
         {said ?? savedOn(saved.updatedAt)}
       </span>
-      <span className="text-text-muted text-1xs pointer-events-none relative w-12 shrink-0 font-mono">
+      <span className="text-text-muted pointer-events-none relative w-12 shrink-0 text-xs">
         <span className="sr-only">Minecraft </span>
         {saved.version}
       </span>
-      <span className="relative flex shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-        <IconButton small title={`Tag ${saved.name}`} onClick={() => setDraft('')}>
+      <span className="relative flex shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+        <IconButton title={`Tag ${saved.name}`} onClick={() => setDraft('')}>
           <Icon name="tag" size="xs" />
         </IconButton>
-        <IconButton
-          small
-          title={`Edit ${saved.name}`}
-          onClick={() => row.current && onEdit(row.current)}
-        >
+        <IconButton title={`Edit ${saved.name}`} onClick={() => row.current && onEdit(row.current)}>
           <Icon name="pencil" size="xs" />
         </IconButton>
       </span>

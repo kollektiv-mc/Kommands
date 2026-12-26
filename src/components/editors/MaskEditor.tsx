@@ -15,7 +15,7 @@ import { Listbox } from '../ui/Listbox'
 import { Stepper } from '../ui/Stepper'
 import { Combobox } from '../ui/Combobox'
 import { ChipField } from './ChipField'
-import { FIELD, FOCUS, SUB_LABEL } from './fieldStyles'
+import { FIELD, SUB_LABEL, TOGGLE } from './fieldStyles'
 import { ROW_ADD, ROW_REMOVE } from './rowStyles'
 
 /** Each test, worded to follow "This block" or "Block above" in its row. */
@@ -208,12 +208,7 @@ function RuleRow({
         type="button"
         aria-pressed={rule.not}
         onClick={() => onChange({ not: !rule.not })}
-        className={
-          `${FOCUS} border-hairline duration-fast min-h-8 rounded-md px-2 text-xs transition-colors motion-reduce:transition-none ` +
-          (rule.not
-            ? 'border-accent bg-accent/13 text-accent'
-            : 'border-border-hover text-text-secondary hover:text-text-primary')
-        }
+        className={TOGGLE}
       >
         not
       </button>
@@ -300,12 +295,7 @@ function RuleValue({
             type="button"
             aria-pressed={rule.exact}
             onClick={() => onChange({ exact: !rule.exact })}
-            className={
-              `${FOCUS} border-hairline duration-fast min-h-8 rounded-md px-2 text-xs transition-colors motion-reduce:transition-none ` +
-              (rule.exact
-                ? 'border-accent bg-accent/13 text-accent'
-                : 'border-border-hover text-text-secondary hover:text-text-primary')
-            }
+            className={TOGGLE}
           >
             Exact
           </button>

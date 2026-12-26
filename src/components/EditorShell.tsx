@@ -3,6 +3,7 @@ import { CommandOverlay } from './CommandOverlay'
 import { CommandSwitcher } from './CommandSwitcher'
 import { EditorLayout } from './EditorLayout'
 import { VersionPicker } from './VersionPicker'
+import { useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 
 // `/dashboard/c`, not `/c`. The URL is still `/c` — what changed is the route *id*,
 // because the pathless `dashboard` layout route sits between this and the root, and an
@@ -39,6 +40,8 @@ export function EditorShell() {
   // between a screen reader announcing "Command editor" and "/give".
   const label = commandId === undefined ? undefined : commands[commandId]?.label
 
+  const name = useSavedCommandsStore((s) => s.commands.find((c) => c.id === saved)?.name)
+
   return (
     <CommandOverlay
       originKey={saved ?? commandId}
@@ -47,6 +50,11 @@ export function EditorShell() {
       contentKey={commandId}
       header={
         <>
+          {name !== undefined && (
+            <h1 className="text-text-primary max-w-80 truncate pr-1 text-sm font-semibold">
+              {name}
+            </h1>
+          )}
           <CommandSwitcher commands={commands} activeId={commandId} />
           <VersionPicker />
         </>

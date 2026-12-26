@@ -122,7 +122,7 @@ test('editing a saved command updates it in place rather than making a second co
 
   // Re-rendered as the route would after the save puts `?saved=<id>` in the URL.
   await renderWithRouter(bar('/give @p diamond', first!.id))
-  await user.click(await screen.findByRole('button', { name: 'Save changes' }))
+  await user.click(await screen.findByRole('button', { name: 'Save' }))
 
   const listed = await localStorageBackend(backing).list()
   expect(listed).toHaveLength(1)
@@ -146,16 +146,13 @@ test('re-saving a command nobody has touched is offered as the no-op it is', asy
   // a revision every linked consumer would re-read for.
   await renderWithRouter(bar('/give @p stone', first!.id))
   const idle = await screen.findByRole('button', {
-    name: /Save changes: nothing has changed since the last save/,
+    name: /Save: nothing has changed since the last save/,
   })
   expect(idle).toHaveProperty('disabled', true)
 
   // And it comes back the moment the command does change.
   await renderWithRouter(bar('/give @p diamond', first!.id))
-  expect(await screen.findByRole('button', { name: 'Save changes' })).toHaveProperty(
-    'disabled',
-    false,
-  )
+  expect(await screen.findByRole('button', { name: 'Save' })).toHaveProperty('disabled', false)
 })
 
 test('with storage off it says so instead of offering a control that cannot work', async () => {

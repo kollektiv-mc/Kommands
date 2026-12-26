@@ -27,6 +27,7 @@ export function CommandWorkbench({
   registries,
   catalogue = {},
   actions,
+  savedNote,
 }: {
   definition: CommandDefinition
   version: VersionDefinition
@@ -52,6 +53,8 @@ export function CommandWorkbench({
    * needs; a fixture test renders it today with no store at all.
    */
   actions?: (output: string) => ReactNode
+  /** Whether the saved command being edited is up to date, given the serialized command. */
+  savedNote?: (output: string) => string | undefined
 }) {
   const stored = useCommandStore((s) => s.value)
   const setArg = useCommandStore((s) => s.setArg)
@@ -190,7 +193,7 @@ export function CommandWorkbench({
           <OutputPanel
             text={report.text}
             segments={report.segments}
-            versionId={version.id}
+            saved={savedNote?.(report.text)}
             warnings={warnings}
             history={{ undo, redo, canUndo: canUndo(history), canRedo: canRedo(history) }}
             actions={actions?.(report.text)}

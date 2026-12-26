@@ -300,9 +300,8 @@ sheet's width and height, whose content sits in a frame of fixed size so only th
 sheet and its header band are laid out per frame (scaling a surface instead let the
 header and tiles take their new size before the sheet had it); a sliding mark's width
 and height (an empty, absolutely placed element); and `AnimatedHeight`'s `max-height`
-on a swapped branch. That rule and pausing the dashboard's
-dot grid under the editor took a choice change from about two thirds of frames
-dropped to under a tenth, measured with the CPU slowed fourfold.
+on a swapped branch. A choice change drops under a tenth of its frames this way,
+measured with the CPU slowed fourfold.
 
 ---
 
@@ -310,8 +309,7 @@ dropped to under a tenth, measured with the CPU slowed fourfold.
 
 The visual language is the suite's shared one, defined in
 `kollektiv/design/tokens.json` and consumed by both products: a dense, dark-first
-UI whose signature is **hairline `0.5px` borders and no shadows at all**, with
-status colours stored as RGB channel triplets so alpha can be composed in one
+UI of **square, borderless blocks a small gap apart**, with status colours stored as RGB channel triplets so alpha can be composed in one
 token. Konnekt generates its own output from the same source, so neither product
 copies the other.
 

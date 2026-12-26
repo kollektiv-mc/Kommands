@@ -19,6 +19,7 @@ test('the dialog offers only settings this app actually has', async () => {
   // Only sections something stands behind. A gear that opens a page of invented
   // preferences is worse than a gear that opens nothing.
   expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+    'Settings',
     'Appearance',
     'Fonts',
     'Build',
@@ -33,8 +34,8 @@ test('the theme choice is one setting with two values, not two toggles', async (
 
   // radio, not two buttons: a screen reader reading them as independent toggles would
   // let someone press "off" on both and land in no theme at all.
-  expect(screen.getByRole('radio', { name: 'dark' }).getAttribute('aria-checked')).toBe('true')
-  await user.click(screen.getByRole('radio', { name: 'light' }))
+  expect(screen.getByRole('radio', { name: 'Dark' })).toHaveProperty('checked', true)
+  await user.click(screen.getByRole('radio', { name: 'Light' }))
   expect(onTheme).toHaveBeenCalledWith('light')
 })
 
@@ -57,7 +58,7 @@ test('the standalone build reports what the probe found', async () => {
 
   expect(screen.getByText('Standalone')).toBeDefined()
   expect(screen.getByText('0.1.0')).toBeDefined()
-  expect(screen.getByText('detected')).toBeDefined()
+  expect(screen.getByText('Detected')).toBeDefined()
 })
 
 test('Escape closes it', async () => {

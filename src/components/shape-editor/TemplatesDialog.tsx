@@ -42,7 +42,7 @@ export function TemplatesDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Templates"
-        className="border-hairline border-border-hover bg-overlay rounded-panel popover-enter flex max-h-full w-full max-w-190 flex-col overflow-hidden"
+        className="bg-overlay shadow-overlay popover-enter flex max-h-full w-full max-w-190 flex-col overflow-hidden"
       >
         <div className={`${PANEL_HEAD} justify-between`}>
           <span className="font-display text-sm font-bold">Templates</span>
@@ -50,7 +50,7 @@ export function TemplatesDialog({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className={`text-text-faint hover:text-text-primary hover:bg-hover grid size-6 place-items-center rounded ${FOCUS}`}
+            className={`text-text-secondary hover:text-text-primary hover:bg-hover grid size-6 place-items-center ${FOCUS}`}
           >
             <Icon name="close" size="sm" />
           </button>
@@ -61,9 +61,9 @@ export function TemplatesDialog({
               key={template.id}
               type="button"
               onClick={() => onPick(template)}
-              className={`border-hairline border-border-subtle bg-surface text-text-secondary hover:border-accent hover:text-text-primary flex flex-col gap-1.5 rounded-md p-1.5 pb-2 text-left text-xs font-semibold ${FOCUS}`}
+              className={`bg-hover text-text-secondary hover:bg-active-surface hover:text-text-primary flex flex-col gap-1.5 p-1.5 pb-2 text-left text-xs ${FOCUS}`}
             >
-              <span aria-hidden="true" className="bg-canvas aspect-4/3 overflow-hidden rounded-sm">
+              <span aria-hidden="true" className="bg-canvas aspect-4/3 overflow-hidden">
                 {pictures[template.id] && (
                   <img src={pictures[template.id]} alt="" className="size-full object-cover" />
                 )}

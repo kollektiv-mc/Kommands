@@ -7,21 +7,9 @@ import { fingerprintOf } from '../schema/fingerprint'
 import { contentChange } from '../schema/saved'
 import { storageKind, useSavedCommandsStore } from '../stores/useSavedCommandsStore'
 import { useUiStore } from '../stores/useUiStore'
-import { FIELD, FOCUS, WARNING } from './editors/fieldStyles'
+import { BUTTON, FIELD, PRIMARY, WARNING } from './editors/fieldStyles'
 import { MenuButton } from './ui/MenuButton'
 import { Popover } from './ui/Popover'
-
-/** The save controls' button: quieter than Copy, which is the primary action beside it. */
-const BUTTON =
-  `${FOCUS} border-hairline border-border-hover text-text-primary hover:bg-hover ` +
-  'inline-flex h-8 items-center rounded-md px-3 text-xs font-medium whitespace-nowrap ' +
-  'transition-colors duration-fast motion-reduce:transition-none ' +
-  'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
-
-const SUBMIT =
-  `${FOCUS} bg-accent text-canvas hover:bg-accent/85 h-8 rounded-md px-3 text-xs font-semibold ` +
-  'transition-colors duration-fast motion-reduce:transition-none ' +
-  'disabled:cursor-not-allowed disabled:opacity-40'
 
 /**
  * Keep this command, or act on the one being edited.
@@ -35,7 +23,7 @@ const SUBMIT =
  * **Two controls in the output panel's row, beside Copy.** Copy is what nearly every
  * session ends with, so it is the primary button and these are quieter. The first
  * control changes what is stored: Save opens a small popover for the name, and a
- * command already saved shows Save changes instead. Everything that acts on a command
+ * command already saved shows Save instead, which writes over it. Everything that acts on a command
  * already stored (rename, pin, link) sits behind the "more" button, as the same verbs
  * a dashboard tile carries: a saved command is one thing, and the two places you meet
  * it should offer the same verbs.
@@ -132,7 +120,7 @@ export function SaveCommandBar({
   const pinned = saved?.pinned === true
   const linked = saved?.linked === true
 
-  // Whether pressing Save changes would do anything, asked of the same function that
+  // Whether pressing Save would do anything, asked of the same function that
   // decides it (`contentChange`) rather than of a second guess that could disagree
   // with the store. It is what greys the control out on a command nobody has touched
   // since it was opened, which is the honest form of "this save is a no-op".
@@ -175,10 +163,10 @@ export function SaveCommandBar({
   const firstSave = saved ? undefined : 'Save first'
 
   return (
-    <div className="flex items-center gap-1">
-      {/* Said politely rather than as a status role: the output panel's status line is
-          the one status on the page, and this is only a receipt. */}
-      <span aria-live="polite" className="text-accent text-1xs px-1 whitespace-nowrap">
+    <div className="flex items-center gap-1.5">
+      {/* Said, not drawn: the output panel's status line is the one status on the page,
+          and it already shows a saved command as saved. */}
+      <span aria-live="polite" className="sr-only">
         {shownNote}
       </span>
       {error && (
@@ -194,9 +182,7 @@ export function SaveCommandBar({
             title={`${saved.name}, revision ${saved.revision}`}
             disabled={empty || change === 'none'}
             aria-label={
-              change === 'none'
-                ? 'Save changes: nothing has changed since the last save'
-                : undefined
+              change === 'none' ? 'Save: nothing has changed since the last save' : undefined
             }
             onClick={() => {
               void revise(saved.id, {
@@ -215,7 +201,7 @@ export function SaveCommandBar({
               )
             }}
           >
-            Save changes
+            Save
           </button>
         ) : (
           <button
@@ -338,9 +324,9 @@ function NameForm({
         data-1p-ignore
         data-lpignore="true"
         data-bwignore
-        className={`${FIELD} min-w-0 flex-1`}
+        className={`${FIELD} min-w-0 flex-1 font-sans! text-base!`}
       />
-      <button type="submit" className={SUBMIT} disabled={name.trim() === ''} onKeyDown={onKeyDown}>
+      <button type="submit" className={PRIMARY} disabled={name.trim() === ''} onKeyDown={onKeyDown}>
         {submit}
       </button>
     </form>

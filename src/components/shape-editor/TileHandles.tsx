@@ -21,7 +21,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 }
 /** A gap shows a line on hover; a corner is a bracket hugging the tile's corner. */
 const GAP =
-  'after:bg-border-hover after:rounded-full after:opacity-0 hover:after:opacity-100 data-on:after:opacity-100'
+  'after:bg-border-hover after:opacity-0 hover:after:opacity-100 data-on:after:opacity-100'
 const CORNER =
   'after:size-3.5 after:border-border-hover hover:after:border-text-secondary data-on:after:border-text-secondary'
 
@@ -44,12 +44,12 @@ const HANDLES: readonly { handle: Handle; label: string; className: string }[] =
   {
     handle: 'left-bottom',
     label: 'Resize the Shapes tile and the command',
-    className: `-bottom-2.5 -left-7.5 size-7.5 cursor-nwse-resize after:top-0 after:left-0 after:rounded-br-sm after:border-r-2 after:border-b-2 ${CORNER}`,
+    className: `-bottom-2.5 -left-7.5 size-7.5 cursor-nwse-resize after:top-0 after:left-0 after:border-r-2 after:border-b-2 ${CORNER}`,
   },
   {
     handle: 'right-bottom',
     label: 'Resize the inspector and the command',
-    className: `-right-7.5 -bottom-2.5 size-7.5 cursor-nesw-resize after:top-0 after:right-0 after:rounded-bl-sm after:border-b-2 after:border-l-2 ${CORNER}`,
+    className: `-right-7.5 -bottom-2.5 size-7.5 cursor-nesw-resize after:top-0 after:right-0 after:border-b-2 after:border-l-2 ${CORNER}`,
   },
 ]
 

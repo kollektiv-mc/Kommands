@@ -9,7 +9,7 @@ import {
 } from 'react'
 import type { RegistryLookup } from '../data/versions/types'
 import type { PreviewModule, PreviewStatus } from '../previews/types'
-import { FOCUS, LABEL, WARNING } from './editors/fieldStyles'
+import { ARG_LABEL, BUTTON, LABEL, WARNING } from './editors/fieldStyles'
 
 /**
  * The panel a preview lives in.
@@ -67,18 +67,28 @@ export function PreviewCanvas({
   }, [])
 
   return (
-    <div className="flex h-full flex-col gap-1 p-2">
-      <div className="flex min-h-6 items-center gap-2">
-        <span className={LABEL}>Preview</span>
-        {status.cap !== undefined && <span className="text-text-faint text-2xs">{status.cap}</span>}
+    <div className="flex h-full flex-col gap-2 p-3">
+      <div className="flex min-h-8 items-center gap-2">
+        <span className={ARG_LABEL}>Preview</span>
+        {status.cap !== undefined && <span className={LABEL}>{status.cap}</span>}
+        <span className="flex-1" />
+        {/* Gone while the editor is open, which covers it. */}
+        {editor !== undefined && !open && (
+          <button
+            type="button"
+            onClick={editor.onOpen}
+            onPointerEnter={editor.warm}
+            onFocus={editor.warm}
+            className={BUTTON}
+          >
+            Open editor
+          </button>
+        )}
       </div>
 
       {/* Fills its tile: the preview is the one tile given the height the fields beside
           it take, so it grows with the command rather than holding a fixed ratio. */}
-      <div
-        ref={editor?.box}
-        className="bg-canvas relative min-h-40 w-full flex-1 overflow-hidden rounded-md"
-      >
+      <div ref={editor?.box} className="bg-canvas relative min-h-40 w-full flex-1 overflow-hidden">
         {/* Out of flow, so the canvas, which takes this box's size, never gives it one. */}
         {!open && (
           <div className="absolute inset-0">
@@ -93,19 +103,6 @@ export function PreviewCanvas({
           <img alt="" src={editor.picture} className="absolute inset-0 size-full object-cover" />
         )}
         {!open && status.message !== undefined && <Placeholder>{status.message}</Placeholder>}
-        {/* Inside the picture it opens, at its corner, rather than squeezed into the label
-            row above, where it clipped. Gone while the editor is open, which covers it. */}
-        {editor !== undefined && !open && (
-          <button
-            type="button"
-            onClick={editor.onOpen}
-            onPointerEnter={editor.warm}
-            onFocus={editor.warm}
-            className={`bg-accent text-canvas absolute right-2 bottom-2 inline-flex h-7 items-center rounded-md px-2.5 text-xs font-semibold whitespace-nowrap hover:brightness-110 ${FOCUS}`}
-          >
-            Open editor
-          </button>
-        )}
       </div>
 
       {(status.diagnostics ?? []).map((d, i) => (
@@ -120,7 +117,7 @@ export function PreviewCanvas({
 /** An inline message over an empty canvas — the documented degradation, drawn. */
 function Placeholder({ children }: { children: ReactNode }) {
   return (
-    <div className="text-text-muted text-2xs absolute inset-0 flex items-center justify-center p-3 text-center">
+    <div className="text-text-muted absolute inset-0 flex items-center justify-center p-3 text-center text-xs">
       {children}
     </div>
   )

@@ -99,7 +99,7 @@ export function Viewport({
 
       <div
         data-chrome
-        className="pointer-events-none absolute inset-x-2.5 top-2.5 flex flex-wrap gap-2 [&>*]:pointer-events-auto"
+        className="pointer-events-none absolute inset-x-1.5 top-1.5 flex flex-wrap gap-2 [&>*]:pointer-events-auto"
       >
         <EditTools />
         {isolatedLayer && (
@@ -112,7 +112,7 @@ export function Viewport({
               className={`${SEG_BUTTON} ${FOCUS}`}
             >
               <span className="max-w-36 truncate">{isolatedLayer.name}</span>
-              <kbd className="text-accent text-2xs font-mono">S</kbd>
+              <kbd className="text-text-muted font-mono text-xs">S</kbd>
             </button>
           </div>
         )}
@@ -154,14 +154,12 @@ export function Viewport({
         {hints ? (
           <KeyHints />
         ) : (
-          <span className="bg-canvas/80 text-text-secondary text-1xs rounded-sm px-2 py-1 font-mono tabular-nums">
-            {voxels.field
-              ? `${voxels.field.count.toLocaleString('en')} blocks · ${voxels.field.size}³`
-              : '–'}
+          <span className="bg-overlay text-text-secondary px-2 py-1 font-mono text-xs tabular-nums">
+            {voxels.field ? `${voxels.field.count.toLocaleString('en')} blocks` : '–'}
           </span>
         )}
         {voxels.pending && !hints && (
-          <output className="bg-canvas/80 text-text-secondary text-1xs flex items-center gap-1.5 rounded-sm px-2 py-1 font-mono">
+          <output className="bg-overlay text-text-secondary flex items-center gap-1.5 px-2 py-1 font-mono text-xs">
             <span aria-hidden="true" className="spinner" />
             Evaluating
           </output>

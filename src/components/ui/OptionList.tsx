@@ -59,7 +59,7 @@ export function OptionList<V extends string>({
       aria-label={label}
       className="relative flex max-h-60 flex-col gap-px overflow-y-auto"
     >
-      <span ref={mark} aria-hidden="true" className="slide-mark bg-hover rounded-md" />
+      <span ref={mark} aria-hidden="true" className="slide-mark bg-hover" />
       {options.map((option, i) => {
         const isSelected = option.value === selected
         return (
@@ -79,14 +79,14 @@ export function OptionList<V extends string>({
             onMouseEnter={() => onHover(i)}
             onClick={(event) => pick(event, option)}
             className={
-              'duration-fast relative flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left font-mono text-xs transition-colors motion-reduce:transition-none ' +
-              (isSelected ? 'text-accent' : 'text-text-primary')
+              'duration-fast relative flex w-full items-baseline gap-2 px-3 py-2 text-left font-mono text-xs transition-colors motion-reduce:transition-none ' +
+              'text-text-primary'
             }
           >
             <Icon
               name="check"
               size="sm"
-              className={`self-center ${isSelected ? 'text-accent' : 'opacity-0'}`}
+              className={`self-center ${isSelected ? 'text-text-secondary' : 'opacity-0'}`}
             />
             <span id={`${optionId(id, i)}-label`} className="min-w-0 truncate">
               {option.label}
@@ -94,7 +94,7 @@ export function OptionList<V extends string>({
             {option.description && (
               <span
                 id={`${optionId(id, i)}-description`}
-                className="text-text-muted text-1xs ml-auto pl-3 font-sans whitespace-nowrap"
+                className="text-text-muted ml-auto pl-3 font-sans text-xs whitespace-nowrap"
               >
                 {option.description}
               </span>

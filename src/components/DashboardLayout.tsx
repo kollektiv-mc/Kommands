@@ -1,6 +1,5 @@
 import { Outlet, useMatchRoute } from '@tanstack/react-router'
 import { Dashboard } from './Dashboard'
-import { DotGrid } from './dashboard/DotGrid'
 
 /**
  * The dashboard, and whatever is currently covering it.
@@ -39,10 +38,9 @@ export function DashboardLayout() {
         valid: a dashboard that could scroll under the overlay would leave the exit
         animation collapsing to where the tile no longer is.
       */}
-      <DotGrid paused={covered} />
       <div
         inert={covered}
-        className={`relative h-full px-6 pt-5 pb-6 ${covered ? 'overflow-hidden' : 'overflow-auto lg:overflow-hidden'}`}
+        className={`h-full px-1.5 pb-1.5 ${covered ? 'overflow-hidden' : 'overflow-auto lg:overflow-hidden'}`}
       >
         <Dashboard />
       </div>

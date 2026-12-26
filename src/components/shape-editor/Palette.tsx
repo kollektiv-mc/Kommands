@@ -11,7 +11,7 @@ import { Icon } from '../ui/Icon'
 import { Tooltip } from '../ui/Tooltip'
 import { FOCUS } from '../editors/fieldStyles'
 import { Glyph, type GlyphName } from './glyphs'
-import { EYEBROW } from './styles'
+import { SECTION } from './styles'
 
 /** What each modifier does, on its tooltip: the editor has no help text of its own. */
 const TIPS: Readonly<Record<ModifierKind | 'half', string>> = {
@@ -26,8 +26,8 @@ const TIPS: Readonly<Record<ModifierKind | 'half', string>> = {
 }
 
 const TILE =
-  `border-hairline border-border-subtle bg-surface text-text-secondary hover:text-text-primary ` +
-  `hover:border-accent hover:bg-accent/10 flex items-center justify-center rounded-md font-semibold ${FOCUS}`
+  'bg-hover text-text-secondary hover:text-text-primary hover:bg-active-surface ' +
+  `flex items-center justify-center ${FOCUS}`
 
 interface Entry {
   key: string
@@ -87,7 +87,7 @@ export function Palette({ onAdd }: { onAdd: (layer: Layer) => void }) {
     })
 
   return (
-    <div className="border-b-hairline border-border-subtle flex flex-col gap-2.5 p-2.5">
+    <div className="flex flex-col gap-3 px-3 pb-3">
       {SECTIONS.map(({ title, entries }) => {
         const open = !shut.has(title)
         return (
@@ -96,7 +96,7 @@ export function Palette({ onAdd }: { onAdd: (layer: Layer) => void }) {
               type="button"
               aria-expanded={open}
               onClick={() => toggle(title)}
-              className={`${EYEBROW} hover:text-text-secondary -ml-0.5 flex items-center gap-1 text-left ${FOCUS}`}
+              className={`${SECTION} hover:text-text-primary -ml-0.5 flex items-center gap-1 text-left ${FOCUS}`}
             >
               <Icon
                 name="chevronDown"
@@ -113,7 +113,7 @@ export function Palette({ onAdd }: { onAdd: (layer: Layer) => void }) {
                       type="button"
                       aria-label={`Add ${entry.label}`}
                       onClick={() => onAdd(entry.make())}
-                      className={`${TILE} w-full ${entry.wide ? 'text-1xs gap-2 p-2' : 'text-2xs flex-col gap-1 px-0.5 pt-2 pb-1.5'}`}
+                      className={`${TILE} w-full ${entry.wide ? 'gap-2 p-2 text-xs' : 'text-1xs flex-col gap-1 px-0.5 pt-2 pb-1.5'}`}
                     >
                       <Glyph name={entry.glyph} size="lg" />
                       {entry.label}

@@ -4,6 +4,7 @@ import type { RegistryLookup } from '../data/versions/types'
 import type { EditorOrigin } from '../lib/editorMotion'
 import { useFullscreenLayer } from '../lib/fullscreenLayer'
 import type { FullEditorProps, PreviewModule } from '../previews/types'
+import { BUTTON } from './editors/fieldStyles'
 
 type EditorLoader = NonNullable<PreviewModule['editor']>
 
@@ -67,11 +68,7 @@ class EditorBoundary extends Component<
     return (
       <div className="bg-canvas text-text-muted flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-xs">
         The editor could not start. The command is unaffected.
-        <button
-          type="button"
-          onClick={this.props.onClose}
-          className="border-hairline border-border-hover text-text-primary hover:bg-hover inline-flex h-8 items-center rounded-md px-3 text-xs font-medium"
-        >
+        <button type="button" onClick={this.props.onClose} className={BUTTON}>
           Back to the command
         </button>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CommandNav } from './CommandNav'
 import type { CommandIndex } from '../data/loadGenerated'
+import { Icon } from './ui/Icon'
 import { Popover } from './ui/Popover'
 import { Swap } from './ui/Swap'
 import { FOCUS } from './editors/fieldStyles'
@@ -54,18 +55,10 @@ export function CommandSwitcher({
         aria-expanded={open}
         aria-keyshortcuts="Control+K"
         onClick={() => setOpen((was) => !was)}
-        className={`${FOCUS} hover:bg-hover flex items-center gap-2 rounded-md px-1.5 py-0.5`}
+        className={`${FOCUS} hover:bg-hover flex h-7 items-center gap-2 px-2`}
       >
-        <Swap text={label ?? ''} className="text-text-primary font-mono text-sm font-semibold" />
-        <span aria-hidden="true" className="text-text-muted text-xs">
-          ▾
-        </span>
-        <kbd
-          aria-hidden="true"
-          className="border-hairline border-border-hover text-text-faint text-1xs hidden rounded-sm px-1 font-mono whitespace-nowrap sm:inline"
-        >
-          Ctrl K
-        </kbd>
+        <Swap text={label ?? ''} className="text-text-primary font-mono text-xs" />
+        <Icon name="chevronDown" size="sm" className="text-text-muted" />
       </button>
       {open && (
         <Popover container={anchor} onDismiss={() => setOpen(false)} className="p-0">

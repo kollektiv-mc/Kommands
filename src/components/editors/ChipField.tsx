@@ -50,17 +50,14 @@ export function ChipField({
           {values.map((value) => (
             <li
               key={value}
-              className={
-                'border-hairline bg-canvas text-text-primary flex items-center gap-0.5 rounded-md py-0.5 pr-0.5 pl-1.5 font-mono text-xs ' +
-                (isKnown(value) ? 'border-border-hover' : 'border-warning')
-              }
+              className={`bg-hover text-text-primary flex items-center gap-0.5 py-1 pr-1 pl-2 font-mono text-xs ${isKnown(value) ? '' : 'ring-invalid'}`}
             >
               {value}
               <button
                 type="button"
                 aria-label={`Remove ${value} from ${ariaLabel}`}
                 onClick={() => onChange(values.filter((v) => v !== value))}
-                className="text-text-muted hover:text-danger duration-fast rounded-sm p-0.5 transition-colors motion-reduce:transition-none"
+                className="text-text-muted hover:text-danger duration-fast p-0.5 transition-colors motion-reduce:transition-none"
               >
                 <Icon name="close" size="xs" />
               </button>

@@ -9,7 +9,7 @@ import { Popover } from './Popover'
 const TYPEAHEAD_RESET_MS = 700
 
 const BARE =
-  'text-text-secondary hover:text-text-primary h-6.5 rounded-sm px-2 text-xs font-semibold outline-none focus-visible:outline-1 focus-visible:outline-accent'
+  'text-text-secondary hover:text-text-primary hover:bg-hover h-7 px-2 text-base outline-none focus-visible:ring-focus'
 
 /**
  * A closed list: the replacement for a native `<select>`.
@@ -144,7 +144,7 @@ export function Listbox<V extends string>({
         onKeyDown={onKeyDown}
         className={`${bare ? BARE : FIELD} flex w-full cursor-pointer items-center justify-between gap-2 text-left`}
       >
-        <span className={`truncate ${selected ? '' : 'text-text-faint'}`}>
+        <span className={`truncate ${selected ? '' : 'text-text-muted'}`}>
           {selected?.label ?? placeholder}
         </span>
         <Icon
