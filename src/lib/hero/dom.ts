@@ -1,14 +1,17 @@
 /**
- * The hero's DOM and motion primitives: an abortable clock, element builders, the
- * icons it draws, and the FLIP and glide moves every scene uses.
+ * The DOM and motion primitives of the hero and the download page's scenes: an
+ * abortable clock, element builders, icons, and the moves both use.
  */
 import type { HeroShape } from './types'
+import { durationMs } from '../motion'
 
 export const ABORT = Symbol('abort')
 
-/** The one curve every change of size rides (docs/home-page.md § Motion rule). */
-export const EASE = 'cubic-bezier(.45,0,.2,1)'
-export const GLIDE_MS = 1000
+/** Leaves at once and settles late, so a move is read as done well before it ends. */
+export const EASE = 'cubic-bezier(.2,.9,.25,1)'
+/** The app's own two durations, from the token layer: a small change, and a move. */
+export const fastMs = () => durationMs('--duration-fast', 150)
+export const panelMs = () => durationMs('--duration-panel', 280)
 
 export interface Clock {
   aborted: boolean
@@ -16,31 +19,38 @@ export interface Clock {
   /** While set, waits stop counting: a scene scrolled out of view holds where it is. */
   paused: boolean
   wait: (ms: number) => Promise<void>
+  /** Call `draw` every frame with how far through `ms` it is, ending on exactly 1. */
+  tween: (ms: number, draw: (t: number) => void) => Promise<void>
 }
 
 export function clock(fast: boolean): Clock {
+  const tween: Clock['tween'] = (ms, draw) =>
+    new Promise((resolve, reject) => {
+      if (c.aborted) return reject(ABORT)
+      if (c.fast) {
+        draw(1)
+        void Promise.resolve().then(() => (c.aborted ? reject(ABORT) : resolve()))
+        return
+      }
+      let left = ms
+      let last = performance.now()
+      const tick = (now: number) => {
+        if (c.aborted) return reject(ABORT)
+        // A frame can be stamped before the call that asked for it.
+        if (!c.paused) left -= Math.max(0, now - last)
+        last = now
+        draw(left <= 0 ? 1 : 1 - left / ms)
+        if (left <= 0) resolve()
+        else requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
   const c: Clock = {
     aborted: false,
     fast,
     paused: false,
-    wait: (ms) =>
-      new Promise((resolve, reject) => {
-        if (c.aborted) return reject(ABORT)
-        if (c.fast) {
-          void Promise.resolve().then(() => (c.aborted ? reject(ABORT) : resolve()))
-          return
-        }
-        let left = ms
-        let last = performance.now()
-        const tick = (now: number) => {
-          if (c.aborted) return reject(ABORT)
-          if (!c.paused) left -= now - last
-          last = now
-          if (left <= 0) resolve()
-          else requestAnimationFrame(tick)
-        }
-        requestAnimationFrame(tick)
-      }),
+    tween,
+    wait: (ms) => tween(ms, () => {}),
   }
   return c
 }
@@ -99,8 +109,6 @@ export const stroke = (width: string) => ({
 
 export const chevron = () =>
   icon(9, '0 0 10 10', (s) => shape(s, 'path', { d: 'M2 3.5 5 6.5 8 3.5', ...stroke('1.4') }))
-export const play = () =>
-  icon(9, '0 0 10 10', (s) => shape(s, 'path', { d: 'M3 2v6l5-3z', fill: 'currentColor' }))
 export const cursorIcon = () =>
   icon(20, '0 0 20 24', (s) => {
     s.setAttribute('height', '24')
@@ -134,66 +142,33 @@ export const OBJECT_ICONS: Record<NonNullable<HeroShape['object']>['name'], () =
     ),
 }
 
-/** A part of the command, hidden (`wait`) until it is typed. */
 // ── Motion helpers ──────────────────────────────────────────────────────────
 
-/** Animate elements from where they were to where `mutate` leaves them. */
-export function flipMove(
-  els: HTMLElement[],
-  mutate: () => void,
-  fast: boolean,
-  ms = GLIDE_MS,
-  easing = EASE,
-) {
+/** Slide elements from where they were to where `mutate` leaves them. */
+export function flipMove(els: HTMLElement[], mutate: () => void, fast: boolean, scale = 1) {
   const before = new Map(els.map((e) => [e, e.getBoundingClientRect()]))
   mutate()
   if (fast) return
-  for (const [e, b] of before) {
-    if (!e.isConnected) continue
-    const n = e.getBoundingClientRect()
-    const dx = b.left - n.left
-    const dy = b.top - n.top
+  const after = els.map((e) => [e, e.getBoundingClientRect()] as const)
+  for (const [e, n] of after) {
+    const b = before.get(e)
+    if (!b || !e.isConnected) continue
+    const dx = (b.left - n.left) / scale
+    const dy = (b.top - n.top) / scale
     if (Math.abs(dx) + Math.abs(dy) < 0.5) continue
     e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-      duration: ms,
-      easing,
-      composite: 'add',
+      duration: panelMs(),
+      easing: EASE,
     })
   }
 }
 
-export const size = (e: HTMLElement): [number, number] => {
-  const r = e.getBoundingClientRect()
-  return [r.width, r.height]
+/** Fade an element in, held invisible until its delay is over. */
+export function fadeIn(e: HTMLElement, delay = 0, pseudoElement?: string) {
+  e.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: fastMs(),
+    delay,
+    fill: 'backwards',
+    pseudoElement,
+  })
 }
-
-/** Release a box pinned by `glideBox` to its natural size. */
-export function unpin(e: HTMLElement) {
-  e.classList.remove('pin')
-  e.style.removeProperty('overflow')
-  e.style.removeProperty('width')
-  e.style.removeProperty('height')
-}
-
-/**
- * Pin a part to its current size, run `mutate`, then glide the box to `to` (or to its
- * natural size after the change). One box, one curve: nothing inside it can make it
- * jiggle.
- */
-export function glideBox(e: HTMLElement, mutate: () => void, to?: [number, number]) {
-  const [w, h] = size(e)
-  mutate()
-  const end = to ?? size(e)
-  e.classList.add('pin')
-  e.style.overflow = 'hidden'
-  e.style.width = `${w}px`
-  e.style.height = `${h}px`
-  void e.offsetWidth
-  e.style.width = `${end[0]}px`
-  e.style.height = `${end[1]}px`
-}
-
-/**
- * Text the tile shows elsewhere (an item's components, an NBT compound) fades in place
- * while the box closes to the size it has without it.
- */

@@ -5,7 +5,7 @@ import { SCENES } from '../../data/home/scenes'
 import '../../styles/scenes.css'
 
 /**
- * The download page's scenes: app windows on the dot grid, and a tab per scene with a
+ * The download page's scenes: the two apps' windows, and a tab per scene with a
  * bar that fills while it plays. A tab jumps to its scene.
  *
  * The stage is drawn by lib/scenes/player.ts, which says why; React renders the tabs.
@@ -27,10 +27,11 @@ export function Scenes() {
         if (!bar) return
         // Under reduced motion the current tab's bar is simply full.
         bar.style.setProperty('--fill', j === i && reduced ? '1' : '0')
-        if (reduced) return
-        bar.getAnimations().forEach((a) => a.cancel())
-        if (j !== i) return
+        // The last tab's bar keeps its length while it fades out (scenes.css).
+        if (reduced || j !== i) return
+        bar.getAnimations().forEach((a) => a.id === 'fill' && a.cancel())
         bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+          id: 'fill',
           duration: ms,
           easing: 'linear',
           fill: 'forwards',
@@ -53,14 +54,12 @@ export function Scenes() {
             onClick={() => player.current?.jump(i)}
           >
             <span>{s.label}</span>
-            <span className="sc-track">
-              <span
-                ref={(node) => {
-                  bars.current[i] = node
-                }}
-                className="sc-bar"
-              />
-            </span>
+            <span
+              ref={(node) => {
+                bars.current[i] = node
+              }}
+              className="sc-bar"
+            />
           </button>
         ))}
       </div>
