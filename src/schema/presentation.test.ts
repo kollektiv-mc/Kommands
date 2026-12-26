@@ -49,12 +49,12 @@ describe('keywordHelp', () => {
     keywords: { 'from/block': 'The source.', block: 'The target.', loot: 'The keyword.' },
   }
 
-  test('the keywords above one tell it apart from the same word elsewhere', () => {
+  test('the keywords above it tell two same keywords apart', () => {
     expect(keywordHelp(ui, 'block', ['item', 'from'])).toBe('The source.')
     expect(keywordHelp(ui, 'block', ['item', 'replace'])).toBe('The target.')
   })
 
-  test('a command is explained by its summary, even where a keyword shares its name', () => {
+  test('a command name is explained by the summary', () => {
     expect(keywordHelp(ui, 'loot', [])).toBe('The command.')
     expect(keywordHelp(ui, 'loot', ['loot', 'give'])).toBe('The keyword.')
   })

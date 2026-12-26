@@ -103,7 +103,9 @@ dialects. A new type is only warranted for genuinely new input semantics.
 
 **5. Register the definition** in the authored index.
 
-**6. Add tests and run `/suite-kit:health`.**
+**6. Add presentation metadata** in the definition's `ui`, as in step 3 of path A.
+
+**7. Add tests and run `/suite-kit:health`.**
 
 ---
 

@@ -5,6 +5,7 @@ import {
   child,
   choiceSelection,
   instance,
+  literalChains,
   NO_BRANCH,
   repeatInstances,
   ROOT,
@@ -254,20 +255,10 @@ function serializeNode(
       // says anything is written as the game's own default for it, or as its `<name>`
       // placeholder when the game documents none. A keyword-led part (an unselected
       // clause, an empty repeat, no flags) is still dropped: it has no position to hold.
-      const above: (readonly string[])[] = []
-      let chain = literals
-      const parts = node.nodes.map((n, i) => {
-        above.push(chain)
-        if (n.kind === 'literal') chain = [...chain, n.token]
-        return serializeNode(
-          n,
-          child(path, i),
-          value,
-          ctx,
-          { ...options, literals: above[i] },
-          depth,
-        )
-      })
+      const above = literalChains(node.nodes, literals)
+      const parts = node.nodes.map((n, i) =>
+        serializeNode(n, child(path, i), value, ctx, { ...options, literals: above[i] }, depth),
+      )
       let last = -1
       parts.forEach((part, i) => {
         if (part.length > 0) last = i

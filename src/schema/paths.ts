@@ -131,6 +131,20 @@ export const STATIC = 'static' as const
 /** The one instance `STATIC` descends into. Its path is discarded by every caller. */
 const STATIC_INSTANCE: readonly InstanceId[] = ['static']
 
+/** The keywords above each child of a sequence: the chain so far, plus every keyword before it. */
+export function literalChains(
+  nodes: readonly Node[],
+  start: readonly string[],
+): (readonly string[])[] {
+  const chains: (readonly string[])[] = []
+  let chain = start
+  for (const n of nodes) {
+    chains.push(chain)
+    if (n.kind === 'literal') chain = [...chain, n.token]
+  }
+  return chains
+}
+
 /**
  * Visit every live node, honouring repeat counts but *not* choice selections.
  *
@@ -154,11 +168,8 @@ export function walk(
   visit(node, path, literals)
   switch (node.kind) {
     case 'sequence': {
-      let chain = literals
-      node.nodes.forEach((n, i) => {
-        walk(n, child(path, i), instances, visit, chain)
-        if (n.kind === 'literal') chain = [...chain, n.token]
-      })
+      const above = literalChains(node.nodes, literals)
+      node.nodes.forEach((n, i) => walk(n, child(path, i), instances, visit, above[i]))
       break
     }
 

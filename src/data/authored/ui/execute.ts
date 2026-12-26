@@ -14,7 +14,7 @@ const STORE = 'Store a value'
  * clauses on purpose: a `targets` is the targets whichever clause holds it.
  */
 export const executeUi: UiMetadata = {
-  summary: 'Run a command as someone else, somewhere else, or only when a test passes.',
+  summary: 'Run a command as someone else, elsewhere or on a condition.',
   clauses: {
     as: { group: CONTEXT, help: 'Run the rest as each target, without moving the position.' },
     at: { group: CONTEXT, help: "Move to each target's position, rotation and dimension." },

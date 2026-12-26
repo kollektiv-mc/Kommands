@@ -85,7 +85,7 @@ export const generate: CommandDefinition = {
       },
       expression: {
         label: 'Expression',
-        help: 'The formula that decides, for each position, whether a block is placed.',
+        help: 'The formula that decides where a block is placed.',
       },
     },
   },

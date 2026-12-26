@@ -14,7 +14,8 @@ import { createPortal } from 'react-dom'
  * popovers, and not at all under reduced motion.
  *
  * `delay="long"` is for text that is read rather than pressed: the pointer crosses it on
- * the way elsewhere, so it is explained only once the pointer rests there.
+ * the way elsewhere, so it is explained only once the pointer rests there. Holding
+ * a finger on it does the same on a touch screen.
  */
 const DELAY_MS = { short: 450, long: 1000 }
 
@@ -53,7 +54,7 @@ export function Tooltip({
       className={className}
       onPointerEnter={(e) => e.pointerType === 'mouse' && show(false)}
       onPointerLeave={hide}
-      onPointerDown={hide}
+      onPointerDown={(e) => (delay === 'long' && e.pointerType === 'touch' ? show(false) : hide())}
       onFocus={(e) => e.target.matches(':focus-visible') && show(true)}
       onBlur={hide}
     >
@@ -95,7 +96,7 @@ function Tip({
     <div
       ref={tip}
       aria-hidden="true"
-      className="popover tooltip-enter bg-floating shadow-overlay text-text-secondary pointer-events-none fixed z-60 max-w-60 px-3 py-2 text-xs text-pretty"
+      className="popover tooltip-enter bg-floating shadow-overlay text-text-secondary pointer-events-none fixed z-60 px-3 py-2 text-xs text-balance"
     >
       {label}
     </div>,

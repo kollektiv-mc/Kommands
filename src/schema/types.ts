@@ -278,8 +278,9 @@ export interface UiMetadata {
    *
    * Keyed by a selector, as a constraint target is (`src/schema/addressing.ts`): a
    * bare name where it names one argument, the keywords above it where it does not
-   * (`result/block/byte/scale`), written first, since the first match wins. A bare name was once the only form, and it could not
-   * tell apart the 36 arguments `/execute` calls `scale`.
+   * (`result/block/byte/scale`). The first match wins, so the specific ones come first. A
+   * bare name was once the only form, and it could not tell apart the 36 arguments
+   * `/execute` calls `scale`.
    */
   arguments?: Record<string, { label?: string; help?: string; group?: string }>
   /**

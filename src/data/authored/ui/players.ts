@@ -23,7 +23,7 @@ export const playersUi: Readonly<Record<string, UiMetadata>> = {
     },
   },
   'vanilla:attribute': {
-    summary: 'Read or change an attribute of an entity, such as its maximum health.',
+    summary: 'Read or change an attribute of an entity, such as its health.',
     arguments: {
       target: { help: 'The entity whose attribute is read or changed.' },
       attribute: { help: 'The attribute to read or change.' },
@@ -62,11 +62,11 @@ export const playersUi: Readonly<Record<string, UiMetadata>> = {
       target: { help: 'The entity that takes the damage.' },
       amount: { help: 'How much damage is dealt.' },
       damageType: {
-        help: 'The kind of damage, which sets the death message and what protects against it.',
+        help: 'The kind of damage, such as fire or falling.',
       },
       location: { help: 'Where the damage comes from.' },
       entity: { help: 'The entity that deals the damage.' },
-      cause: { help: 'The entity behind the damage, such as the skeleton that shot an arrow.' },
+      cause: { help: 'The entity behind the damage, such as the shooter of an arrow.' },
     },
     keywords: {
       at: 'Give the damage a position it comes from.',
@@ -169,7 +169,7 @@ export const playersUi: Readonly<Record<string, UiMetadata>> = {
     },
   },
   'vanilla:spectate': {
-    summary: 'Make a player in Spectator mode view the world through an entity.',
+    summary: 'Make a player in Spectator see through an entity.',
     arguments: {
       target: { help: 'The entity to spectate.' },
       player: { help: 'The player who spectates.' },

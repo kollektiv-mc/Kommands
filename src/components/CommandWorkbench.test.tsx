@@ -161,7 +161,7 @@ test('hovering a piece of the output lights the row that set it, and the other w
   expect(piece.classList.contains('segment-lit')).toBe(true)
 })
 
-test('resting on a piece of the command or on a title says what it is', () => {
+test('resting on a command piece or a title explains it', () => {
   vi.useFakeTimers()
   try {
     render(<CommandWorkbench definition={withUi(GIVE)} version={v1_21_1} registries={registries} />)
@@ -179,6 +179,12 @@ test('resting on a piece of the command or on a title says what it is', () => {
       act(() => void vi.advanceTimersByTime(100))
       expect(tooltip()).toBe(help)
       fireEvent.pointerOut(target, { pointerType: 'mouse' })
+      expect(tooltip()).toBeUndefined()
+
+      fireEvent.pointerDown(target, { pointerType: 'touch' })
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(tooltip()).toBe(help)
+      fireEvent.pointerOut(target, { pointerType: 'touch' })
       expect(tooltip()).toBeUndefined()
     }
   } finally {

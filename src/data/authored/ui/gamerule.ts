@@ -46,10 +46,8 @@ export const gameruleUi: Readonly<Record<string, UiMetadata>> = {
       mobExplosionDropDecay: 'Whether some drops are lost when a mob explodes.',
       mobGriefing: 'Whether mobs can change blocks and pick up items.',
       naturalRegeneration: 'Whether players regain health from a full hunger bar.',
-      playersNetherPortalCreativeDelay:
-        'How many ticks a player in Creative stands in a Nether portal before it works.',
-      playersNetherPortalDefaultDelay:
-        'How many ticks other players stand in a Nether portal before it works.',
+      playersNetherPortalCreativeDelay: 'How many ticks a Nether portal takes in Creative.',
+      playersNetherPortalDefaultDelay: 'How many ticks a Nether portal takes outside Creative.',
       playersSleepingPercentage: 'The percentage of players who have to sleep to skip the night.',
       projectilesCanBreakBlocks: 'Whether projectiles break blocks such as decorated pots.',
       randomTickSpeed: 'How often blocks get random ticks, which drive growth.',
@@ -58,7 +56,7 @@ export const gameruleUi: Readonly<Record<string, UiMetadata>> = {
       showDeathMessages: 'Whether deaths are announced in chat.',
       snowAccumulationHeight: 'How many layers of snow can pile up.',
       spawnChunkRadius: 'How many chunks around the world spawn stay loaded.',
-      spawnRadius: 'How far from the world spawn players without a spawn point can appear.',
+      spawnRadius: 'How far from the world spawn players can appear.',
       spectatorsGenerateChunks: 'Whether players in Spectator generate new chunks.',
       tntExplosionDropDecay: 'Whether some drops are lost when TNT explodes.',
       universalAnger: 'Whether angry neutral mobs attack any player nearby.',

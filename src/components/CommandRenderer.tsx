@@ -15,6 +15,7 @@ import {
   child,
   choiceSelection,
   instance,
+  literalChains,
   NO_BRANCH,
   repeatInstances,
   type InstanceId,
@@ -388,17 +389,6 @@ function SequenceView(props: NodeViewProps & { node: Extract<Node, { kind: 'sequ
       )}
     </div>
   )
-}
-
-/** The keywords above each child of a sequence: the chain so far, plus every keyword before it. */
-function literalChains(nodes: readonly Node[], start: readonly string[]): (readonly string[])[] {
-  const chains: (readonly string[])[] = []
-  let chain = start
-  for (const n of nodes) {
-    chains.push(chain)
-    if (n.kind === 'literal') chain = [...chain, n.token]
-  }
-  return chains
 }
 
 /**
