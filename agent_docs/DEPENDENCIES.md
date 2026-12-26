@@ -28,7 +28,6 @@ the reason, so the same discussion does not happen twice.
 | `zustand`                                                                       | App state                                                                                      |
 | `three`, `@react-three/fiber`                                                   | 3D previews, loaded only through a dynamic import (`docs/adding-a-preview.md`)                 |
 | `@formkit/auto-animate`                                                         | List and layout transitions                                                                    |
-| `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                 | Self-hosted brand fonts                                                                        |
 | `@fontsource-variable/schibsted-grotesk`, `@fontsource-variable/jetbrains-mono` | The suite's `--font-sans` and `--font-mono` (kollektiv `design/tokens.json`), self-hosted. OFL |
 
 `devDependencies` are the build, type, lint, format and test tools: Vite,

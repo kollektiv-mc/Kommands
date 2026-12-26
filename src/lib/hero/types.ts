@@ -1,8 +1,5 @@
 import type { Field, Vec3 } from './voxels'
 
-/** The argument colours of docs/home-page.md: `--arg-1` to `--arg-4`. */
-export type ArgColour = 1 | 2 | 3 | 4
-
 /** A chip a tile grows: a component, a tag, a selector filter. */
 export interface HeroChip {
   name: string
@@ -17,32 +14,27 @@ export interface HeroLiteral {
   text: string
 }
 
-/** An argument: typed, coloured, then grown into the tile that edits it. */
+/** An argument: typed, then moved into the tile that edits it. */
 export interface HeroArg {
   kind: 'arg'
-  colour: ArgColour
-  /** The tile's label. Absent on `/execute`, whose steps are the tiles. */
+  /** The tile's label. Absent on `/execute`, whose steps carry their keyword instead. */
   label?: string
   /** What the control shows, and the head of what is typed. */
   value: string
-  /** Typed after `value`, then folded away: the tile shows it as chips instead. */
+  /** Typed after `value`, and shown on the tile as chips instead. */
   raw?: string
-  /** The value the part ends on, when an `after` scene changes it. */
-  end?: string
   dropdown?: boolean
   stepper?: boolean
   /** A colour swatch in the control: a fixed colour, or the shape's block colour. */
   swatch?: string | 'block'
-  /** The control holds only `raw`, so the tile drops it once its chips arrive. */
-  chipsOnly?: boolean
   chips?: readonly HeroChip[]
-  /** A trailing add action under the chips, e.g. `+ Add component`. */
+  /** The add button under the chips, e.g. `Add component`. */
   add?: string
-  /** `/execute`: the step's keyword and value on its tile. */
-  step?: { keyword: string; value: string; run?: boolean }
-  /** Not typed with the rest; the chain scene slots it in above `run`. */
+  /** `/execute`: the step's keyword, typed before `value`. */
+  keyword?: string
+  /** Not typed with the rest: it slots in above `run` once the steps are laid out. */
   late?: boolean
-  /** Typed onto the value afterwards, on its step and in the command together. */
+  /** Typed onto the value afterwards, on its step. */
   append?: string
 }
 
@@ -86,10 +78,8 @@ export interface HeroShape {
 
 /** One command of the hero's loop. */
 export interface HeroCommand {
-  /** Parts grow into tiles. False for `/execute`, whose steps are tiles beside it. */
-  tiles: boolean
-  /** What sits to the right of the command. */
-  viz?: 'shape' | 'chain'
+  /** Its tiles share rows, stand one under another as steps, or have a 3D view beside them. */
+  layout: 'tiles' | 'steps' | 'shape'
   parts: readonly HeroPart[]
 }
 

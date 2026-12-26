@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithRouter } from '../../test-router'
+import { COMMANDS, SITE } from '../../data/home/site'
 import { HomePage } from './HomePage'
 
 afterEach(() => {
@@ -12,13 +13,13 @@ test('the home page names itself for a screen reader and leads to the app', asyn
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
     'Kommands, a Minecraft command generator',
   )
-  const dashboards = screen.getAllByRole('link', { name: 'Open Dashboard' })
-  expect(dashboards.map((a) => a.getAttribute('href'))).toEqual(['/dashboard', '/dashboard'])
-  const downloads = screen.getAllByRole('link', { name: 'Download' })
-  expect(downloads.map((a) => a.getAttribute('href'))).toEqual(['/download', '/download'])
-  expect(screen.getByRole('link', { name: 'GitHub' }).getAttribute('href')).toBe(
-    'https://github.com/kollektiv-mc/Kommands',
+  expect(screen.getByRole('link', { name: 'Open Dashboard' }).getAttribute('href')).toBe(
+    '/dashboard',
   )
+  const downloads = screen.getAllByRole('link', { name: /^Download/ })
+  expect(downloads.map((a) => a.getAttribute('href'))).toEqual(['/download', '/download'])
+  const github = screen.getAllByRole('link', { name: 'GitHub' })
+  expect(github.map((a) => a.getAttribute('href'))).toEqual([SITE.repository, SITE.repository])
 })
 
 test('the hero is hidden from assistive technology', async () => {
@@ -26,8 +27,9 @@ test('the hero is hidden from assistive technology', async () => {
   expect(container.querySelector('.hero')?.getAttribute('aria-hidden')).toBe('true')
 })
 
-test('the generators block has its four tiles', async () => {
-  await renderWithRouter(<HomePage />)
-  const tiles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-  expect(tiles).toEqual(['78 Commands', '3D Editor', 'Execute Builder', 'Command Dashboard'])
+test('every command links to its editor', async () => {
+  const { container } = await renderWithRouter(<HomePage />)
+  const links = [...container.querySelectorAll('.site-commands a')]
+  expect(links).toHaveLength(COMMANDS.length)
+  expect(screen.getByRole('link', { name: '/give' }).getAttribute('href')).toBe('/c/vanilla%3Agive')
 })

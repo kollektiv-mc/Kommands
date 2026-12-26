@@ -5,7 +5,7 @@ import { SCENES } from '../../data/home/scenes'
 import '../../styles/scenes.css'
 
 /**
- * The download page's scenes: app windows on the dot grid, and a tab per scene with a
+ * The download page's scenes: the two apps' windows, and a tab per scene with a
  * bar that fills while it plays. A tab jumps to its scene.
  *
  * The stage is drawn by lib/scenes/player.ts, which says why; React renders the tabs.
@@ -53,14 +53,12 @@ export function Scenes() {
             onClick={() => player.current?.jump(i)}
           >
             <span>{s.label}</span>
-            <span className="sc-track">
-              <span
-                ref={(node) => {
-                  bars.current[i] = node
-                }}
-                className="sc-bar"
-              />
-            </span>
+            <span
+              ref={(node) => {
+                bars.current[i] = node
+              }}
+              className="sc-bar"
+            />
           </button>
         ))}
       </div>

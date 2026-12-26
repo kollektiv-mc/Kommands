@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Scenes } from './Scenes'
-import { DownloadIcon, SiteFooter, SiteHeader, SitePage } from './SiteChrome'
+import { SiteFooter, SiteHeader, SitePage } from './SiteChrome'
 import { SITE } from '../../data/home/site'
 
 function Chevron() {
@@ -14,7 +14,6 @@ function Chevron() {
 function Tile({ href, label, primary }: { href: string; label: string; primary?: boolean }) {
   return (
     <a className={primary ? 'dl-row primary' : 'dl-row'} href={href} rel="noopener noreferrer">
-      <DownloadIcon />
       <span>{label}</span>
     </a>
   )
@@ -28,7 +27,7 @@ function Downloads() {
   const [open, setOpen] = useState(false)
   const rpm = useRef<HTMLAnchorElement>(null)
   return (
-    <div>
+    <div className="dl-list">
       <Tile href={SITE.downloads.windows} label="Windows" primary />
       <Tile href={SITE.downloads.macos} label="macOS" />
       <div className={open ? 'dl-group open' : 'dl-group'}>
@@ -43,7 +42,6 @@ function Downloads() {
               requestAnimationFrame(() => rpm.current?.focus({ preventScroll: true }))
             }}
           >
-            <DownloadIcon />
             <span>Linux</span>
             <Chevron />
           </button>
@@ -54,7 +52,6 @@ function Downloads() {
             rel="noopener noreferrer"
             tabIndex={open ? undefined : -1}
           >
-            <DownloadIcon />
             <span>Linux RPM</span>
           </a>
         </div>
@@ -66,7 +63,6 @@ function Downloads() {
               rel="noopener noreferrer"
               tabIndex={open ? undefined : -1}
             >
-              <DownloadIcon />
               <span>Linux binary</span>
             </a>
           </div>
@@ -84,16 +80,16 @@ export function DownloadPage() {
         <SiteHeader side="dashboard" />
         <div className="site-dl-main">
           <div className="site-dl-left">
-            <h1>Download</h1>
-            <span className="site-meta">
-              {SITE.version} snapshot · Windows, macOS and Linux · MIT
-            </span>
+            <div>
+              <h1>Download</h1>
+              <p>{`Snapshot of version ${SITE.version}`}</p>
+            </div>
             <Downloads />
           </div>
           <Scenes />
         </div>
       </div>
-      <div className="site-wrap site-dl-foot">
+      <div className="site-wrap">
         <SiteFooter />
       </div>
     </SitePage>

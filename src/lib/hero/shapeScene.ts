@@ -13,7 +13,7 @@ import {
   type Rgb,
   type Voxel,
 } from './voxels'
-import { type Clock, EASE, el, find, glideBox, unpin } from './dom'
+import { type Clock, EASE, el, fastMs, find, panelMs } from './dom'
 
 export interface Palette {
   grid: string
@@ -74,8 +74,17 @@ function bleed(cv: HTMLCanvasElement): [number, number] {
   return box ? [box.left - r.left, box.top - r.top] : [0, 0]
 }
 
-/** Draw the structure, its ground grid and its gizmos; return where the gizmos' tips are. */
-export function drawShape(cv: HTMLCanvasElement, v: HeroShape, st: ShapeState, pal: Palette) {
+/**
+ * Draw the structure, its ground grid and its gizmos; return where the gizmos' tips are.
+ * `rise` below 1 is the structure still going up: that share of its layers, no gizmos.
+ */
+export function drawShape(
+  cv: HTMLCanvasElement,
+  v: HeroShape,
+  st: ShapeState,
+  pal: Palette,
+  rise = 1,
+) {
   const { w, h, d } = fitCanvas(cv)
   const g = cv.getContext('2d')
   if (!g) return {}
@@ -124,7 +133,9 @@ export function drawShape(cv: HTMLCanvasElement, v: HeroShape, st: ShapeState, p
   g.restore()
 
   const colour = hexRgb(v.colour)
-  const solid: Voxel[] = voxelise(v.field(st), N).map((p) => ({ p, c: colour }))
+  const solid: Voxel[] = voxelise(v.field(st), N)
+    .filter((p) => p[1] < rise * N)
+    .map((p) => ({ p, c: colour }))
   let ghost: Voxel[] = []
   if (v.object && st.obj === 2) {
     const base = v.object.base(st)
@@ -133,6 +144,7 @@ export function drawShape(cv: HTMLCanvasElement, v: HeroShape, st: ShapeState, p
       .map((p) => ({ p, c: pal.accent, a: 0.16 }))
   }
   drawBlocks(g, [...solid, ...ghost], view)
+  if (rise < 1) return {}
 
   const V = ([x, y, z]: readonly [number, number, number]) =>
     [(x * N) / 2, ((y + 1) / 2) * N, (z * N) / 2] as const
@@ -189,6 +201,31 @@ export interface Scene {
   pal: Palette
 }
 
+/** The structure goes up a layer at a time, the way blocks are placed. */
+export function buildShape({ c, cv, v, st, pal }: Scene): Promise<void> {
+  let layers = 0
+  return c.tween(1.5 * panelMs(), (t) => {
+    const next = Math.ceil(t * v.n)
+    if (next === layers) return
+    layers = next
+    drawShape(cv, v, st, pal, t)
+  })
+}
+
+/** What `playShape` ends on, without playing it. */
+export function finishShape({ host, v, st, cv, pal }: Scene) {
+  if (v.object) {
+    st.obj = 2
+    find(host, '.hero-tools').classList.add('picked')
+    find(host, '.hero-obj').classList.add('on')
+    find(host, '[data-mode="add"]').classList.remove('on')
+    find(host, '[data-mode="cut"]').classList.add('on')
+  }
+  for (const [key, to] of v.drags) st[key] = to
+  drawShape(cv, v, st, pal)
+  renderExpr(find(host, '.hp[data-param="expr"] .hp-vt'), v, st, '')
+}
+
 /** The cursor adds an object and cuts it, if there is one, then drags each gizmo. */
 export async function playShape(x: Scene) {
   const { v, st, cv, cur, c } = x
@@ -198,82 +235,61 @@ export async function playShape(x: Scene) {
   // where a button used to be.
   const place = (pt: readonly [number, number], ms: number) => {
     const [ox, oy] = bleed(cv)
-    cur.style.transition = `opacity 300ms, transform ${ms}ms ${EASE}`
+    cur.style.transition = `opacity ${fastMs()}ms, transform ${ms}ms ${EASE}`
     cur.style.transform = `translate(${pt[0] - ox - 3}px, ${pt[1] - oy - 2}px)`
+  }
+  const move = async (pt: readonly [number, number]) => {
+    place(pt, 1.25 * panelMs())
+    await c.wait(1.25 * panelMs())
   }
   let hd = drawShape(cv, v, st, x.pal)
   const vb = cv.getBoundingClientRect()
   const first = v.drags[0]
   const start = (first && hd[first[2]]) ?? [vb.width * 0.5, vb.height * 0.55]
-  place([start[0] + 120, start[1] + 160], 0)
-  await c.wait(50)
+  place([start[0] + 90, start[1] + 120], 0)
+  await c.wait(20)
   cur.classList.add('on')
-  const click = async () => {
-    cur.classList.add('down')
-    await c.wait(180)
-    cur.classList.remove('down')
-  }
   if (v.object) {
-    // The object's button arrives top right; click it, then switch it from Add to Cut.
+    // The object's button is top right; click it, then switch it from Add to Cut.
     const tools = find(x.host, '.hero-tools')
-    const obj = find(tools, '.hero-obj')
-    const part = expr.closest<HTMLElement>('.hp')
-    const setExpr = async () => {
-      if (part) glideBox(part, () => renderExpr(expr, v, st, ''))
-      await c.wait(1150)
-      if (part) unpin(part)
-    }
-    const at = (e: HTMLElement): [number, number] => {
+    const click = async (e: HTMLElement, obj: number) => {
       const r = e.getBoundingClientRect()
       const o = cv.getBoundingClientRect()
-      return [r.left - o.left + r.width / 2, r.top - o.top + r.height / 2]
+      await move([r.left - o.left + r.width / 2, r.top - o.top + r.height / 2])
+      cur.classList.add('down')
+      await c.wait(80)
+      cur.classList.remove('down')
+      st.obj = obj
+      hd = drawShape(cv, v, st, x.pal)
+      renderExpr(expr, v, st, '')
     }
-    tools.classList.add('in')
-    await c.wait(800)
-    place(at(obj), 950)
-    await c.wait(1000)
-    obj.classList.add('on')
-    await click()
-    st.obj = 1
+    await click(find(tools, '.hero-obj'), 1)
+    find(tools, '.hero-obj').classList.add('on')
     tools.classList.add('picked')
-    drawShape(cv, v, st, x.pal)
-    await setExpr()
+    await c.wait(1.5 * panelMs())
     const cut = find(tools, '[data-mode="cut"]')
-    place(at(cut), 800)
-    await c.wait(850)
-    await click()
+    await click(cut, 2)
     find(tools, '[data-mode="add"]').classList.remove('on')
     cut.classList.add('on')
-    st.obj = 2
-    hd = drawShape(cv, v, st, x.pal)
-    await setExpr()
+    await c.wait(1.5 * panelMs())
   }
   for (const [key, to, which] of v.drags) {
     const from = hd[which]
     if (!from) continue
-    place(from, 950)
-    await c.wait(1000)
+    await move(from)
     cur.classList.add('down')
-    await c.wait(200)
     const origin = st[key] ?? 0
-    const steps = 44
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps
-      const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
-      st[key] = origin + (to - origin) * e
+    await c.tween(3 * panelMs(), (t) => {
+      // Smoothstep: a hand starts and stops, so the drag does.
+      st[key] = origin + (to - origin) * t * t * (3 - 2 * t)
       hd = drawShape(cv, v, st, x.pal)
       const tip = hd[which]
       if (tip) place(tip, 0)
       renderExpr(expr, v, st, key)
-      await c.wait(42)
-    }
+    })
     cur.classList.remove('down')
-    await c.wait(400)
+    await c.wait(fastMs())
     renderExpr(expr, v, st, '')
-    await c.wait(300)
   }
-  const rest = hd.side ?? hd.top
-  if (rest) place([rest[0] + 70, rest[1] + 90], 950)
-  await c.wait(1000)
   cur.classList.remove('on')
 }

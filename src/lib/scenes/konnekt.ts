@@ -1,128 +1,107 @@
 /**
  * The Konnekt scene: a saved command is linked in Kommands, lands in Konnekt, and is
- * run there, as a button on its Commands tile or as the Command block of a Scheduler
- * graph. The console answers in the game's own words.
+ * run there, from its Commands tile or as a step of a schedule. The console answers in
+ * the game's own words.
  */
-import { el, find } from '../hero/dom'
+import { fadeIn, find, panelMs } from '../hero/dom'
 import {
-  CONSOLE_LOG,
+  KONNEKT_COMMANDS,
   KONNEKT_VARIANTS,
   SCENE_COMMANDS,
   type SceneCommandKey,
 } from '../../data/home/scenes'
-import { linkIcon } from './icons'
-import { stageWindow, type Box, type Stage } from './stage'
-import { consoleLine, kommandsWindow, konnektWindow, linkedButton, listRow } from './windows'
+import { stageWindow, type Stage } from './stage'
+import {
+  commandRow,
+  consoleLine,
+  kommandsWindow,
+  konnektWindow,
+  linkedRow,
+  listRow,
+} from './windows'
 
-/** How many console lines stay on screen as new ones arrive. */
-const CONSOLE_ROWS = 12
-
-function menuItem(key: SceneCommandKey, fresh: boolean): HTMLElement {
-  const s = SCENE_COMMANDS[key]
-  return el('div', fresh ? 'fresh' : '', linkIcon(), s.name, el('small', '', s.command.slice(1)))
-}
-
-/** Into the Scheduler: choose the linked command in the Command block, then arm it. */
+/** In the schedule: choose the linked command as its step, then switch it on. */
 async function schedule(x: Stage, pick: SceneCommandKey, linked: SceneCommandKey[]) {
-  const sched = find(x.root, '.kn-sched')
-  const field = find(sched, '.kn-field')
-  const menu = find(sched, '.kn-menu')
-  find(menu, '.kn-menu-linked').append(
-    ...linked.map((k) => menuItem(k, false)),
-    menuItem(pick, true),
+  const tile = find(x.root, '.kn-sch')
+  const field = find(tile, '.kn-field')
+  const menu = find(tile, '.kn-menu')
+  const choice = linkedRow(pick)
+  menu.append(
+    ...KONNEKT_COMMANDS.map(([name, command]) => commandRow(name, command)),
+    ...linked.map(linkedRow),
+    choice,
   )
-
-  await x.to(field, 900)
+  await x.to(field)
   await x.click()
-  field.classList.add('on')
   menu.classList.add('on')
-  await x.wait(650)
-  const item = find(menu, '.fresh')
-  await x.to(item, 700)
-  item.classList.add('hot')
+  await x.wait(panelMs())
+  await x.to(choice)
   await x.click()
   menu.classList.remove('on')
-  field.classList.replace('on', 'set')
-  field.replaceChildren(linkIcon(), el('span', '', SCENE_COMMANDS[pick].name))
-  await x.wait(700)
+  const chosen = find(field, 'span')
+  chosen.textContent = SCENE_COMMANDS[pick].name
+  chosen.classList.add('set')
+  await x.wait(panelMs())
 
-  const sw = find(sched, '.kn-switch')
-  await x.to(sw, 800)
+  const sw = find(tile, '.kn-switch')
+  await x.to(find(sw, 'i'))
   await x.click()
   sw.classList.add('on')
-  sched.classList.add('armed')
-  find(sched, '.kn-armed').textContent = '2 / 2'
-  await x.wait(600)
-  const [cx, cy] = x.centre(sw)
-  await x.to([cx + 40, cy + 90], 800)
+  find(sw, 'span').textContent = 'On'
 }
 
-/** On the Commands tile: the new button appears, is pressed, and the console answers. */
+/** On the Commands tile: the new command is there, is run, and the console answers. */
 async function run(x: Stage, pick: SceneCommandKey) {
-  find(x.root, '.kn-cmds').append(linkedButton(pick, true))
-  await x.wait(700)
-  const button = find(x.root, '.kn-cmd.fresh')
-  await x.to(button, 900)
-  button.classList.add('press')
+  const row = linkedRow(pick)
+  find(x.root, '.kn-cmds').append(row)
+  find(x.root, '.kn-cmd .sc-meta').textContent = String(find(x.root, '.kn-cmds').children.length)
+  if (!x.fast) fadeIn(row)
+  await x.wait(1.5 * panelMs())
+  await x.to(row)
   await x.click()
-  button.classList.remove('press')
+  const { command, response } = SCENE_COMMANDS[pick]
   const log = find(x.root, '.kn-console')
-  const add = (line: HTMLElement) => {
-    log.append(line)
-    if (log.children.length > CONSOLE_ROWS) log.firstElementChild?.remove()
-  }
-  const s = SCENE_COMMANDS[pick]
-  await x.wait(200)
-  add(consoleLine(['sent', `> ${s.command.slice(1)}`], true))
-  await x.wait(450)
-  add(consoleLine(['', s.response ?? ''], true))
-  const [cx, cy] = x.centre(button)
-  await x.to([cx + 60, cy + 70], 800)
+  log.append(consoleLine(['sent', `> ${command.slice(1)}`]))
+  await x.wait(panelMs())
+  log.append(consoleLine(['', response ?? '']))
 }
 
 export async function playKonnekt(x: Stage, variant: number) {
   const v = KONNEKT_VARIANTS[variant % KONNEKT_VARIANTS.length]
-  // Kommands sits over Konnekt's Commands tile, on whichever side the layout puts it.
+  // Kommands sits over Konnekt's Commands tile, on whichever side the layout puts it, and
+  // Konnekt in front leaves a whole column of Kommands in view.
   const right = v.layout !== 'split'
-  const knBox: Box = { left: right ? 16 : 164, top: 18, width: 780, height: 548 }
-  const kmBox: Box = { left: right ? 430 : 18, top: 70, width: 512, height: 430 }
-
-  const kn = stageWindow(knBox, 'back', konnektWindow(v.layout, v.server, CONSOLE_LOG, v.linked))
+  const kn = stageWindow(
+    { left: right ? 0 : 178, top: 0, width: right ? 638 : 622, height: 450 },
+    'back',
+    konnektWindow(v.layout, v.server, v.linked),
+  )
   const km = stageWindow(
-    kmBox,
+    { left: right ? 290 : 0, top: 60, width: 510, height: 440 },
     'front opening',
-    kommandsWindow({
-      saved: v.saved.map((key) => ({ key, linked: v.linked.includes(key) })),
-      linked: v.linked,
-      quick: ['clear'],
-      compact: true,
-      cols: 2,
-    }),
+    kommandsWindow({ saved: v.saved, linked: v.linked }),
   )
   x.mount(kn, km)
   await x.open(km)
 
-  // Link it in Kommands: the tile's link lights, and it joins Linked to Konnekt.
-  const link = find(km, `.sc-tile[data-key="${v.pick}"] .sc-link`)
-  await x.to(link, 900)
+  // Link it in Kommands: the tile takes the link mark, and joins Linked to Konnekt.
+  const tile = find(km, `.sc-tile[data-key="${v.pick}"]`)
+  await x.to(find(tile, '.sc-link'))
   await x.click()
-  link.classList.add('on')
+  tile.classList.add('linked')
   const linked = find(km, '.sc-linked')
-  find(linked, '.sc-list').prepend(listRow(v.pick, true))
-  const count = find(linked, '.sc-count')
-  count.textContent = String(v.linked.length + 1)
-  count.classList.add('bump')
-  await x.wait(1100)
+  const row = listRow(v.pick)
+  x.slide([...linked.querySelectorAll<HTMLElement>('.sc-row')], () =>
+    find(linked, '.sc-head').after(row),
+  )
+  if (!x.fast) fadeIn(row, 0.4 * panelMs())
+  find(linked, '.sc-count').textContent = String(v.linked.length + 1)
+  await x.wait(2 * panelMs())
 
   // Over to Konnekt, which comes forward with the command.
-  await x.to(right ? [190, 330] : [850, 330], 1000)
+  await x.to(right ? [170, 250] : [640, 250])
   await x.click()
   x.raise(kn, km)
-  await x.wait(800)
-  if (v.layout === 'scheduler') {
-    await schedule(x, v.pick, v.linked)
-    await x.wait(1200)
-  } else {
-    await run(x, v.pick)
-  }
+  await x.wait(panelMs())
+  await (v.layout === 'scheduler' ? schedule(x, v.pick, v.linked) : run(x, v.pick))
 }

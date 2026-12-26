@@ -1,127 +1,115 @@
 /**
  * The home page's hero, played into a host element.
  *
- * A command types itself on the rows it will end on, its arguments colour in and space
- * apart, and each argument grows into the editor tile it is edited in; `//generate`
- * then drags a shape's gizmo and `/execute` slots a step in. docs/home-page.md is the
- * design, and src/data/home/hero.ts the commands.
+ * A command types itself, then each of its arguments moves into the editor tile it is
+ * edited in; `//generate` goes on to drag a shape's gizmo, and `/execute` slots a step
+ * in. docs/home-page.md is the design, and src/data/home/hero.ts the commands.
  *
- * Imperative DOM rather than React, deliberately. Every beat measures the layout it is
- * about to animate from (the final rows are laid out once and read back, a box is
- * pinned to its current size before its insides change), and those reads have to land
- * between two specific writes. Routed through state they would land a commit later, on
- * a layout that has already moved. The host is a `div` React renders empty and never
- * touches again, the same arrangement as the dot grid's canvas.
+ * Imperative DOM rather than React, deliberately. The move measures the typed line, puts
+ * the tiles in place, measures again and animates between the two, all in one frame.
+ * Routed through state the second half would land a commit later. The host is a `div`
+ * React renders empty and never touches again.
  *
- * Under reduced motion each command is laid out in its finished state and held, and
- * the loop does not advance.
+ * Every state is laid out at its real size before anything moves, and only transforms
+ * and opacity animate. No box is ever smaller than what is in it, so nothing is cut off
+ * on the way.
+ *
+ * Under reduced motion one command is laid out finished and held.
  */
 import type { HeroArg, HeroCommand, HeroPart, HeroShape, HeroSlot, ShapeState } from './types'
 import {
   ABORT,
   type Clock,
+  EASE,
   OBJECT_ICONS,
   chevron,
   clock,
   cursorIcon,
   el,
+  fadeIn,
+  fastMs,
   find,
   findAll,
   flipMove,
-  glideBox,
-  size,
-  unpin,
+  panelMs,
 } from './dom'
-import { drawShape, exprText, palette, playShape, renderExpr } from './shapeScene'
-import { playChain, stepNode } from './chainScene'
+import {
+  buildShape,
+  exprText,
+  finishShape,
+  palette,
+  playShape,
+  renderExpr,
+  type Scene,
+} from './shapeScene'
 
 export { exprText } from './shapeScene'
 
+/** Between one character and the next, and the longest any command takes to type. */
+const TYPE_MS = 26
+const TYPE_MAX_MS = 900
+
+/** What only a tile shows: absent from the typed line, faded in once its tile arrives. */
+const TILE_ONLY = '.hp-lab, .hp-hide, .hp-xtra'
+
 function partNode(pt: HeroPart, swatch: string | undefined): HTMLElement {
-  if (pt.kind === 'literal') {
-    return el('span', 'hp lit wait', el('span', 'hp-ctl', el('span', 'hv hp-vt')))
-  }
-  const long = Math.max(pt.value.length + (pt.raw ?? '').length, (pt.end ?? '').length) > 14
-  const ctl = el('span', pt.chipsOnly ? 'hp-ctl lo' : 'hp-ctl')
+  if (pt.kind === 'literal') return el('span', 'hp lit', el('span', 'hp-vt', pt.text))
+  const ctl = el('span', 'hp-ctl')
   if (pt.stepper) ctl.append(el('span', 'hp-hide', '−'))
-  if (pt.swatch !== undefined) {
+  if (swatch) {
     const sw = el('span', 'hp-sw')
-    if (swatch) sw.style.backgroundColor = swatch
+    sw.style.backgroundColor = swatch
     ctl.append(el('span', 'hp-hide', sw))
   }
-  const v = el('span', 'hv', el('span', 'hp-vt'))
-  if (pt.raw !== undefined) v.append(el('span', 'hp-raw'))
-  ctl.append(v)
+  const value = el('span', 'hv', el('span', 'hp-vt', pt.value))
+  if (pt.raw !== undefined) value.append(el('span', 'hp-raw', pt.raw))
+  ctl.append(value)
   if (pt.dropdown) ctl.append(el('span', 'hp-hide', chevron()))
   if (pt.stepper) ctl.append(el('span', 'hp-hide', '+'))
-  const node = el('span', `hp arg hero-k${pt.colour}${long ? ' long' : ''} wait`)
-  node.append(el('span', 'hp-lab', pt.label ?? ''), ctl)
+
+  const node = el('span', 'hp arg')
+  if (pt.label) node.append(el('span', 'hp-lab', pt.label))
+  if (pt.keyword) node.append(el('span', 'hp-kw', pt.keyword), ' ')
+  // With no value of its own, the control held only text its chips now say.
+  if (!pt.value) ctl.classList.add('empty')
+  node.append(ctl)
   if (pt.chips || pt.add) {
-    const xtra = el('span', 'hp-xtra')
-    for (const chip of pt.chips ?? []) {
+    const chips = (pt.chips ?? []).map((chip) => {
       const c = el('span', 'hp-chip', `${chip.name} `, el('em', '', chip.value))
       if (chip.dropdown) c.append(chevron())
-      xtra.append(c)
-    }
-    if (pt.add) xtra.append(el('span', 'hp-add', pt.add))
-    node.append(xtra)
+      return c
+    })
+    node.append(el('span', 'hp-xtra', ...chips))
+    if (pt.add) find(node, '.hp-xtra').append(el('span', 'hp-chip hp-add', pt.add))
   }
+  if (pt.late) node.classList.add('wait')
   return node
-}
-
-async function foldRaw(raw: HTMLElement, wait: Clock['wait']) {
-  const part = raw.closest<HTMLElement>('.hp')
-  const v = raw.closest<HTMLElement>('.hv')
-  if (!part || !v) return
-  if (!find(v, '.hp-vt').textContent) {
-    raw.style.transition = 'opacity 500ms'
-    raw.style.opacity = '0'
-    await wait(600)
-    return
-  }
-  raw.style.display = 'none'
-  const to = size(part)
-  raw.style.display = ''
-  glideBox(part, () => (v.style.whiteSpace = 'nowrap'), to)
-  raw.style.transition = 'opacity 600ms 500ms'
-  raw.style.opacity = '0'
-  await wait(1150)
-  raw.style.display = 'none'
-  v.style.removeProperty('white-space')
-  unpin(part)
 }
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 
-/** Widths per part: as a tile, and as typed text once spaced out and coloured in. */
-interface PartWidths {
-  tiles: readonly number[]
-  text: readonly number[]
-}
-
 /**
- * Where to cut a tiled command into rows: at least `min` rows, every row's typed text
- * inside `room` so nothing wraps while it types or spaces out, and among those the cut
- * whose widest row of tiles is narrowest. Returns the index each row after the first
- * starts at, or null when some part is wider than `room` on its own.
+ * Where to cut tiles of these widths into rows: the fewest rows, but at least `min`,
+ * that fit in `room`, and among those the cut whose widest row is narrowest, so no tile
+ * is left alone on the last. Returns the index each row after the first starts at, or
+ * null when some tile is wider than `room` on its own.
  */
 export function cutRows(
-  w: PartWidths,
-  gap: { tile: number; text: number },
+  widths: readonly number[],
+  gap: number,
   room: number,
   min: number,
 ): number[] | null {
-  const n = w.tiles.length
-  const span = (of: readonly number[], g: number, a: number, b: number) =>
-    of.slice(a, b).reduce((t, v) => t + v, 0) + g * (b - a - 1)
-  const fits = (a: number, b: number) => span(w.text, gap.text, a, b) <= room
+  const n = widths.length
+  const row = (a: number, b: number) =>
+    widths.slice(a, b).reduce((t, w) => t + w, 0) + gap * (b - a - 1)
   const best = (a: number, k: number): { max: number; cuts: number[] } | null => {
-    if (k === 1) return fits(a, n) ? { max: span(w.tiles, gap.tile, a, n), cuts: [] } : null
+    if (k === 1) return row(a, n) <= room ? { max: row(a, n), cuts: [] } : null
     let pick: { max: number; cuts: number[] } | null = null
     for (let c = a + 1; c <= n - k + 1; c++) {
-      const rest = fits(a, c) ? best(c, k - 1) : null
+      const rest = row(a, c) <= room ? best(c, k - 1) : null
       if (!rest) continue
-      const max = Math.max(span(w.tiles, gap.tile, a, c), rest.max)
+      const max = Math.max(row(a, c), rest.max)
       if (!pick || max < pick.max) pick = { max, cuts: [c, ...rest.cuts] }
     }
     return pick
@@ -133,150 +121,42 @@ export function cutRows(
   return null
 }
 
-const ends = new WeakMap<HTMLElement, [number, number]>()
+/** Lay the tiles out once, unseen, and fix their rows. */
+function fixRows(cmd: HTMLElement, nodes: HTMLElement[]) {
+  cmd.classList.add('tiles', 'measure')
+  const widths = nodes.map((e) => e.getBoundingClientRect().width)
+  const gap = parseFloat(getComputedStyle(cmd).columnGap) || 0
+  const cuts = cutRows(widths, gap, cmd.clientWidth, nodes.length > 3 ? 2 : 1)
+  for (const at of cuts ?? []) nodes[at]?.before(el('span', 'hp-break'))
+  cmd.classList.remove('tiles', 'measure')
+}
 
-/**
- * Lay the command out in its final state (every part, final text, final classes), note
- * which line each part lands on, and fix those lines as rows. The typed size is then
- * fitted so the widest row fits on one line in the spaced, coloured state, and a tiled
- * command's tiles are shared out between its rows so none is left alone on the last,
- * as long as every row's text still fits: a part that wrapped would rewrap a letter at
- * a time as the parts space out.
- */
-function layout(cmd: HTMLElement, h: HeroCommand, fast: boolean): HTMLElement[] {
-  const parts = findAll(cmd, '.hp')
-  const args = parts.filter((p) => p.classList.contains('arg'))
-  const wrap = el('div', 'hero-row wrap')
-  wrap.append(...parts)
-  cmd.append(wrap)
-  cmd.classList.add('measure', 'spaced')
-  if (h.tiles) cmd.classList.add('tiles')
-  h.parts.forEach((pt, j) => {
-    const node = parts[j]
-    if (!node) return
-    node.classList.remove('wait')
-    find(node, '.hp-vt').textContent =
-      pt.kind === 'literal' ? pt.text : (pt.end ?? pt.value + (pt.append ?? ''))
-    if (pt.kind === 'arg' && pt.raw !== undefined) find(node, '.hp-raw').textContent = pt.raw
-  })
-  for (const p of args) p.classList.add('hot')
-  for (const e of findAll(cmd, '.hp-lab, .hp-xtra, .hp-hide')) {
-    e.style.setProperty('--mw', `${e.scrollWidth}px`)
-    e.style.setProperty('--mh', `${e.scrollHeight}px`)
+/** Type as large as the page allows, or smaller where the command would run past three lines. */
+function fitText(cmd: HTMLElement) {
+  const css = getComputedStyle(cmd)
+  const lines = 3 * (parseFloat(css.lineHeight) / parseFloat(css.fontSize))
+  let size = parseFloat(css.fontSize)
+  while (size > 16 && cmd.scrollHeight > lines * size + 1) {
+    size *= 0.92
+    cmd.style.setProperty('--fs', `${size.toFixed(1)}px`)
   }
-  const split = () => {
-    const lines: HTMLElement[][] = []
-    let bottom = -Infinity
-    for (const node of parts) {
-      const r = node.getBoundingClientRect()
-      if (r.top >= bottom - 1) {
-        lines.push([])
-        bottom = r.bottom
-      } else bottom = Math.max(bottom, r.bottom)
-      lines[lines.length - 1]?.push(node)
-    }
-    cmd.textContent = ''
-    for (const line of lines) {
-      const row = el('div', 'hero-row')
-      const late = line.every((p) => {
-        const pt = h.parts[parts.indexOf(p)]
-        return pt?.kind === 'arg' && pt.late === true
-      })
-      if (late) row.classList.add('late')
-      row.append(...line)
-      cmd.append(row)
-    }
-  }
-  split()
-  for (const node of parts) ends.set(node, size(node))
-  cmd.classList.remove('tiles')
-  cmd.style.removeProperty('--fs')
-  const f0 = parseFloat(getComputedStyle(cmd).fontSize)
-  const widest = Math.max(...findAll(cmd, '.hero-row').map((r) => r.scrollWidth))
-  const floor = cmd.clientWidth > 520 ? 17 : 14
-  const fitted = Math.max(floor, Math.min(f0, ((f0 * cmd.clientWidth) / widest) * 0.97))
-  cmd.style.setProperty('--fs', `${fitted.toFixed(1)}px`)
-
-  const rows = findAll(cmd, '.hero-row')
-  if (h.tiles && rows[0]) {
-    const room = cmd.clientWidth * 0.97
-    const fontOf = () => parseFloat(getComputedStyle(cmd).fontSize)
-    const gap = parseFloat(getComputedStyle(rows[0]).columnGap) || 0
-    const gapEm = gap / fontOf()
-    const tiles = parts.map((p) => ends.get(p)?.[0] ?? 0)
-    const plan = () =>
-      cutRows(
-        { tiles, text: parts.map((p) => p.getBoundingClientRect().width) },
-        { tile: gap, text: gapEm * fontOf() },
-        room,
-        rows.length,
-      )
-    let cuts = plan()
-    // A part wider than the column on its own: type smaller rather than let it wrap,
-    // down to a size that is still legible.
-    if (!cuts) {
-      const widest = Math.max(...parts.map((p) => p.getBoundingClientRect().width))
-      cmd.style.setProperty('--fs', `${Math.max(11, (fontOf() * room) / widest).toFixed(1)}px`)
-      cuts = plan()
-    }
-    // Still too wide: it gets a row to itself (every part does, when nothing else
-    // fits) and wraps there at a width that never changes, like a terminal line.
-    for (const p of parts) p.classList.toggle('wraps', p.getBoundingClientRect().width > room)
-    const stops = [...(cuts ?? parts.map((_, i) => i + 1).slice(0, -1)), parts.length]
-    cmd.textContent = ''
-    stops.forEach((stop, i) => {
-      const row = el('div', 'hero-row')
-      row.append(...parts.slice(i ? stops[i - 1] : 0, stop))
-      cmd.append(row)
-    })
-  }
-  // A smaller typed size fits more on a line, so lines without tiles are measured again.
-  if (!h.tiles) {
-    const again = el('div', 'hero-row wrap')
-    again.append(...parts)
-    cmd.textContent = ''
-    cmd.append(again)
-    split()
-  }
-  if (fast) return parts
-  for (const node of parts) {
-    node.classList.add('wait')
-    node.classList.remove('hot')
-    find(node, '.hp-vt').textContent = ''
-    const raw = node.querySelector<HTMLElement>('.hp-raw')
-    if (raw) raw.textContent = ''
-  }
-  cmd.classList.remove('spaced')
-  void cmd.offsetWidth
-  cmd.classList.remove('measure')
-  return parts
 }
 
 // ── One command ─────────────────────────────────────────────────────────────
 
-/** What one command plays on: its parts, its nodes, and what sits beside it. */
+/** What one command plays on: its parts, its nodes, and the 3D view beside it. */
 interface Stage {
   host: HTMLElement
   c: Clock
   h: HeroCommand
-  v: HeroShape | null
-  st: ShapeState
-  cmd: HTMLElement
   parts: HeroPart[]
+  cmd: HTMLElement
   nodes: HTMLElement[]
-  viz: HTMLElement | null
-  cv: HTMLCanvasElement | null
-  cur: HTMLElement | null
-  chain: HTMLElement | null
+  shape: Scene | null
 }
 
-/** The right half: a `//generate` preview with its tools and cursor, or `/execute`'s steps. */
-function vizFor(h: HeroCommand, v: HeroShape | null) {
-  if (h.viz === 'chain') {
-    const chain = el('div', 'hero-chain')
-    return { viz: el('div', 'hero-viz', chain), cv: null, cur: null, chain }
-  }
-  if (h.viz !== 'shape' || !v) return { viz: null, cv: null, cur: null, chain: null }
+/** `//generate`'s 3D view: the structure, its tools when it takes an object, a cursor. */
+function shapeView(host: HTMLElement, v: HeroShape, st: ShapeState, c: Clock): Scene {
   const cv = el('canvas')
   const cur = el('div', 'hero-cursor', cursorIcon())
   const viz = el('div', 'hero-viz', cv)
@@ -289,140 +169,204 @@ function vizFor(h: HeroCommand, v: HeroShape | null) {
     viz.append(el('div', 'hero-tools', obj, el('span', 'hero-mode', add, cut)))
   }
   viz.append(cur)
-  return { viz, cv, cur, chain: null }
+  host.append(viz)
+  return { host, c, st, v, cv, cur, pal: palette(host) }
 }
 
 /** `//generate`'s two arguments, filled from the structure it builds this time. */
 function partsFor(h: HeroCommand, v: HeroShape | null, st: ShapeState): HeroPart[] {
   return h.parts.map((pt) => {
     if (pt.kind !== 'arg' || !v) return pt
-    if (pt.swatch === 'block') return { ...pt, value: v.block }
-    if (pt.label !== 'Expression') return pt
-    const end = v.object ? exprText(v, { ...st, obj: 2 }) : undefined
-    return { ...pt, value: exprText(v, st), end }
+    if (pt.swatch === 'block') return { ...pt, value: v.block, swatch: v.colour }
+    return pt.label === 'Expression' ? { ...pt, value: exprText(v, st) } : pt
   })
 }
 
 function stage(host: HTMLElement, h: HeroCommand, v: HeroShape | null, c: Clock): Stage {
   host.removeAttribute('data-out')
-  if (h.viz) host.setAttribute('data-viz', '')
-  else host.removeAttribute('data-viz')
-  const cmd = el('div', 'hero-cmd')
-  host.replaceChildren(cmd)
-  const side = vizFor(h, v)
-  if (side.viz) host.append(side.viz)
+  host.dataset.layout = h.layout
   const st: ShapeState = v ? { ...v.init } : {}
   const parts = partsFor(h, v, st)
-  for (const pt of parts) {
-    const swatch = pt.kind !== 'arg' ? undefined : pt.swatch === 'block' ? v?.colour : pt.swatch
-    const node = partNode(pt, swatch)
+  const nodes = parts.map((pt) => {
+    const node = partNode(pt, pt.kind === 'arg' ? pt.swatch : undefined)
     if (pt.kind === 'arg' && pt.label === 'Expression') node.dataset.param = 'expr'
-    cmd.append(node)
-  }
-  const nodes = layout(cmd, { ...h, parts }, c.fast)
-  return { host, c, h, v, st, cmd, parts, nodes, ...side }
-}
-
-function addStep(s: Stage, pt: HeroArg, n: number, value: string) {
-  const chain = s.chain
-  if (!chain) return
-  const node = stepNode(n, pt, value)
-  flipMove(findAll(chain, '.hero-step'), () => chain.append(node), s.c.fast)
-  void node.offsetWidth
-  node.classList.remove('slot')
-}
-
-/** Draw the structure and write its expression, as the preview first appears. */
-function showShape(s: Stage) {
-  if (!s.cv || !s.v) return
-  renderExpr(find(s.host, '.hp[data-param="expr"] .hp-vt'), s.v, s.st, '')
-  drawShape(s.cv, s.v, s.st, palette(s.host))
+    return node
+  })
+  const cmd = el('div', 'hero-cmd', ...nodes.flatMap((node) => [node, ' ']))
+  host.replaceChildren(cmd)
+  const shape = v ? shapeView(host, v, st, c) : null
+  fitText(cmd)
+  if (h.layout !== 'steps') fixRows(cmd, nodes)
+  return { host, c, h, parts, cmd, nodes, shape }
 }
 
 /** Reduced motion: the finished command, held. */
 function settle(s: Stage) {
-  s.cmd.classList.remove('measure')
-  if (s.h.tiles) s.cmd.classList.add('tiles', 'rest')
-  s.viz?.classList.add('in')
-  showShape(s)
-  let n = 0
-  for (const pt of s.parts) {
-    if (pt.kind === 'arg') addStep(s, pt, ++n, (pt.step?.value ?? '') + (pt.append ?? ''))
-  }
-}
-
-/** 1. The command types itself, each part already on the row it ends on. */
-async function typeOut(s: Stage) {
-  const { c } = s
-  const caret = el('span', 'hero-caret')
-  const typeInto = async (target: HTMLElement, text: string, ms: number) => {
-    const step = Math.max(1, Math.ceil(text.length / 14))
-    for (let n = step; n < text.length + step; n += step) {
-      target.textContent = text.slice(0, Math.min(n, text.length))
-      target.append(caret)
-      await c.wait(ms)
-    }
-  }
-  await c.wait(450)
-  for (const [j, pt] of s.parts.entries()) {
-    const node = s.nodes[j]
-    if (!node || (pt.kind === 'arg' && pt.late)) continue
+  s.cmd.classList.add('tiles')
+  s.host.dataset.built = ''
+  if (s.shape) finishShape(s.shape)
+  s.parts.forEach((pt, i) => {
+    const node = s.nodes[i]
+    if (!node || pt.kind !== 'arg') return
     node.classList.remove('wait')
-    const literal = pt.kind === 'literal'
-    await typeInto(find(node, '.hp-vt'), literal ? pt.text : pt.value, literal ? 30 : 45)
-    if (!literal && pt.raw !== undefined) await typeInto(find(node, '.hp-raw'), pt.raw, 40)
-    await c.wait(literal ? 60 : 140)
-  }
-  await c.wait(1000)
-  caret.remove()
+    if (pt.append) find(node, '.hp-vt').append(pt.append)
+  })
 }
 
-/** 2. It spaces out, one coloured part at a time; `/execute`'s steps arrive with them. */
-async function colourIn(s: Stage) {
-  s.cmd.classList.add('spaced')
-  s.viz?.classList.add('in')
-  let n = 0
-  for (const [j, pt] of s.parts.entries()) {
-    const node = s.nodes[j]
-    if (!node || pt.kind !== 'arg' || pt.late) continue
-    node.classList.add('hot')
-    if (s.chain) addStep(s, pt, ++n, pt.step?.value ?? '')
-    await s.c.wait(s.chain ? 650 : 350)
+/**
+ * The command types itself. It is laid out whole and unseen first, so a character only
+ * ever appears: nothing already typed moves.
+ */
+async function typeOut({ c, cmd }: Stage) {
+  const runs = findAll(cmd, '.hp:not(.wait) :is(.hp-kw, .hp-vt, .hp-raw)')
+  const texts = runs.map((e) => e.textContent ?? '')
+  const total = texts.reduce((n, t) => n + t.length, 0)
+  const caret = el('span', 'hero-caret')
+  let shown = -1
+  const show = (count: number) => {
+    if (count === shown) return
+    shown = count
+    let left = count
+    runs.forEach((e, i) => {
+      const text = texts[i] ?? ''
+      const n = Math.max(0, Math.min(text.length, left))
+      const here = left > 0 && left <= text.length
+      left -= text.length
+      e.replaceChildren(text.slice(0, n), el('span', 'untyped', text.slice(n)))
+      if (here) e.insertBefore(caret, e.lastChild)
+    })
   }
-  await s.c.wait(1000)
+  show(0)
+  await c.tween(Math.min(TYPE_MAX_MS, total * TYPE_MS), (t) => show(Math.ceil(t * total)))
+  runs.forEach((e, i) => e.replaceChildren(texts[i] ?? ''))
+  // Long enough to have read the end of it.
+  await c.wait(panelMs())
 }
 
-/** 3. Each part grows into its tile; text the tile shows elsewhere folds away first. */
-async function growTiles(s: Stage) {
-  const { c, cmd } = s
-  await Promise.all(findAll(cmd, '.hp-raw').map((r) => foldRaw(r, c.wait)))
-  await c.wait(250)
-  // Each box glides straight from its coloured size to its tile size.
-  const args = s.nodes.filter((e) => e.classList.contains('arg') && !e.classList.contains('wait'))
-  for (const e of args) glideBox(e, () => {}, ends.get(e))
+/** Where a piece of typed text starts, and its type size. */
+function typedAt(e: HTMLElement) {
+  const r = e.getClientRects()[0] ?? e.getBoundingClientRect()
+  return {
+    x: r.left,
+    y: r.top,
+    w: r.width,
+    h: r.height,
+    fs: parseFloat(getComputedStyle(e).fontSize),
+  }
+}
+
+/**
+ * Each argument moves into its tile. The tiles are put in place whole; then every tile's
+ * ground grows out of the text it stands for, the text slides to its place in it, and
+ * what only the tile shows fades in.
+ */
+async function toTiles({ c, host, cmd, nodes }: Stage) {
+  const shown = nodes.filter((e) => !e.classList.contains('wait'))
+  // Text broken over two lines is on one in its tile, so it cannot slide there whole.
+  const broken = findAll(cmd, ':is(.hp-kw, .hp-vt)').filter((e) => e.getClientRects().length > 1)
+  for (const e of broken) e.classList.add('broken')
+  const from = shown.map((node) => ({
+    node,
+    ground: typedAt(find(node, ':is(.hp-vt, .hp-raw):not(:empty)')),
+    texts: findAll(node, ':is(.hp-kw, .hp-vt):not(:empty)').map((e) => ({ e, at: typedAt(e) })),
+  }))
+  // That, and typed text the tile shows as chips instead, fades where it was typed.
+  if (cmd.querySelector('.hp-raw, .broken')) {
+    const ghost = cmd.cloneNode(true) as HTMLElement
+    ghost.classList.add('ghost')
+    ghost.style.top = `${cmd.offsetTop}px`
+    ghost.style.left = `${cmd.offsetLeft}px`
+    ghost.style.width = `${cmd.offsetWidth}px`
+    host.append(ghost)
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fastMs(), fill: 'forwards' })
+  }
   cmd.classList.add('tiles')
-  await c.wait(1250)
-  for (const e of args) unpin(e)
-  // The reveal is over: let every revealed box take its own size from here, so one
-  // measured before the web font arrived, or before a resize, never crops its content.
-  cmd.classList.add('rest')
-  await c.wait(450)
+  const to = from.map(({ node, ground, texts }) => ({
+    node,
+    ground,
+    box: node.getBoundingClientRect(),
+    texts: texts.map(({ e, at }) => ({ e, at, end: typedAt(e) })),
+  }))
+  // All at once: one setting off after another crosses the ones ahead of it.
+  const timing = { duration: 1.25 * panelMs(), easing: EASE } as const
+  const arrived = 0.6 * panelMs()
+  for (const { node, ground, box, texts } of to) {
+    const x = ground.x - box.left
+    const y = ground.y - box.top
+    const small = `translate(${x}px, ${y}px) scale(${ground.w / box.width}, ${ground.h / box.height})`
+    node.animate(
+      [
+        { transform: small, opacity: 0 },
+        { opacity: 1, offset: 0.2 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { ...timing, pseudoElement: '::before' },
+    )
+    for (const { e, at, end } of texts) {
+      if (broken.includes(e)) {
+        fadeIn(e, arrived)
+        continue
+      }
+      const typed = `translate(${at.x - end.x}px, ${at.y - end.y}px) scale(${at.fs / end.fs})`
+      e.animate([{ transform: typed }, { transform: 'none' }], timing)
+    }
+    for (const e of findAll(node, TILE_ONLY)) fadeIn(e, arrived)
+    for (const e of findAll(node, '.hp-ctl')) fadeIn(e, arrived, '::before')
+  }
+  await c.wait(timing.duration)
+  host.querySelector('.ghost')?.remove()
+}
+
+/** `/execute`: a step slots in above `run`, then the first step is edited. */
+async function playSteps({ c, parts, nodes }: Stage) {
+  await c.wait(1.5 * panelMs())
+  const step = (is: (pt: HeroArg) => unknown) => {
+    const i = parts.findIndex((pt) => pt.kind === 'arg' && is(pt))
+    const pt = parts[i]
+    const node = nodes[i]
+    return pt?.kind === 'arg' && node ? { pt, node } : null
+  }
+  const late = step((pt) => pt.late)
+  if (late) {
+    const { node } = late
+    flipMove(
+      nodes.filter((e) => e !== node),
+      () => node.classList.remove('wait'),
+      c.fast,
+    )
+    fadeIn(node, 0.4 * panelMs())
+    await c.wait(2.5 * panelMs())
+  }
+  const edited = step((pt) => pt.append)
+  if (!edited) return
+  const text = edited.pt.append ?? ''
+  const value = find(edited.node, '.hp-vt')
+  const caret = el('span', 'hero-caret')
+  await c.tween(text.length * 1.5 * TYPE_MS, (t) =>
+    value.replaceChildren(edited.pt.value + text.slice(0, Math.ceil(t * text.length)), caret),
+  )
+  await c.wait(panelMs())
+  caret.remove()
 }
 
 async function playCommand(host: HTMLElement, h: HeroCommand, v: HeroShape | null, c: Clock) {
   const s = stage(host, h, v, c)
   if (c.fast) return settle(s)
   await typeOut(s)
-  showShape(s)
-  await colourIn(s)
-  if (h.tiles) await growTiles(s)
-  if (s.cv && s.cur && v) {
-    await playShape({ host, c, st: s.st, v, cv: s.cv, cur: s.cur, pal: palette(host) })
+  if (s.shape) {
+    host.dataset.built = ''
+    renderExpr(find(host, '.hp[data-param="expr"] .hp-vt'), s.shape.v, s.shape.st, '')
+    await Promise.all([toTiles(s), buildShape(s.shape)])
+    await playShape(s.shape)
+  } else {
+    await toTiles(s)
   }
-  if (s.chain) await playChain(host, { ...h, parts: s.parts }, c)
-  await c.wait(2600)
+  if (h.layout === 'steps') await playSteps(s)
+  // The more there is to look at, the longer it stays.
+  await c.wait(1400 + 200 * s.parts.length)
   host.setAttribute('data-out', '')
-  await c.wait(500)
+  await c.wait(fastMs())
+  delete host.dataset.built
 }
 
 /** One play of the loop: a variation, and the shape it builds when it is `//generate`. */
@@ -436,7 +380,7 @@ export interface HeroPlay {
 export function heroPlays(slots: readonly HeroSlot[], shapes: readonly HeroShape[]): HeroPlay[] {
   return slots.flatMap((slot) =>
     slot.flatMap((h): HeroPlay[] =>
-      h.viz === 'shape' ? shapes.map((v) => ({ slot, h, v })) : [{ slot, h, v: null }],
+      h.layout === 'shape' ? shapes.map((v) => ({ slot, h, v })) : [{ slot, h, v: null }],
     ),
   )
 }
@@ -472,7 +416,7 @@ export function startHero(
   const run = async () => {
     if (!plays.length) return
     try {
-      // Every size the loop measures is the web font's, so it waits for it.
+      // The rows are measured in the web fonts, so the first command waits for them.
       if ('fonts' in document) await document.fonts.ready
       for (let last: HeroSlot | undefined; ;) {
         for (const p of shuffleRound(plays, last)) {
