@@ -58,7 +58,7 @@ export const gameruleUi: Readonly<Record<string, UiMetadata>> = {
       showDeathMessages: 'Whether deaths are announced in chat.',
       snowAccumulationHeight: 'How many layers of snow can pile up.',
       spawnChunkRadius: 'How many chunks around the world spawn stay loaded.',
-      spawnRadius: 'How far from the world spawn new players can appear.',
+      spawnRadius: 'How far from the world spawn players without a spawn point can appear.',
       spectatorsGenerateChunks: 'Whether players in Spectator generate new chunks.',
       tntExplosionDropDecay: 'Whether some drops are lost when TNT explodes.',
       universalAnger: 'Whether angry neutral mobs attack any player nearby.',
