@@ -13,7 +13,7 @@ import tseslint from 'typescript-eslint'
 // regex structurally cannot see — issue #16. Matching on `raw` rather than
 // `value` keeps a numeric literal like `1.5` out of the net.
 //
-// Still not caught, and recorded in docs/health-checklist.md § Open backlog:
+// Still not caught, and recorded in docs/health-backlog.md:
 // a comparison against a named constant (`version === TARGET_VERSION`).
 // Resolving that needs the constant's value, which no selector can reach.
 const NO_VERSION_COMPARISONS = [

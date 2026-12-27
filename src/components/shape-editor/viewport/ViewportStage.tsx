@@ -182,7 +182,7 @@ function useColours(): Colours {
       },
       line: tokenCssColor('--text-primary'),
       // References, modifiers and the figure have no colour of their own yet; see
-      // docs/health-checklist.md, Open backlog.
+      // docs/health-backlog.md.
       reference: tokenCssColor('--text-secondary'),
       modifier: tokenCssColor('--text-secondary'),
       figure: tokenCssColor('--text-muted'),
@@ -541,7 +541,7 @@ function Grid({ half, colour }: { half: number; colour: Color | undefined }) {
 const AXES = [
   { to: [1, 0, 0], token: '--danger', text: '+x east', past: 0.08 },
   { to: [0, 1, 0], token: '--success', text: '+y up', past: 0.1 },
-  // z has no colour token yet; see docs/health-checklist.md, Open backlog.
+  // z has no colour token yet; see docs/health-backlog.md.
   { to: [0, 0, 1], token: '--text-secondary', text: '+z south', past: 0.1 },
 ] as const
 
