@@ -388,8 +388,8 @@ belongs here.
 - [x] The WorldEdit expression evaluator compiles to a closure tree rather than
       walking the AST per voxel, and has been benchmarked before being wired to a
       canvas. `compile.ts` binds every operand at compile time; `evaluate` dispatches
-      on nothing. A 64³ torus is 262,144 evaluations in ~56 ms, the heaviest fixture
-      (a gyroid) ~196 ms, and `evaluate.test.ts` holds a 400 ms floor so the next
+      on nothing. A 64³ torus is 262,144 evaluations in ~56 ms, a gyroid
+      ~196 ms, four octaves of `perlin` about 2.5 times the gyroid, and `evaluate.test.ts` holds a 400 ms floor so the next
       change fails loudly rather than quietly costing 10×.
       Verify: `pnpm vitest bench src/worldedit/expression`.
 - [x] What the CSG compiler emits is no more expensive to evaluate than an equivalent
