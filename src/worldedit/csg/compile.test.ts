@@ -538,9 +538,9 @@ describe('a raw expression node has to be a function of position', () => {
   })
 
   test('a function this preview cannot draw is left to the evaluator to report', () => {
-    // `perlin` makes a perfectly valid command; it is only the preview that cannot show
+    // `query` makes a perfectly valid command; it is only the preview that cannot show
     // it. Reporting it here as well would be a second place to be wrong about it.
-    expect(compileRaw('perlin(x,y,z,1,1,1)')).toEqual([])
+    expect(compileRaw('query(x,y,z,1,0)')).toEqual([])
   })
 })
 

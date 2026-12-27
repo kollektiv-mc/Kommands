@@ -64,18 +64,24 @@ describe('a formula becomes a set of filled positions', () => {
   test('a function this preview cannot draw still compiles, and says which', () => {
     // The evaluator's own honesty, carried through. The command generates either way —
     // it is only the preview that cannot show it.
-    const result = shapeVoxels('perlin(x, y, z, 1, 1, 1) > 0', 6, false)
-    expect(result.diagnostics.map((d) => d.message).join(' ')).toContain('perlin')
+    const result = shapeVoxels('query(x, y, z, 1, 0) > 0', 6, false)
+    expect(result.diagnostics.map((d) => d.message).join(' ')).toContain('query')
   })
 
   test('an unimplemented function is not reported as a formula that is never true', () => {
-    // The distinction that keeps the preview from lying about the command. `perlin`
-    // evaluates to zero here because jlibnoise has not been ported; in game the same
-    // command places blocks. Saying "never true" would be a claim about //generate.
-    const result = shapeVoxels('perlin(x, y, z, 1, 1, 1) > 0', 6, false)
+    // The distinction that keeps the preview from lying about the command. `query`
+    // evaluates to zero here because there is no world to read; in game the same
+    // command can place blocks. Saying "never true" would be a claim about //generate.
+    const result = shapeVoxels('query(x, y, z, 1, 0) > 0', 6, false)
     expect(result.ok).toBe(false)
     expect(result.ok === false && result.reason).not.toContain('never true')
     expect(result.ok === false && result.reason).toContain('command is unaffected')
+  })
+
+  test('a formula built on noise draws', () => {
+    const field = filledOf('perlin(1, x, y, z, 2, 4, 0.5) > 0.5', 8, false)
+    expect(field.count).toBeGreaterThan(0)
+    expect(field.count).toBeLessThan(8 ** 3)
   })
 
   test('a loop that does not terminate reports the step budget instead of hanging', () => {

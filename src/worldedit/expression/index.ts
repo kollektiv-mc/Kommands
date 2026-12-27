@@ -1,9 +1,9 @@
 import type { Diagnostic } from '../../schema/types'
-import { compileProgram, StepLimitExceeded, type CompileOptions } from './compile'
+import { compileProgram, type CompileOptions } from './compile'
+import { EvaluationError } from './functions'
 import { parse } from './parse'
 
 export type { CompiledExpression } from './compile'
-export { StepLimitExceeded } from './compile'
 
 /**
  * The WorldEdit expression language, compiled.
@@ -15,8 +15,7 @@ export { StepLimitExceeded } from './compile'
  *
  * Ported from WorldEdit's `internal/expression/`, and tested against its own fixtures.
  * What this does *not* implement is deliberate and listed in `functions.ts`: the
- * world-reading functions, which went with world masking, and the noise functions, which
- * need an exact port rather than an approximation.
+ * world-reading functions, which went with world masking.
  *
  * See docs/generate-editor.md for how it fits the editor.
  */
@@ -31,7 +30,7 @@ const warn = (message: string): Diagnostic => ({ severity: 'warning', message })
  * Compile an expression, or say what is wrong with it.
  *
  * Never throws. Parse failures make the result `ok: false`; a source that parses but uses
- * something unavailable — `perlin`, `query` — still compiles, with diagnostics saying so,
+ * something unavailable, like `query`, still compiles, with diagnostics saying so,
  * because the command it produces is perfectly valid in game even though this cannot
  * preview it. That distinction is the whole reason `ok` and `diagnostics` are separate.
  */
@@ -128,7 +127,7 @@ export function evaluateGrid(
       }
     }
   } catch (error) {
-    if (error instanceof StepLimitExceeded) return { failure: error.message }
+    if (error instanceof EvaluationError) return { failure: error.message }
     throw error
   }
 

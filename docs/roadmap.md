@@ -202,8 +202,9 @@ Its exit criterion — `/give` producing every canonical output exactly — is m
   transcribed rather than paraphrased, inside a 135-case suite that covers the traps
   (`^` is power, left-associative, and looser than a unary minus; postfix `!` is
   factorial; `&&`/`||` return an operand rather than a boolean; `~=` compares by ULPs)
-  and the real shapes with their per-point expectations. World reads and the three
-  noise functions parse and then say honestly that the preview cannot draw them, rather
+  and the real shapes with their per-point expectations. The three noise
+  functions are an exact port of jlibnoise, held to values WorldEdit itself returned.
+  World reads parse and then say honestly that the preview cannot draw them, rather
   than being faked; `getBlockType*` are not functions at all, and say that instead.
 - Scaffold the app: Vite, React, TypeScript strict, router, Tailwind v4, Vitest
 - `pnpm gen:tokens` → `src/styles/tokens.css` from the vendored

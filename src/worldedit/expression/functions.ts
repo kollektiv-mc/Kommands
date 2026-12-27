@@ -1,19 +1,20 @@
+import { MAX_OCTAVES, perlin, ridgedMulti, toInt, voronoi } from './noise'
+
 /**
  * The expression language's built-in library.
  *
- * Names and arities are taken from WorldEdit's `Functions.java`. Two groups are
- * deliberately absent and one is deliberately odd:
+ * Names and arities are taken from WorldEdit's `Functions.java`. One group is
+ * deliberately absent:
  *
- * **World reads** — `query`, `queryAbs`, `queryRel`, `getBlockType*` — are gone with
+ * **World reads** — `query`, `queryAbs`, `queryRel` — are gone with
  * world masking (docs/generate-editor.md § Masking). They parse; they do not evaluate.
  *
- * **Noise** — `perlin`, `voronoi`, `ridgedmulti` — comes from `jlibnoise` upstream. An
- * approximation would draw a shape the command does not produce, which is worse than
- * drawing nothing, so these are unimplemented rather than guessed.
- *
- * Both groups are listed in `UNIMPLEMENTED` so the compiler can say *why* a name it
- * recognises does not work, rather than reporting it as a typo.
+ * They are listed in `UNIMPLEMENTED` so the compiler can say *why* a name it recognises
+ * does not work, rather than reporting it as a typo.
  */
+
+/** Evaluation that cannot go on, with the reason to show. `evaluateGrid` catches it. */
+export class EvaluationError extends Error {}
 
 /** Arity `-1` means variadic. */
 export interface BuiltIn {
@@ -82,22 +83,51 @@ const RANDOM: Readonly<Record<string, BuiltIn>> = {
   },
 }
 
-export const BUILT_INS: Readonly<Record<string, BuiltIn>> = { ...MATH, ...RANDOM }
+/** `JLibNoiseGenerator.forceRange`: noise around −1..1 becomes a 32-bit float in 0..1. */
+const toUnitRange = (value: number): number =>
+  Math.fround(Math.max(0, Math.min(1, value / 2 + 0.5)))
+
+const NOISE: Readonly<Record<string, BuiltIn>> = {
+  perlin: {
+    arity: 7,
+    apply: ([seed, x, y, z, frequency, octaves, persistence]) => {
+      const count = toInt(octaves!)
+      if (count < 1 || count > MAX_OCTAVES) {
+        throw new EvaluationError(
+          `perlin takes 1 to ${MAX_OCTAVES} octaves. WorldEdit stops the command at any other number.`,
+        )
+      }
+      return toUnitRange(perlin(toInt(seed!), x!, y!, z!, frequency!, count, persistence!))
+    },
+  },
+  voronoi: {
+    arity: 5,
+    apply: ([seed, x, y, z, frequency]) =>
+      toUnitRange(voronoi(toInt(seed!), x!, y!, z!, frequency!)),
+  },
+  ridgedmulti: {
+    arity: 6,
+    // Unlike `perlin`, too many octaves are cut to the most there are, and none is allowed.
+    apply: ([seed, x, y, z, frequency, octaves]) => {
+      const count = Math.min(toInt(octaves!), MAX_OCTAVES)
+      return toUnitRange(ridgedMulti(toInt(seed!), x!, y!, z!, frequency!, count))
+    },
+  },
+}
+
+export const BUILT_INS: Readonly<Record<string, BuiltIn>> = { ...MATH, ...RANDOM, ...NOISE }
 
 /**
  * Names the language has that this evaluator does not implement.
  *
  * The value is the reason, shown to the user. A name that is real but unavailable is a
- * different problem from a name that is misspelled, and telling someone `perlin` is not a
+ * different problem from a name that is misspelled, and telling someone `query` is not a
  * function would be a lie.
  */
 export const UNIMPLEMENTED: Readonly<Record<string, string>> = {
   query: 'reads blocks already in the world, which this preview does not have',
   queryAbs: 'reads blocks already in the world, which this preview does not have',
   queryRel: 'reads blocks already in the world, which this preview does not have',
-  perlin: 'is not implemented yet: its noise has to be ported exactly, not approximated',
-  voronoi: 'is not implemented yet: its noise has to be ported exactly, not approximated',
-  ridgedmulti: 'is not implemented yet: its noise has to be ported exactly, not approximated',
 }
 
 /**

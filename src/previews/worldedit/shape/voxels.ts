@@ -92,8 +92,8 @@ export function shapeVoxels(
  * Why there is nothing on screen — which is not always a fact about the command.
  *
  * Three different situations, and conflating them tells the user something false. The
- * `perlin` case is the one that matters: it evaluates to zero here *because this
- * preview has not ported jlibnoise*, and `//generate stone perlin(...) > 0` places
+ * `query` case is the one that matters: it evaluates to zero here *because this
+ * preview has no world to read*, and `//generate stone query(...) > 0` can place
  * blocks perfectly well in game. Reporting that as "the formula is never true" would be
  * the preview asserting something about the command that is not so.
  */

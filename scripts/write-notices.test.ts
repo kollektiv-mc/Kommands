@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { committedLicence, licenceText, renderNotices } from './write-notices'
+import { committedLicence, licenceText, portedNotices, renderNotices } from './write-notices'
 
 test('the licence file is found under the names packages actually use', () => {
   for (const name of ['LICENSE', 'LICENSE.md', 'licence.txt', 'COPYING', 'License']) {
@@ -47,4 +47,10 @@ test('a committed licence text is found by package name, scope slash written as 
 
 test('the committed @react-three/fiber text is found from the repo root', () => {
   expect(committedLicence('@react-three/fiber')).toContain('Poimandres')
+})
+
+test('the ported noise ships the LGPL and the GPL it builds on', () => {
+  const [noise] = portedNotices()
+  expect(noise?.text).toContain('GNU LESSER GENERAL PUBLIC LICENSE')
+  expect(noise?.text).toContain('GNU GENERAL PUBLIC LICENSE')
 })

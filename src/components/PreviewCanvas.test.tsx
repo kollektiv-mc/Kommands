@@ -30,7 +30,7 @@ vi.mock('./PreviewStage', () => ({
     useEffect(() => {
       report({
         message: module.id === 'test/empty' ? 'Enter an expression to see the shape.' : undefined,
-        diagnostics: [{ severity: 'warning', message: 'this preview cannot draw perlin' }],
+        diagnostics: [{ severity: 'warning', message: 'this preview cannot draw query' }],
         cap: '32³ samples',
       })
     }, [module.id, report])
@@ -70,7 +70,7 @@ test('a module with nothing to draw explains itself over an empty canvas', async
 
 test('diagnostics are shown rather than swallowed', async () => {
   draw('test/ok')
-  expect(await screen.findByText(/cannot draw perlin/)).toBeDefined()
+  expect(await screen.findByText(/cannot draw query/)).toBeDefined()
 })
 
 test('a module that throws degrades to a message instead of taking the page down', async () => {

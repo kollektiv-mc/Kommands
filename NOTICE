@@ -25,6 +25,14 @@ WorldEdit expression test cases
   Terms:   GNU General Public License v3.0
            (https://github.com/EngineHub/WorldEdit/blob/master/LICENSE.txt).
 
+Noise functions
+  Where:   src/worldedit/expression/noise.ts
+  Owner:   Copyright (C) 2011 Garrett Fleenor. Ported from jlibnoise
+           (https://github.com/RoyAwesome/jlibnoise), itself a port of
+           libnoise by Jason Bevins.
+  Terms:   GNU Lesser General Public License v3.0 or later. The text is in
+           scripts/licences/jlibnoise. This file is part of every build.
+
 Windows and macOS packaging templates
   Where:   build/windows/installer/, build/windows/info.json,
            build/windows/wails.exe.manifest, build/darwin/Info.plist
@@ -34,18 +42,20 @@ Windows and macOS packaging templates
 
 scripts/licences/
   The licence texts of bundled packages that ship none themselves, copied
-  from each package's own repository. Each keeps its own licence.
+  from each package's own repository, and of the noise functions above. Each
+  keeps its own licence.
 
 
 Software bundled into every build
 ---------------------------------
 
 Every build carries third-party-licenses.txt beside its interface: the full
-licence text of each npm package bundled into the interface, and in the
-desktop build also of each Go module and the Go standard library linked into
-the shell. It is generated from the lockfile on every build by
-scripts/write-notices.ts, so it lists exactly what that build contains. All
-are permissive licences (MIT, BSD, Unlicense).
+licence text of each npm package bundled into the interface and of the noise
+functions above, and in the desktop build also of each Go module and the Go
+standard library linked into the shell. It is generated from the lockfile on
+every build by scripts/write-notices.ts, so it lists exactly what that build
+contains. The noise functions are under the LGPL; the rest are permissive
+licences (MIT, BSD, Unlicense).
 
 
 Fonts

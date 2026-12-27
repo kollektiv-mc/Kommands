@@ -2,6 +2,8 @@ module kommands
 
 go 1.26.0
 
+toolchain go1.27.5
+
 require github.com/wailsapp/wails/v3 v3.1.0
 
 require (

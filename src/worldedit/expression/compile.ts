@@ -1,5 +1,5 @@
 import type { Expr, Program, Stmt } from './ast'
-import { almostEqual, BUILT_INS, factorial, UNIMPLEMENTED } from './functions'
+import { almostEqual, BUILT_INS, EvaluationError, factorial, UNIMPLEMENTED } from './functions'
 
 /**
  * The syntax tree, compiled to closures.
@@ -39,7 +39,7 @@ const CONTINUE_SIGNAL = new LoopSignal(CONTINUE)
  * returns. Counting steps turns a frozen tab into a diagnostic, which is the headless
  * half of the checklist's "the evaluated volume must be capped".
  */
-export class StepLimitExceeded extends Error {
+class StepLimitExceeded extends EvaluationError {
   constructor() {
     super('This expression did not finish. It may loop forever.')
     this.name = 'StepLimitExceeded'

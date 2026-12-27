@@ -388,8 +388,8 @@ belongs here.
 - [x] The WorldEdit expression evaluator compiles to a closure tree rather than
       walking the AST per voxel, and has been benchmarked before being wired to a
       canvas. `compile.ts` binds every operand at compile time; `evaluate` dispatches
-      on nothing. A 64³ torus is 262,144 evaluations in ~56 ms, the heaviest fixture
-      (a gyroid) ~196 ms, and `evaluate.test.ts` holds a 400 ms floor so the next
+      on nothing. A 64³ torus is 262,144 evaluations in ~56 ms, a gyroid
+      ~196 ms, four octaves of `perlin` about 2.5 times the gyroid, and `evaluate.test.ts` holds a 400 ms floor so the next
       change fails loudly rather than quietly costing 10×.
       Verify: `pnpm vitest bench src/worldedit/expression`.
 - [x] What the CSG compiler emits is no more expensive to evaluate than an equivalent
@@ -554,23 +554,6 @@ it should be stable between runs.
   reference, and an upstream regression would not be caught by upstream. The trap is worth
   naming for anyone porting a formula from Python, Haskell or calculator notation, where
   both answers differ.
-
-**P1 — `perlin`, `voronoi` and `ridgedmulti` are diagnosed rather than evaluated**
-
-- The evaluator covers the language except its three noise functions, which come from
-  `jlibnoise` (`worldedit-core/build.gradle.kts:38`) and have to be ported exactly — an
-  approximation would draw a shape the command does not produce, which is worse than
-  drawing nothing. Upstream has no tests for them either, so the port has to be checked
-  against the Java by reading it rather than by running a corpus. Today they parse,
-  compile, and report honestly that the preview cannot draw them, so the command still
-  generates and copies. **Raised to P1 now that the preview exists**, which is the
-  condition this entry named: the difference between right and nearly-right is visible on
-  screen, and a formula built on noise is now the one case where the panel is empty while
-  the command is fine. `shapeVoxels` tells that apart from a formula that is genuinely
-  never true, so the panel does not claim something false about the command in the
-  meantime. This outlives
-  [#11](https://github.com/kollektiv-mc/Kommands/issues/11), which the evaluator
-  otherwise closes.
 
 **P2 — `gen:diff` can pin to a branch**
 

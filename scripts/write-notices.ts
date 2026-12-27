@@ -36,6 +36,8 @@ const LICENCE_FILE = /^(licen[cs]e|copying)(\.(md|txt))?$/i
  * from the package's own repository:
  *
  * - @react-three__fiber: github.com/pmndrs/react-three-fiber, LICENSE on master.
+ * - jlibnoise: not a package but a port, src/worldedit/expression/noise.ts. Its LGPL asks
+ *   for the GPL's text beside its own; both are from gnu.org/licenses.
  */
 export function committedLicence(name: string, dir = join('scripts', 'licences')): string | null {
   const file = join(dir, name.replace('/', '__'))
@@ -103,6 +105,18 @@ function npmNotices(): Notice[] {
   )
 }
 
+/** Third-party code ported into src/ rather than installed, so no package list has it. */
+export function portedNotices(): Notice[] {
+  return [
+    {
+      name: 'jlibnoise',
+      version: '1.0.0',
+      licence: 'LGPL-3.0-or-later',
+      text: committedLicence('jlibnoise'),
+    },
+  ]
+}
+
 function goNotices(): Notice[] {
   // -deps over the main package is what the linker sees, so a module the shell
   // requires but never imports is correctly left out. -e tolerates an embed pattern
@@ -137,7 +151,10 @@ function main(): void {
     console.error('write-notices: dist/ does not exist; run vite build first.')
     process.exit(1)
   }
-  const sections = [{ title: 'Bundled into the interface (npm)', notices: npmNotices() }]
+  const sections = [
+    { title: 'Bundled into the interface (npm)', notices: npmNotices() },
+    { title: 'Ported into the interface', notices: portedNotices() },
+  ]
   if (process.argv.includes('--go')) {
     sections.push({ title: 'Linked into the desktop shell (Go)', notices: goNotices() })
   }
