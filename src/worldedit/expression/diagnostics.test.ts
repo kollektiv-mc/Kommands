@@ -5,7 +5,7 @@ import { compileExpression, evaluateGrid, expressionDiagnostics } from './index'
  * What the evaluator says when an expression is wrong, and what it refuses to say when it
  * is merely unsupported.
  *
- * The distinction is the point. A formula using `perlin` is a perfectly good `//generate`
+ * The distinction is the point. A formula using `query` is a perfectly good `//generate`
  * command that this preview cannot draw; a formula using `frobnicate` is a typo. Reporting
  * them the same way would teach people to ignore both.
  */
@@ -58,11 +58,6 @@ describe('a source that parses but cannot be evaluated here', () => {
     expect(first).not.toContain('not a function')
   })
 
-  test('noise says it is unported rather than pretending', () => {
-    const [first] = messages('perlin(x,y,z,1,1,1)')
-    expect(first).toContain('ported')
-  })
-
   test('getBlockType is a typo, not a world read', () => {
     // It reads like one, and was listed as one. In `Functions.java` it is an
     // `ExpressionEnvironment` method that `query` calls internally, with no
@@ -89,8 +84,8 @@ describe('a source that parses but cannot be evaluated here', () => {
 
   test('and it still compiles, because the command itself is valid in game', () => {
     // This is the whole reason `ok` and `diagnostics` are separate. The user can copy a
-    // perlin command and run it; we simply cannot draw it for them.
-    const result = compileExpression('perlin(x,y,z,1,1,1) > 0')
+    // query command and run it; we simply cannot draw it for them.
+    const result = compileExpression('query(x,y,z,1,0) > 0')
     expect(result.ok).toBe(true)
     expect(result.diagnostics.length).toBeGreaterThan(0)
   })

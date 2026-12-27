@@ -79,7 +79,7 @@ share it, commercially or not, as long as the licence notice travels with it.
 
 The MIT licence covers the code written for this project. [NOTICE](NOTICE) lists
 what it does not cover: Minecraft game data, WorldEdit test cases transcribed under
-the GPL, and the Wails packaging templates. It also explains the licence texts that
+the GPL, noise functions ported under the LGPL, and the Wails packaging templates. It also explains the licence texts that
 every build ships in `third-party-licenses.txt`.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR

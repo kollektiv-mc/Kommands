@@ -555,23 +555,6 @@ it should be stable between runs.
   naming for anyone porting a formula from Python, Haskell or calculator notation, where
   both answers differ.
 
-**P1 — `perlin`, `voronoi` and `ridgedmulti` are diagnosed rather than evaluated**
-
-- The evaluator covers the language except its three noise functions, which come from
-  `jlibnoise` (`worldedit-core/build.gradle.kts:38`) and have to be ported exactly — an
-  approximation would draw a shape the command does not produce, which is worse than
-  drawing nothing. Upstream has no tests for them either, so the port has to be checked
-  against the Java by reading it rather than by running a corpus. Today they parse,
-  compile, and report honestly that the preview cannot draw them, so the command still
-  generates and copies. **Raised to P1 now that the preview exists**, which is the
-  condition this entry named: the difference between right and nearly-right is visible on
-  screen, and a formula built on noise is now the one case where the panel is empty while
-  the command is fine. `shapeVoxels` tells that apart from a formula that is genuinely
-  never true, so the panel does not claim something false about the command in the
-  meantime. This outlives
-  [#11](https://github.com/kollektiv-mc/Kommands/issues/11), which the evaluator
-  otherwise closes.
-
 **P2 — `gen:diff` can pin to a branch**
 
 - Every path that feeds the build pins by mcmeta tag, and a test asserts it. `gen-diff`

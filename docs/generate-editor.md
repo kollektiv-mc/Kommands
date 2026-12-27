@@ -360,16 +360,16 @@ These are the places the tool cannot be faithful, and each needs a decision rath
 discovery halfway through.
 
 1. **Randomness is not reproducible.** `random` and `randint` make the preview and the
-   in-game result differ. The noise functions are seeded and could be matched, but only
-   by porting `jlibnoise` exactly — see 4.
+   in-game result differ. The noise functions are seeded, so they match — see 4.
 2. **`megabuf`/`gmegabuf` carry state between invocations**, so an expression using them
    is not a pure function of position and cannot be evaluated per-voxel in isolation.
 3. **Material selection via `type`/`data` is legacy-only**, so shading through the
    expression reaches only pre-flattening blocks. Patterns are the better channel.
 4. **Noise must be ported, not approximated.** `perlin`, `voronoi` and `ridgedmulti` come
    from `jlibnoise` (`worldedit-core/build.gradle.kts:38`). An approximation would render
-   a shape the command does not produce, which is worse than rendering nothing. Until the
-   port exists these evaluate to a diagnostic.
+   a shape the command does not produce, which is worse than rendering nothing. The port
+   is `src/worldedit/expression/noise.ts`, tested against values WorldEdit returned
+   (`scripts/noise-fixtures/`). It is under the LGPL, unlike the rest of the code.
 5. **The evaluated volume must be capped and the cap surfaced.** A 64³ region is 262,144
    evaluations per input change, and the expression language has loops — so the evaluator
    also needs a per-evaluation step budget, not just a volume cap.

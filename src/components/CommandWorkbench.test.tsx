@@ -392,11 +392,11 @@ test('the expression field says what is wrong with the formula, and generates an
   expect(screen.getByText('frobnicate is not a function.')).toBeDefined()
   expect(output()).toBe('//generate stone frobnicate(x)')
 
-  // A formula this preview cannot draw is not a mistake in the formula. `perlin` is a
+  // A formula this preview cannot draw is not a mistake in the formula. `query` is a
   // real WorldEdit function; the diagnostic says so rather than calling it a typo.
   await user.clear(field)
-  await user.type(field, 'perlin(x,y,z,1,1,1) > 0')
-  expect(screen.getByText(/perlin is not implemented yet/)).toBeDefined()
+  await user.type(field, 'query(x,y,z,1,0) > 0')
+  expect(screen.getByText(/query reads blocks already in the world/)).toBeDefined()
 
   // And a formula that is simply correct says nothing at all.
   await user.clear(field)

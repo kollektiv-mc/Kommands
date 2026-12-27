@@ -125,7 +125,7 @@ describe('the expression field reports what is actually wrong', () => {
   })
 
   test('every diagnostic is a warning — this field never blocks the command', () => {
-    for (const source of ['sin(x*8', '2 +* 3', 'frobnicate(x)', 'perlin(x,y,z,1,1,1)']) {
+    for (const source of ['sin(x*8', '2 +* 3', 'frobnicate(x)', 'query(x,y,z,1,0)']) {
       for (const diagnostic of validateExpression(source)) {
         expect(diagnostic.severity).toBe('warning')
       }
