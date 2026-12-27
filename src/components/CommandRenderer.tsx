@@ -58,7 +58,7 @@ import type { ListOption } from '../lib/listbox'
 /**
  * The chain editor for a Repeat, fetched on first use.
  *
- * Lazy for the reason `docs/health-checklist.md` § Open backlog gave before this was
+ * Lazy for the reason `docs/health-backlog.md` gave before this was
  * written: the entry chunk measured 116.7 KB against a 120 KB budget, and the next UI
  * feature of this size needed either a lazy boundary or a considered budget raise.
  * It is also right on its own terms. A Repeat appears in a minority of definitions, so

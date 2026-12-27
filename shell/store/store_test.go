@@ -213,8 +213,7 @@ func TestSaveWritesBothFilesAndSkipsNoopRewrites(t *testing.T) {
 }
 
 // Store-only churn — a field Konnekt never reads changing — must leave the
-// shared file untouched. This is the structural answer to the lastOpenedAt
-// backlog item in docs/health-checklist.md.
+// shared file untouched: Konnekt polls its mtime (docs/persistence.md).
 func TestStoreOnlyChangeLeavesSharedFileAlone(t *testing.T) {
 	dir := t.TempDir()
 	storePath := filepath.Join(dir, "store.json")

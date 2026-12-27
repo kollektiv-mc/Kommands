@@ -85,7 +85,9 @@ Each fact lives in exactly one file. This file links; it does not restate.
 | `docs/home-page.md`          | The web home page and the download page, as designed              |
 | `docs/design-tokens.md`      | The token pipeline and the full token set                         |
 | `docs/roadmap.md`            | Now / Next / Later                                                |
-| `docs/health-checklist.md`   | The quality yardstick, and what is currently open against it      |
+| `docs/health-checklist.md`   | The quality yardstick: the rules a change has to hold to          |
+| `docs/health-verify.md`      | How to check an item of that list, and the traps in doing so      |
+| `docs/health-backlog.md`     | What is currently open against it                                 |
 | `docs/suite.md`              | The suite this repo belongs to, its tooling and tracking          |
 | `docs/brand/README.md`       | The Kommands mark, its construction, colours and icon files       |
 
@@ -96,7 +98,7 @@ Read `docs/minecraft-versions.md` before writing or changing any serializer.
 Run `python3 .claude/suite-check.py`. A check it reports as skipped did not pass.
 Then check the area you touched against `docs/health-checklist.md`, and confirm
 the change is in scope for `docs/roadmap.md`. A gap you cannot close now goes
-under that checklist's `Open backlog`.
+in `docs/health-backlog.md`.
 
 ## Task tracking and pull requests
 

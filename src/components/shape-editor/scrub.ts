@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 /** How a dragged label turns into a value: one step every few pixels sideways. */
 const PX_PER_STEP = 3
 
-// z has no colour token yet; see docs/health-checklist.md, Open backlog.
+// z has no colour token yet; see docs/health-backlog.md.
 export const AXIS_TONE = { x: 'text-danger', y: 'text-success', z: 'text-text-secondary' } as const
 
 export function decimals(step: number): number {
