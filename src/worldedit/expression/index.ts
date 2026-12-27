@@ -4,7 +4,6 @@ import { EvaluationError } from './functions'
 import { parse } from './parse'
 
 export type { CompiledExpression } from './compile'
-export { StepLimitExceeded } from './compile'
 
 /**
  * The WorldEdit expression language, compiled.

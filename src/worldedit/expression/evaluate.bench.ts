@@ -21,6 +21,8 @@ const SHAPES: Readonly<Record<string, string>> = {
   // Six trig calls per voxel — the expensive end of what people actually write.
   gyroid: 'sin(x*6)*cos(y*6)+sin(y*6)*cos(z*6)+sin(z*6)*cos(x*6) < 0.2',
   gnarledOak: '(0.5+sin(atan2(x,z)*8)*0.2)*(sqrt(x*x+z*z)/0.5)^(-2)-1.2 < y',
+  // Noise hashes eight corners per octave, four octaves here.
+  perlin: 'perlin(1, x, y, z, 1.5, 4, 0.5) > 0.55',
   // Also writes the material channel, so it pays for a slot store per voxel.
   rainbowTorus: 'data=(32+15/2/pi*atan2(x,y))%16; (0.75-sqrt(x^2+y^2))^2+z^2 < 0.25^2',
 }

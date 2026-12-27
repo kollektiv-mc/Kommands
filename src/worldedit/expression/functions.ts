@@ -6,7 +6,7 @@ import { MAX_OCTAVES, perlin, ridgedMulti, toInt, voronoi } from './noise'
  * Names and arities are taken from WorldEdit's `Functions.java`. One group is
  * deliberately absent:
  *
- * **World reads** — `query`, `queryAbs`, `queryRel`, `getBlockType*` — are gone with
+ * **World reads** — `query`, `queryAbs`, `queryRel` — are gone with
  * world masking (docs/generate-editor.md § Masking). They parse; they do not evaluate.
  *
  * They are listed in `UNIMPLEMENTED` so the compiler can say *why* a name it recognises
